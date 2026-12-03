@@ -36,6 +36,20 @@
       "when": 1794543961496,
       "tag": "0004_restrict_role_permissions_read",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796329138598,
+      "tag": "0005_historical_sales_2027",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796329198065,
+      "tag": "0006_commercial_sale_records",
+      "breakpoints": true
     }
   ]
 }

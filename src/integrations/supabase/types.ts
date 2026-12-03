@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      active_commercial_lot_claims: {
+        Row: {
+          deal_id: string
+          edition_id: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          deal_id: string
+          edition_id: string
+          space_id: string
+        }
+        Update: {
+          deal_id?: string
+          edition_id?: string
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "active_commercial_lot_claims_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lot_facts_v"
+            referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "active_commercial_lot_claims_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "active_commercial_lot_claims_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "active_commercial_lot_claims_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "space_commercial_state_v"
+            referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "active_commercial_lot_claims_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "space_commercial_state_v"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "active_commercial_lot_claims_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "space_status_v"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "active_commercial_lot_claims_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id", "edition_id"]
+          },
+        ]
+      }
       activities: {
         Row: {
           all_day: boolean
@@ -1369,6 +1438,13 @@ export type Database = {
             foreignKeyName: "contract_spaces_contract_id_fkey"
             columns: ["contract_id"]
             isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["contract_id"]
+          },
+          {
+            foreignKeyName: "contract_spaces_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
             referencedRelation: "contracts"
             referencedColumns: ["id"]
           },
@@ -1422,6 +1498,13 @@ export type Database = {
           version?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "contract_versions_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["contract_id"]
+          },
           {
             foreignKeyName: "contract_versions_contract_id_fkey"
             columns: ["contract_id"]
@@ -1516,6 +1599,13 @@ export type Database = {
             foreignKeyName: "contracts_deal_id_fkey"
             columns: ["deal_id"]
             isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
             referencedRelation: "deals"
             referencedColumns: ["id"]
           },
@@ -1583,6 +1673,13 @@ export type Database = {
             foreignKeyName: "deal_events_deal_id_fkey"
             columns: ["deal_id"]
             isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_events_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
             referencedRelation: "deals"
             referencedColumns: ["id"]
           },
@@ -1619,6 +1716,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "commercial_lot_facts_v"
             referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "deal_spaces_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "deal_spaces_deal_id_fkey"
@@ -2068,10 +2172,11 @@ export type Database = {
           company_snapshot: NonNullable<Json>
           contract_id: string
           created_at: string
-          created_by: string
+          created_by: string | null
           deal_id: string
           edition_id: string
           idempotency_key: string
+          origin: string
           payload_fingerprint: string
           payment: NonNullable<Json>
           payment_schedule: NonNullable<Json>
@@ -2087,10 +2192,11 @@ export type Database = {
           company_snapshot: NonNullable<Json>
           contract_id: string
           created_at?: string
-          created_by: string
+          created_by?: string | null
           deal_id: string
           edition_id: string
           idempotency_key: string
+          origin?: string
           payload_fingerprint: string
           payment: NonNullable<Json>
           payment_schedule: NonNullable<Json>
@@ -2105,10 +2211,11 @@ export type Database = {
           company_snapshot?: NonNullable<Json>
           contract_id?: string
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           deal_id?: string
           edition_id?: string
           idempotency_key?: string
+          origin?: string
           payload_fingerprint?: string
           payment?: NonNullable<Json>
           payment_schedule?: NonNullable<Json>
@@ -2137,6 +2244,13 @@ export type Database = {
             foreignKeyName: "guided_sales_contract_id_fkey"
             columns: ["contract_id"]
             isOneToOne: true
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["contract_id"]
+          },
+          {
+            foreignKeyName: "guided_sales_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: true
             referencedRelation: "contracts"
             referencedColumns: ["id"]
           },
@@ -2146,6 +2260,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "commercial_lot_facts_v"
             referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "guided_sales_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: true
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "guided_sales_deal_id_fkey"
@@ -2173,6 +2294,242 @@ export type Database = {
             columns: ["signature_document_id"]
             isOneToOne: false
             referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      historical_external_reference_prices: {
+        Row: {
+          edition_id: string
+          reference_cents: number
+          source_row_id: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          edition_id: string
+          reference_cents: number
+          source_row_id: string
+          space_id: string
+        }
+        Update: {
+          edition_id?: string
+          reference_cents?: number
+          source_row_id?: string
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historical_external_reference_prices_source_row_id_fkey"
+            columns: ["source_row_id"]
+            isOneToOne: false
+            referencedRelation: "historical_sale_rows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historical_external_reference_prices_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "space_commercial_state_v"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "historical_external_reference_prices_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "space_status_v"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "historical_external_reference_prices_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id", "edition_id"]
+          },
+        ]
+      }
+      historical_sale_batches: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          edition_id: string
+          file_sha256: string
+          id: string
+          original_sha256: string | null
+          p8_collective_confirmed: boolean
+          row_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          edition_id: string
+          file_sha256: string
+          id?: string
+          original_sha256?: string | null
+          p8_collective_confirmed: boolean
+          row_count: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          edition_id?: string
+          file_sha256?: string
+          id?: string
+          original_sha256?: string | null
+          p8_collective_confirmed?: boolean
+          row_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historical_sale_batches_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      historical_sale_rows: {
+        Row: {
+          applied_at: string | null
+          batch_id: string
+          deal_id: string | null
+          edition_id: string
+          id: string
+          payload: NonNullable<Json>
+          sheet: string
+          source_row: number
+          review_historical_sale: Json | null
+        }
+        ComputedFields: "review_historical_sale"
+        Insert: {
+          applied_at?: string | null
+          batch_id: string
+          deal_id?: string | null
+          edition_id: string
+          id?: string
+          payload: NonNullable<Json>
+          sheet: string
+          source_row: number
+        }
+        Update: {
+          applied_at?: string | null
+          batch_id?: string
+          deal_id?: string | null
+          edition_id?: string
+          id?: string
+          payload?: NonNullable<Json>
+          sheet?: string
+          source_row?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historical_sale_rows_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "historical_sale_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historical_sale_rows_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lot_facts_v"
+            referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "historical_sale_rows_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historical_sale_rows_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historical_sale_rows_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "space_commercial_state_v"
+            referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "historical_sale_rows_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      historical_sales: {
+        Row: {
+          actual_signed_on: string | null
+          business_key: string
+          closed_area_m2: number | null
+          condition_text: string | null
+          content_signature: NonNullable<Json>
+          deal_id: string
+          edition_id: string
+          fees: NonNullable<Json>
+          occupants: Json | null
+          quoted_cents: number | null
+          source_row_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actual_signed_on?: string | null
+          business_key: string
+          closed_area_m2?: number | null
+          condition_text?: string | null
+          content_signature: NonNullable<Json>
+          deal_id: string
+          edition_id: string
+          fees: NonNullable<Json>
+          occupants?: Json | null
+          quoted_cents?: number | null
+          source_row_id: string
+        }
+        Update: {
+          actual_signed_on?: string | null
+          business_key?: string
+          closed_area_m2?: number | null
+          condition_text?: string | null
+          content_signature?: NonNullable<Json>
+          deal_id?: string
+          edition_id?: string
+          fees?: NonNullable<Json>
+          occupants?: Json | null
+          quoted_cents?: number | null
+          source_row_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historical_sales_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: true
+            referencedRelation: "guided_sales"
+            referencedColumns: ["deal_id"]
+          },
+          {
+            foreignKeyName: "historical_sales_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historical_sales_source_row_id_fkey"
+            columns: ["source_row_id"]
+            isOneToOne: true
+            referencedRelation: "historical_sale_rows"
             referencedColumns: ["id"]
           },
         ]
@@ -2285,6 +2642,13 @@ export type Database = {
             foreignKeyName: "inspections_contract_id_fkey"
             columns: ["contract_id"]
             isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["contract_id"]
+          },
+          {
+            foreignKeyName: "inspections_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
             referencedRelation: "contracts"
             referencedColumns: ["id"]
           },
@@ -2351,6 +2715,13 @@ export type Database = {
           status?: Database["public"]["Enums"]["installment_status"]
         }
         Relationships: [
+          {
+            foreignKeyName: "installments_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["contract_id"]
+          },
           {
             foreignKeyName: "installments_contract_id_fkey"
             columns: ["contract_id"]
@@ -2864,6 +3235,60 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      commercial_sale_records_v: {
+        Row: {
+          closed_area_m2: number | null
+          company_id: string | null
+          condition_text: string | null
+          contract_cents: number | null
+          contract_id: string | null
+          contract_status: Database["public"]["Enums"]["contract_status"] | null
+          edition_id: string | null
+          fees: Json | null
+          id: string | null
+          number: string | null
+          occupants: Json | null
+          origin: string | null
+          quote: Json | null
+          quoted_cents: number | null
+          segments: string[] | null
+          signature_document_id: string | null
+          signed_at: string | null
+          space_cents: number | null
+          status: Database["public"]["Enums"]["deal_status"] | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "deals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_exhibitors_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deals_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guided_sales_signature_document_id_fkey"
+            columns: ["signature_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_exhibitors_v: {
         Row: {
           area_labels: string[] | null
@@ -2963,9 +3388,19 @@ export type Database = {
         Args: { p_batch_id: string; p_edition_year?: number }
         Returns: Json
       }
+      apply_historical_sale: { Args: { p_row_id: string }; Returns: Json }
       attach_guided_sale_contract: {
         Args: { p_attachment_id: string; p_deal_id: string }
         Returns: undefined
+      }
+      attest_historical_sale: {
+        Args: {
+          p_attachment_id: string
+          p_deal_id: string
+          p_note: string
+          p_signed_on: string
+        }
+        Returns: Json
       }
       begin_document_upload: {
         Args: {
@@ -3021,6 +3456,14 @@ export type Database = {
       commercial_gross_cents: {
         Args: { p_area_m2: number; p_tariff_cents: number }
         Returns: number
+      }
+      commercial_sale_document_state: {
+        Args: {
+          p_deal_id: string
+          p_document_id: string
+          p_status: Database["public"]["Enums"]["contract_status"]
+        }
+        Returns: string
       }
       company_document_info: { Args: { p_raw: string }; Returns: Json }
       company_import_reconciliation: {
@@ -3093,6 +3536,10 @@ export type Database = {
         Returns: Json
       }
       get_commercial_overview: { Args: { p_edition_id: string }; Returns: Json }
+      get_commercial_sale: {
+        Args: { p_deal_id: string; p_edition_id: string }
+        Returns: Json
+      }
       get_company_participation: {
         Args: { p_company_id: string; p_edition_id: string }
         Returns: Json
@@ -3102,6 +3549,11 @@ export type Database = {
         Returns: Json
       }
       get_guided_sale: { Args: { p_deal_id: string }; Returns: Json }
+      get_guided_sale_core: { Args: { p_deal_id: string }; Returns: Json }
+      get_historical_sale_pending: {
+        Args: { p_edition_id: string }
+        Returns: Json
+      }
       get_pavilion_interior: {
         Args: {
           p_edition_id: string
@@ -3145,6 +3597,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      historical_party_name: { Args: { p_name: string }; Returns: string }
       link_commercial_external_space: {
         Args: {
           p_edition_id: string
@@ -3209,6 +3662,7 @@ export type Database = {
         }
         Returns: string
       }
+      report_historical_sales: { Args: { p_batch_id: string }; Returns: Json }
       require_commercial_scope: {
         Args: { p_edition_id: string; p_segment: string }
         Returns: undefined
@@ -3216,6 +3670,10 @@ export type Database = {
       require_guided_sales_admin: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      require_historical_sales_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       review_commercial_corner: {
         Args: {
@@ -3226,6 +3684,15 @@ export type Database = {
           p_lot_number: number
         }
         Returns: number
+      }
+      review_historical_sale: {
+        Args: {
+          p_row: Omit<
+            Database["public"]["Tables"]["historical_sale_rows"]["Row"],
+            Database["public"]["Tables"]["historical_sale_rows"]["ComputedFields"]
+          >
+        }
+        Returns: Json
       }
       save_activity: {
         Args: {
@@ -3355,6 +3822,17 @@ export type Database = {
       stage_company_import: {
         Args: { p_file_sha256: string; p_rows: Json; p_source_name: string }
         Returns: Json
+      }
+      stage_historical_sales: {
+        Args: {
+          p_edition_id: string
+          p_file_sha256: string
+          p_original_sha256: string
+          p_p8_collective_confirmed?: boolean
+          p_row_count: number
+          p_rows: Json
+        }
+        Returns: string
       }
       transition_deal: {
         Args: {
