@@ -12,8 +12,10 @@ import type {
   CommercialDetails,
   CommercialLot,
   CommercialOverview,
+  CommercialSale,
   CommercialSegmentKey,
   ContractPricingTerms,
+  HistoricalSalePending,
 } from "./commercial";
 
 import { GuidedSaleAttachmentRetry } from "./guided-sales";
@@ -467,6 +469,34 @@ export function useCommercialDetails(segment?: CommercialSegmentKey, enabled = t
             p_segment: segment ?? null,
           })
           .abortSignal(signal),
+      ),
+  });
+}
+
+export function useCommercialSale(dealId: string, enabled = true) {
+  const ctx = useCommercialQueryContext(enabled);
+  return useQuery({
+    queryKey: qk.list("commercial-sale", ctx.editionId, dealId, ...ctx.scope),
+    enabled: ctx.enabled && ctx.admin && !!dealId,
+    retry: 1,
+    queryFn: ({ signal }) =>
+      run<CommercialSale | null>(
+        db
+          .rpc("get_commercial_sale", { p_edition_id: ctx.editionId, p_deal_id: dealId })
+          .abortSignal(signal),
+      ),
+  });
+}
+
+export function useHistoricalSalePending(enabled = true) {
+  const ctx = useCommercialQueryContext(enabled);
+  return useQuery({
+    queryKey: qk.list("historical-sale-pending", ctx.editionId, ...ctx.scope),
+    enabled: ctx.enabled && ctx.admin,
+    retry: 1,
+    queryFn: ({ signal }) =>
+      run<HistoricalSalePending[]>(
+        db.rpc("get_historical_sale_pending", { p_edition_id: ctx.editionId }).abortSignal(signal),
       ),
   });
 }
@@ -1066,6 +1096,20 @@ export const api = {
   attachGuidedSaleContract: (dealId: string, attachmentId: string) =>
     run(
       db.rpc("attach_guided_sale_contract", { p_deal_id: dealId, p_attachment_id: attachmentId }),
+    ),
+  attestHistoricalSale: (
+    dealId: string,
+    attachmentId: string | null,
+    signedOn: string,
+    note: string,
+  ) =>
+    run<GuidedSaleResult>(
+      db.rpc("attest_historical_sale", {
+        p_deal_id: dealId,
+        p_attachment_id: attachmentId,
+        p_signed_on: signedOn,
+        p_note: note,
+      }),
     ),
 
   saveCompanyParticipation: (input: SaveCompanyParticipationInput) =>

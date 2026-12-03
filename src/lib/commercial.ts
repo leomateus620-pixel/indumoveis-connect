@@ -62,6 +62,7 @@ export type CommercialLot = {
   pricingBasis?: "fixed" | "per_m2";
   priceSource?: CommercialPriceSource | null;
   grossCents?: number | null;
+  referenceCents?: number | null;
   policyVersion?: number | null;
   policySource?: string | null;
   deal?: {
@@ -89,6 +90,8 @@ export function commercialUnitPrice(lot: CommercialLot) {
 export type CommercialSalesEvent = { date: string; signed: number; cancelled: number };
 export type CommercialFinancialTotals = {
   contractedCents: number | null;
+  spaceCents?: number | null;
+  feesCents?: number | null;
   negotiatingCents: number | null;
   receivedCents: number | null;
   openCents: number | null;
@@ -99,6 +102,48 @@ export type CommercialDetails = {
   lots: CommercialLot[];
   events: CommercialSalesEvent[];
   totals: CommercialFinancialTotals | null;
+  sales?: CommercialSaleSummary[];
+};
+
+export const commercialDocumentStates = {
+  pending_document: "Venda importada · documento pendente",
+  document_review: "PDF anexado · assinatura em conferência",
+  attested: "Assinatura atestada",
+  signed: "Assinatura registrada",
+} as const;
+
+export type CommercialSaleSummary = {
+  id: string;
+  companyName: string | null;
+  contractNumber: string | null;
+  documentState: keyof typeof commercialDocumentStates;
+  lotCount: number;
+  contractCents?: number | null;
+};
+
+export type CommercialSale = Omit<CommercialSaleSummary, "lotCount"> & {
+  companyId: string | null;
+  contractId: string | null;
+  origin: "historical" | "guided" | null;
+  areaM2: number | null;
+  lots: { id: string; code: string; segmentKey: CommercialSegmentKey | null }[];
+  occupants?: { code: string; buyer: string; sourceCode: string }[] | null;
+  spaceCents?: number | null;
+  feesCents?: number | null;
+  fees?: Record<string, number> | null;
+  originalCents?: number | null;
+  quotedCents?: number | null;
+  conditionText?: string | null;
+};
+
+export type HistoricalSalePending = {
+  id: string;
+  sheet: string;
+  row: number;
+  buyer: string;
+  reference: string | null;
+  lots: string;
+  reason: string | null;
 };
 
 const commercialPercent = new Intl.NumberFormat("pt-BR", {

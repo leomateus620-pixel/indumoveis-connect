@@ -82,7 +82,8 @@ function LoadedDetails({
   const [note, setNote] = useState("");
   const [attested, setAttested] = useState(false);
   const [revising, setRevising] = useState(false);
-  const [payment, setPayment] = useState<GuidedSalePayment>(view.payment);
+  const [payment, setPayment] = useState<GuidedSalePayment | null>(view.payment);
+  const [signedOn, setSignedOn] = useState("");
   const [issue, setIssue] = useState("");
   const [progress, setProgress] = useState<number>();
   const [verifying, setVerifying] = useState<"complete" | "attach" | null>(null);
@@ -95,8 +96,10 @@ function LoadedDetails({
   const pending = useRef(false);
   const reserved = view.status === "reservada";
   const contracted = view.status === "contratada";
+  const historical = view.origin === "historical";
+  const awaitingAttestation = reserved || (historical && contracted && !view.signature);
   const { policy, lots } = view.quote;
-  const schedule = view.schedule ?? view.quote.schedule;
+  const schedule = view.schedule ?? view.quote.schedule ?? [];
   const editionId = view.editionId;
   const latestAttachment = view.attachments.at(-1);
 
@@ -156,6 +159,9 @@ function LoadedDetails({
           if (!attachmentId) throw new Error("Escolha um PDF antes de anexar.");
           return await api.attachGuidedSaleContract(view.dealId, attachmentId);
         }
+        if (historical) {
+          return await api.attestHistoricalSale(view.dealId, attachmentId, signedOn, note.trim());
+        }
         return await api.completeGuidedSale({
           dealId: view.dealId,
           signatureNote: note.trim(),
@@ -185,18 +191,19 @@ function LoadedDetails({
         setIssue("");
         setFile(null);
         setNote("");
+        setSignedOn("");
       },
     },
   );
   const busy = mutate.isPending;
   const currentPolicyDate = civilToday(timezone);
-  const minimumDate = [policy.firstDueOn, policy.today, currentPolicyDate].sort().at(-1);
+  const minimumDate = policy && [policy.firstDueOn, policy.today, currentPolicyDate].sort().at(-1);
   const ceiling =
-    revising && payment.firstDueOn
+    policy && revising && payment?.firstDueOn
       ? splitInstallments(0, policy.maxInstallments, payment.firstDueOn, 1).filter(
           (item) => item.due_date <= policy.lastDueOn,
         ).length
-      : policy.maxInstallments;
+      : (policy?.maxInstallments ?? 0);
 
   async function openFile(attachment: GuidedSaleView["attachments"][number]) {
     setOpeningFile(attachment.id);
@@ -218,7 +225,10 @@ function LoadedDetails({
     if (action === "attach" && !validSaleFile(file)) return setIssue("Escolha um contrato em PDF.");
     if (
       action === "complete" &&
-      (!attested || !note.trim() || (!validSaleFile(file) && !view.attachments.length))
+      (!attested ||
+        !note.trim() ||
+        (historical && !signedOn) ||
+        (!validSaleFile(file) && !view.attachments.length))
     )
       return setIssue("Anexe o contrato assinado e registre a evidência da assinatura.");
     setIssue("");
@@ -233,7 +243,11 @@ function LoadedDetails({
   }
 
   const statusLabel = contracted
-    ? "Venda confirmada"
+    ? historical && !view.signature
+      ? latestAttachment
+        ? "Venda importada · assinatura em conferência"
+        : "Venda importada · documento pendente"
+      : "Venda confirmada"
     : reserved
       ? "Aguardando assinatura"
       : "Comercialização encerrada";
@@ -250,7 +264,9 @@ function LoadedDetails({
     >
       <form
         className="guided-checkout-form"
-        onSubmit={(event) => void submit(verifying ?? (reserved ? "complete" : "attach"), event)}
+        onSubmit={(event) =>
+          void submit(verifying ?? (awaitingAttestation ? "complete" : "attach"), event)
+        }
       >
         <div className="guided-dialog-scroll" aria-busy={busy}>
           <div className={`guided-sale-result${contracted ? " is-sold" : ""}`}>
@@ -269,7 +285,7 @@ function LoadedDetails({
           <div className="guided-review-facts">
             <div>
               <span>Registrado por</span>
-              <strong>{view.createdByName || view.createdBy}</strong>
+              <strong>{view.createdByName || view.createdBy || "Importação administrativa"}</strong>
               <small>{fmtDateTime(view.createdAt)}</small>
             </div>
             <div>
@@ -286,13 +302,19 @@ function LoadedDetails({
               {view.company.taxId && ` · ${view.company.taxId}`}
             </p>
           )}
-          <details className="guided-disclosure">
-            <summary>
-              <CalendarDays aria-hidden="true" /> Pagamento · {paymentMethods[view.payment.method]}
-            </summary>
-            <SaleSchedule schedule={schedule} />
-            <SalePaymentConditions payment={view.payment} />
-          </details>
+          {view.payment && (
+            <details className="guided-disclosure">
+              <summary>
+                <CalendarDays aria-hidden="true" /> Pagamento ·{" "}
+                {paymentMethods[view.payment.method]}
+              </summary>
+              <SaleSchedule schedule={schedule} />
+              <SalePaymentConditions payment={view.payment} />
+            </details>
+          )}
+          {view.actualSignedOn && (
+            <p>Data da assinatura no contrato · {fmtDate(view.actualSignedOn)}</p>
+          )}
           {reserved && !verifying && (
             <div className="guided-payment-revision">
               <label className="guided-signature-check">
@@ -303,7 +325,7 @@ function LoadedDetails({
                 />
                 Revisar o pagamento antes de confirmar
               </label>
-              {revising && (
+              {revising && payment && policy && (
                 <SalePaymentFields
                   payment={payment}
                   minDate={minimumDate}
@@ -377,7 +399,7 @@ function LoadedDetails({
                   progress={progress}
                   disabled={busy || !!verifying}
                 />
-                {reserved && file && !attested && (
+                {awaitingAttestation && file && !attested && (
                   <Button
                     type="button"
                     size="sm"
@@ -385,10 +407,10 @@ function LoadedDetails({
                     onClick={() => void submit("attach")}
                   >
                     <UploadCloud aria-hidden="true" />
-                    Anexar e manter reserva
+                    {historical ? "Anexar PDF para conferência" : "Anexar e manter reserva"}
                   </Button>
                 )}
-                {reserved && (
+                {awaitingAttestation && (
                   <>
                     {!file && latestAttachment && (
                       <p className="guided-muted">PDF para assinatura: {latestAttachment.name}</p>
@@ -402,17 +424,30 @@ function LoadedDetails({
                       Declaro que as assinaturas do contrato foram verificadas.
                     </label>
                     {attested && (
-                      <SaleField
-                        label="Registro da assinatura *"
-                        help="Descreva como a assinatura foi obtida."
-                      >
-                        <Input
-                          required
-                          maxLength={800}
-                          value={note}
-                          onChange={(event) => setNote(event.target.value)}
-                        />
-                      </SaleField>
+                      <>
+                        {historical && (
+                          <SaleField label="Data da assinatura no contrato *">
+                            <Input
+                              required
+                              type="date"
+                              value={signedOn}
+                              max={currentPolicyDate}
+                              onChange={(event) => setSignedOn(event.target.value)}
+                            />
+                          </SaleField>
+                        )}
+                        <SaleField
+                          label="Registro da assinatura *"
+                          help="Descreva como a assinatura foi obtida."
+                        >
+                          <Input
+                            required
+                            maxLength={800}
+                            value={note}
+                            onChange={(event) => setNote(event.target.value)}
+                          />
+                        </SaleField>
+                      </>
                     )}
                   </>
                 )}
@@ -439,12 +474,18 @@ function LoadedDetails({
               </Link>
             </Button>
           )}
-          {reserved && (attested || verifying) && (
+          {awaitingAttestation && (attested || verifying) && (
             <Button type="submit" disabled={busy}>
-              {busy ? "Confirmando…" : verifying ? "Verificar resultado" : "Confirmar venda"}
+              {busy
+                ? "Confirmando…"
+                : verifying
+                  ? "Verificar resultado"
+                  : historical
+                    ? "Atestar assinatura"
+                    : "Confirmar venda"}
             </Button>
           )}
-          {contracted && file && (
+          {contracted && !awaitingAttestation && file && (
             <Button type="submit" disabled={busy}>
               {busy ? "Anexando…" : verifying ? "Verificar resultado" : "Anexar contrato"}
             </Button>

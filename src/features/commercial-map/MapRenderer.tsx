@@ -383,6 +383,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
     props.insets.bottom,
     props.statuses,
     props.highlightedIds,
+    props.soldGroup,
     props.saleSelectedGeometryIds,
     props.onPavilionProjection,
     props.walkingContext,
@@ -3003,6 +3004,7 @@ function initializeMapRuntime(
   const selectionSurfaces = new Map<string, Float32Array>();
   const previousStatusColors = new Map<string, string>();
   let previousSaleSelection: ReadonlySet<string> | undefined;
+  let previousSoldGroup: MapRendererProps["soldGroup"];
   let previousWalkingContext = props().walkingContext;
   function update() {
     const state = props();
@@ -3056,16 +3058,21 @@ function initializeMapRuntime(
     const selected = state.selectedId ? ENTITY_BY_ID.get(state.selectedId) : undefined;
     if (
       selectionAppearanceId !== state.selectedId ||
-      selectionAppearanceInspection !== state.inspectedId
+      selectionAppearanceInspection !== state.inspectedId ||
+      previousSoldGroup !== state.soldGroup
     ) {
       selectionAppearanceId = state.selectedId;
       selectionAppearanceInspection = state.inspectedId;
       commercialInk.select(
-        selected,
+        selected && !state.soldGroup?.ids.has(selected.id) ? selected : undefined,
         selected && getArchitectureDefinition(selected) && state.inspectedId !== selected.id
           ? architectureVisualHeight(selected) + 0.3
           : 0.2,
       );
+      if (previousSoldGroup !== state.soldGroup) {
+        previousSoldGroup = state.soldGroup;
+        commercialInk.selectGroup(state.soldGroup?.ids);
+      }
       if (selected && !getArchitectureDefinition(selected)) {
         let positions = selectionSurfaces.get(selected.id);
         if (!positions) {

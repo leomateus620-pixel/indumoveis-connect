@@ -67,6 +67,7 @@ import {
 } from "@/features/pavilion-interior/presentation";
 import type { ParkPavilionNumber } from "@/features/pavilion-interior/connections";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
+import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { CommercialLotLegend } from "./CommercialLotLegend";
 import type { WalkingNetwork } from "./walking/network";
 import { referenceMetresToScene } from "./urbanReference";
@@ -143,6 +144,9 @@ function LotPricing({ lot }: { lot: CommercialLot }) {
             </div>
           )}
         </dl>
+      )}
+      {lot.grossCents == null && lot.referenceCents != null && (
+        <span>Referência do controle · {brl(lot.referenceCents)}</span>
       )}
       {note && <span>{note}</span>}
     </div>
@@ -354,6 +358,15 @@ export function CommercialMapWorkspace({
     (segment) => segment.pavilionNumber === pavilionNumber,
   );
   const externalLot = entity?.kind === "lot" ? lotsByGeometry?.get(entity.id) : undefined;
+  const selectedDeal = externalLot?.status === "vendido" ? externalLot.deal : undefined;
+  const soldGroup = useMemo(() => {
+    if (!selectedDeal || !lotsByGeometry) return undefined;
+    const ids = new Set<string>();
+    for (const [geometryId, lot] of lotsByGeometry) {
+      if (lot.status === "vendido" && lot.deal?.id === selectedDeal.id) ids.add(geometryId);
+    }
+    return ids.size > 1 ? { ids, label: selectedDeal.companyName } : undefined;
+  }, [lotsByGeometry, selectedDeal]);
   const results = useMemo(
     () => [
       ...searchEntities(ENTITIES, query, location).map((entity) => ({
@@ -671,6 +684,7 @@ export function CommercialMapWorkspace({
     statuses,
     saleSelectedGeometryIds,
     highlightedIds,
+    soldGroup,
     initialFocus: lastTarget.current,
     initialCamera: savedPark.current?.camera,
     onManualOrientation: () => setOrientationFree(true),
@@ -1330,7 +1344,10 @@ export function CommercialMapWorkspace({
                       : "Situação não confirmada"}
                   </span>
                 )}
-                {externalLot && externalLot.grossCents !== undefined && (
+                {selectedDeal?.companyName && (
+                  <span className="im-map-sold-company">{selectedDeal.companyName}</span>
+                )}
+                {externalLot && !selectedDeal && externalLot.grossCents !== undefined && (
                   <LotPricing lot={externalLot} />
                 )}
                 {activeProgress && (
@@ -1371,16 +1388,33 @@ export function CommercialMapWorkspace({
                 </button>
               )}
               <button
-                className="im-map-expand"
+                className={`im-map-expand${selectedDeal ? " im-map-expand-sale" : ""}`}
                 aria-expanded={selection.expanded}
-                aria-label={selection.expanded ? "Recolher ficha" : "Mais detalhes"}
+                aria-label={
+                  selection.expanded
+                    ? "Recolher ficha"
+                    : selectedDeal
+                      ? "Ver venda"
+                      : "Mais detalhes"
+                }
                 onClick={() => dispatch({ type: "expand" })}
               >
                 {selection.expanded ? <ChevronDown /> : <ChevronUp />}
-                <span>{selection.expanded ? "Recolher ficha" : "Mais detalhes"}</span>
+                <span>
+                  {selection.expanded
+                    ? "Recolher ficha"
+                    : selectedDeal
+                      ? "Ver venda"
+                      : "Mais detalhes"}
+                </span>
               </button>
               <div className="im-map-detail-body" inert={!selection.expanded && insets.bottom > 0}>
                 <div>
+                  {selectedDeal && <CommercialSaleFacts dealId={selectedDeal.id} />}
+                  {selectedDeal &&
+                    externalLot &&
+                    externalLot.grossCents == null &&
+                    externalLot.referenceCents != null && <LotPricing lot={externalLot} />}
                   <dl>
                     {entity.kind === "lot" && (
                       <>

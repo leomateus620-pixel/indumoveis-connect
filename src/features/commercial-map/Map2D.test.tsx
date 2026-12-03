@@ -7,7 +7,7 @@ import { ENTITIES } from "./data/territory";
 import type { MapHandle, MapRendererProps } from "./types";
 import { STREET_LABEL } from "./labelPolicy";
 import { COMMERCIAL_STATUS_COLORS, SALES_MAP_COLORS, VISUAL_THEME } from "./visualTheme";
-import { LOT_GRAPHICS } from "./commercialPresentation";
+import { boundaryPath, commercialBoundaries, LOT_GRAPHICS } from "./commercialPresentation";
 import { PARK_LOT_TREES } from "./parkLotPlanting";
 
 const props: MapRendererProps = {
@@ -49,6 +49,27 @@ describe("engine-independent territorial fallback", () => {
     expect(html).not.toContain("<canvas");
     for (const item of ENTITIES.filter((e) => e.kind === "lot" || e.kind === "pavilion"))
       expect(html).toContain(item.id);
+  });
+  it("outlines a sold group without replacing its division or lot numbers", () => {
+    const members = ENTITIES.filter((item) =>
+      item.numbers?.some((code) => code === 9 || code === 10),
+    );
+    const [a, b] = members;
+    const divisions = commercialBoundaries(members).filter((edge) => edge.owners.length === 2);
+    expect(divisions).toHaveLength(1);
+    const { container } = render(
+      <Map2D
+        {...props}
+        selectedId={a.id}
+        soldGroup={{ ids: new Set([a.id, b.id]), label: "Expositor de teste" }}
+      />,
+    );
+    expect(container.querySelector("[data-sale-outline]")?.getAttribute("d")).not.toContain(
+      boundaryPath(divisions),
+    );
+    expect(container.querySelectorAll(".im-map-sale-label")).toHaveLength(1);
+    expect(container.querySelector(`[data-label-entity="${a.id}"] text`)).toHaveTextContent("09");
+    expect(container.querySelector(`[data-label-entity="${b.id}"] text`)).toHaveTextContent("10");
   });
   it("draws the park trees under commercial labels and leaves hit testing to the lot polygons", () => {
     const owner = PARK_LOT_TREES.find((tree) => tree.ownerEntityId)!.ownerEntityId!;

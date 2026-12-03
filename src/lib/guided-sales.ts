@@ -99,11 +99,13 @@ export type GuidedSaleAttachment = {
 export type GuidedSaleView = Omit<GuidedSaleResult, "status"> & {
   editionId: string;
   status: "reservada" | "contratada" | "cancelada" | "perdida" | "negociacao" | "proposta";
-  createdBy: string;
+  createdBy: string | null;
   createdByName: string | null;
   createdAt: string;
   quote: GuidedSaleQuote;
-  payment: GuidedSalePayment;
+  payment: GuidedSalePayment | null;
+  origin?: "guided" | "historical";
+  actualSignedOn?: string | null;
   schedule: GuidedSaleScheduleItem[];
   signature: { signedBy: string; signedAt: string; note: string; documentId: string } | null;
   attachments: GuidedSaleAttachment[];

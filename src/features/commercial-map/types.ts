@@ -72,6 +72,7 @@ export interface MapRendererProps {
   highlightedIds: string[];
   /** Independent from inspection selection and persisted commercial status. */
   saleSelectedGeometryIds?: ReadonlySet<string>;
+  soldGroup?: { ids: ReadonlySet<string>; label?: string | null };
   /** Visible roof centres in CSS pixels, relative to the map stage. */
   onPavilionProjection?: ReportPavilionProjections;
   initialFocus?: Point;

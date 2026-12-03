@@ -929,3 +929,6 @@
     animation: none !important;
   }
 }
+.p3-plan-view g[data-sold-group="true"] .p3-plan-lot {
+  fill: #f7d59f;
+}

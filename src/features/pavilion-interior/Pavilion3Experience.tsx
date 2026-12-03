@@ -33,6 +33,7 @@ import type { CommercialLot } from "@/lib/commercial";
 import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
 import { brl, SPACE_STATUS } from "@/lib/format";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
+import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { CommercialLotLegend } from "@/features/commercial-map/CommercialLotLegend";
 import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
 import { lotPricingNote } from "@/features/commercial-map/lotPricingPresentation";
@@ -45,6 +46,7 @@ import {
   type Pavilion3ViewRequest,
 } from "./pavilion3-experience";
 import { Pavilion3PlanView } from "./Pavilion3PlanView";
+import { pavilionSoldGroup } from "./sold-group";
 import type { ParkPavilionNumber } from "./connections";
 import "./pavilion3-experience.css";
 import "@/features/commercial-map/commercial-lot-legend.css";
@@ -78,6 +80,11 @@ export function Pavilion3Experience({
 }) {
   const selected = plan.environments.find((lot) => lot.code === selectedCode);
   const commercialLot = selected ? lotsByEnvironment?.get(selected.id) : undefined;
+  const soldDeal = commercialLot?.status === "vendido" ? commercialLot.deal : undefined;
+  const soldGroup = useMemo(
+    () => pavilionSoldGroup(plan.environments, commercialLot, lotsByEnvironment),
+    [plan.environments, commercialLot, lotsByEnvironment],
+  );
   const selectedArea = commercialLot ? commercialLot.areaM2 : selected?.declaredAreaM2;
   const sectors = useMemo(() => pavilion3Sectors(plan), [plan]);
   const [sector, setSector] = useState<string>();
@@ -184,6 +191,7 @@ export function Pavilion3Experience({
     plan,
     selectedCode: salesActive ? undefined : selectedCode,
     saleCodes,
+    soldGroup: salesActive ? undefined : soldGroup,
     statuses,
     availability: availability || salesActive,
     salesActive,
@@ -348,9 +356,10 @@ export function Pavilion3Experience({
                   <strong>{brl(commercialUnitPrice(commercialLot))}</strong>
                 </p>
               )}
-              {commercial[selected.code]?.exhibitor && (
+              {commercial[selected.code]?.exhibitor && !soldDeal && (
                 <p className="p3-exhibitor">{commercial[selected.code].exhibitor}</p>
               )}
+              {soldDeal && <CommercialSaleFacts dealId={soldDeal.id} />}
               {note && <p className="p3-error">{note}</p>}
               <div className="p3-lot-actions">
                 <button

@@ -689,3 +689,51 @@
     display: none;
   }
 }
+.cd-sale-list {
+  padding: 1rem;
+}
+
+.cd-sale-list h2,
+.cd-sale-list summary {
+  font-weight: 650;
+}
+
+.cd-sale-list ul {
+  margin-top: 0.6rem;
+}
+
+.cd-sale-row,
+.cd-import-row {
+  display: grid;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.cd-sale-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+}
+
+.cd-sale-row small {
+  display: block;
+  color: var(--muted-foreground);
+}
+
+.cd-sale-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+}
+
+@media (max-width: 540px) {
+  .cd-sale-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
