@@ -101,3 +101,12 @@
     bottom: max(74px, calc(64px + env(safe-area-inset-bottom, 0px)));
   }
 }
+.arq-environment[data-sold-group="true"] .arq-part {
+  fill: #f7d59f;
+}
+
+.arq-sold-group-label {
+  paint-order: stroke fill;
+  stroke: #fff2d4;
+  stroke-width: 2px;
+}

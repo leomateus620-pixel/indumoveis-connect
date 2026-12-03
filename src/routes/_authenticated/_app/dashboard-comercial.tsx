@@ -9,19 +9,23 @@ export type CommercialDashboardSearch = {
   segmento?: CommercialSegmentKey;
   situacao?: CommercialLotStatus;
   lote?: string;
+  venda?: string;
 };
 
 const lotStatuses = ["vendido", "reservado", "em_negociacao", "disponivel", "bloqueado"] as const;
+
+function id(value: unknown) {
+  return typeof value === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
+    ? value.toLowerCase()
+    : undefined;
+}
 
 export const Route = createFileRoute("/_authenticated/_app/dashboard-comercial")({
   validateSearch: (search: Record<string, unknown>): CommercialDashboardSearch => ({
     segmento: commercialSegmentKeys.find((key) => key === search.segmento),
     situacao: lotStatuses.find((status) => status === search.situacao),
-    lote:
-      typeof search.lote === "string" &&
-      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(search.lote)
-        ? search.lote.toLowerCase()
-        : undefined,
+    lote: id(search.lote),
+    venda: id(search.venda),
   }),
   head: () => ({
     meta: [

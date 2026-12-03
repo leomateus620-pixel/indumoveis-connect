@@ -55,6 +55,7 @@ import type { ContractPricingTerms } from "@/lib/commercial";
 import { ContractPricingCard } from "@/features/commercial-pricing/ContractPricingCard";
 
 import { ResumeGuidedSaleButton } from "@/features/guided-sales/ResumeGuidedSaleButton";
+import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 
 export const Route = createFileRoute("/_authenticated/_app/contratos/$id")({
   head: () => ({
@@ -131,6 +132,7 @@ function ContractPage() {
       />
     );
   const myInst = inst.filter((i: any) => i.contract_id === id);
+  const historical = c.current_version === 0 || guided.data?.origin === "historical";
   const dirty = body !== (c.body ?? "");
   const diff =
     c.deals && c.status !== "cancelado"
@@ -142,7 +144,7 @@ function ContractPage() {
   return (
     <>
       <PageHeader
-        title={`Contrato ${c.number}`}
+        title={c.number ? `Contrato ${c.number}` : "Contrato da venda coletiva"}
         subtitle={c.companies?.trade_name}
         actions={
           <>
@@ -153,7 +155,11 @@ function ContractPage() {
               <ArrowLeft className="size-4" />
               Contratos
             </Link>
-            <StatusBadge map={CONTRACT_STATUS} value={c.status} />
+            {historical && c.status === "elaboracao" ? (
+              <span className="text-sm font-medium">Venda importada · documento pendente</span>
+            ) : (
+              <StatusBadge map={CONTRACT_STATUS} value={c.status} />
+            )}
           </>
         }
       />
@@ -182,7 +188,7 @@ function ContractPage() {
             [
               "Versão",
               <span key="ve" className="tnum">
-                v{c.current_version}
+                {historical ? "Documento privado" : `v${c.current_version}`}
               </span>,
             ],
           ] as [string, ReactNode][]
@@ -193,7 +199,7 @@ function ContractPage() {
           </div>
         ))}
       </dl>
-      {diff.length > 0 && (
+      {!historical && diff.length > 0 && (
         <div
           role="status"
           className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 border-l-2 border-warning bg-warning-soft px-3 py-2 text-sm text-warning md:mx-6 xl:mx-8"
@@ -272,7 +278,8 @@ function ContractPage() {
               </p>
             )}
           </Section>
-          {pricingTerms && (
+          {historical && c.status !== "cancelado" && <CommercialSaleFacts dealId={c.deal_id} />}
+          {pricingTerms && !historical && (
             <ContractPricingCard
               key={`${id}:${pricingTerms.recorded_terms?.version ?? 0}`}
               contractId={id}
@@ -286,42 +293,44 @@ function ContractPage() {
               }
             />
           )}
-          <Section
-            title={`Texto do contrato · versão ${c.current_version}`}
-            actions={
-              c.status === "elaboracao" &&
-              can.write && (
-                <Button
-                  size="sm"
-                  disabled={!dirty || save.isPending}
-                  onClick={() => save.mutate(undefined)}
-                >
-                  Salvar nova versão
-                </Button>
-              )
-            }
-          >
-            {!c.body && c.status === "elaboracao" && (
-              <div className="mb-3">
-                <Pending title="Modelo contratual não fornecido">
-                  Nenhum modelo aprovado foi cadastrado em Administração › Edição. Redija ou cole o
-                  texto validado pelo jurídico; o sistema não gera cláusulas.
-                </Pending>
-              </div>
-            )}
-            <Textarea
-              aria-label="Texto do contrato"
-              className="min-h-80 font-mono text-sm"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              readOnly={c.status !== "elaboracao" || !can.write}
-            />
-            {c.status !== "elaboracao" && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                Texto bloqueado: volte para elaboração para editar (gera nova versão).
-              </p>
-            )}
-          </Section>
+          {!historical && (
+            <Section
+              title={`Texto do contrato · versão ${c.current_version}`}
+              actions={
+                c.status === "elaboracao" &&
+                can.write && (
+                  <Button
+                    size="sm"
+                    disabled={!dirty || save.isPending}
+                    onClick={() => save.mutate(undefined)}
+                  >
+                    Salvar nova versão
+                  </Button>
+                )
+              }
+            >
+              {!c.body && c.status === "elaboracao" && (
+                <div className="mb-3">
+                  <Pending title="Modelo contratual não fornecido">
+                    Nenhum modelo aprovado foi cadastrado em Administração › Edição. Redija ou cole
+                    o texto validado pelo jurídico; o sistema não gera cláusulas.
+                  </Pending>
+                </div>
+              )}
+              <Textarea
+                aria-label="Texto do contrato"
+                className="min-h-80 font-mono text-sm"
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                readOnly={c.status !== "elaboracao" || !can.write}
+              />
+              {c.status !== "elaboracao" && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Texto bloqueado: volte para elaboração para editar (gera nova versão).
+                </p>
+              )}
+            </Section>
+          )}
         </div>
         <div className="min-w-0 space-y-5">
           {can.write && (guided.data || CONTRACT_TRANSITIONS[c.status].length > 0) && (

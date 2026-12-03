@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -29,6 +30,7 @@ import { CommercialLotLegend, SoldLotCheck } from "@/features/commercial-map/Com
 import { polygonBounds } from "@/features/commercial-map/geometry";
 import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
+import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
 import { Pavilion1Architecture, Pavilion1NumberPlate } from "./Pavilion1Architecture";
 import { Pavilion1Model } from "./Pavilion1Model";
@@ -64,6 +66,8 @@ import { Pavilion13Architecture } from "./Pavilion13Architecture";
 import { Pavilion13LotDirectory } from "./Pavilion13LotDirectory";
 import { pavilion13Sector } from "./pavilion13-sectors";
 import { pavilion12Neighbor } from "./pavilion12-keyboard";
+import { pavilionSoldGroup } from "./sold-group";
+import { PavilionSoldOutline } from "./PavilionSoldOutline";
 
 type Props = {
   plan: PavilionPlan;
@@ -392,6 +396,11 @@ export function PavilionInterior({
   );
   const commercialLot =
     selected?.kind === "commercial" ? lotsByEnvironment?.get(selected.id) : undefined;
+  const soldGroup = useMemo(
+    () => pavilionSoldGroup(plan.environments, commercialLot, lotsByEnvironment),
+    [plan.environments, commercialLot, lotsByEnvironment],
+  );
+  const soldDeal = commercialLot?.status === "vendido" ? commercialLot.deal : undefined;
   const commercialInfo = selected?.kind === "commercial" ? commercial[selected.code] : undefined;
   const currentStatus = commercialLot?.status ?? commercialInfo?.status;
   const displayArea = commercialLot ? commercialLot.areaM2 : selected?.declaredAreaM2;
@@ -597,7 +606,7 @@ export function PavilionInterior({
                       <dd>{SPACE_STATUS[currentStatus].label}</dd>
                     </>
                   )}
-                  {commercialInfo?.exhibitor && (
+                  {commercialInfo?.exhibitor && !soldDeal && (
                     <>
                       <dt>Expositor</dt>
                       <dd>{commercialInfo.exhibitor}</dd>
@@ -606,6 +615,7 @@ export function PavilionInterior({
                 </dl>
               )}
               {pricingNote && <p className="arq-function">{pricingNote}</p>}
+              {soldDeal && <CommercialSaleFacts dealId={soldDeal.id} />}
               {designNote && (
                 <div className="arq-p1-design-note">
                   <strong>Projeto ilustrativo</strong>
@@ -1041,6 +1051,7 @@ export function PavilionInterior({
                     data-environment={environment.code}
                     data-commercial-status={status}
                     data-sale-selected={selectedForSale || undefined}
+                    data-sold-group={soldGroup?.codes.has(environment.code) || undefined}
                     style={
                       status && COMMERCIAL_STATUS_COLORS[status]
                         ? ({
@@ -1154,6 +1165,7 @@ export function PavilionInterior({
                   </g>
                 );
               })}
+              {soldGroup && <PavilionSoldOutline group={soldGroup} />}
               <g className="arq-architecture" aria-hidden="true">
                 {plan.architecture
                   .filter(

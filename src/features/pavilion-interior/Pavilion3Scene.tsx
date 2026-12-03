@@ -4,6 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import type { PavilionPlan } from "./data";
 import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
+import type { PavilionSoldGroup } from "./sold-group";
 import {
   lotBounds,
   PAVILION_3_TOUR,
@@ -15,6 +16,7 @@ type Props = {
   plan: PavilionPlan;
   selectedCode?: string;
   saleCodes: ReadonlySet<string>;
+  soldGroup?: PavilionSoldGroup;
   statuses: ReadonlyMap<string, string>;
   availability: boolean;
   salesActive: boolean;
@@ -97,6 +99,12 @@ export default function Pavilion3Scene(props: Props) {
     const cx = (props.plan.bounds.minX + props.plan.bounds.maxX) / 2;
     const cz = (props.plan.bounds.minY + props.plan.bounds.maxY) / 2;
     const world = (x: number, y: number, height = 0) => new THREE.Vector3(x - cx, height, y - cz);
+    const soldMaterial = new THREE.LineBasicMaterial({ color: "#b66d20", toneMapped: false });
+    materials.add(soldMaterial);
+    const soldOutline = new THREE.LineSegments(new THREE.BufferGeometry(), soldMaterial);
+    soldOutline.visible = false;
+    scene.add(soldOutline);
+    let previousSoldGroup: PavilionSoldGroup | undefined;
     const shapes = (path: string) =>
       new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${path}"/></svg>`)
         .paths;
@@ -366,21 +374,32 @@ export default function Pavilion3Scene(props: Props) {
     }
     function updateLots() {
       const p = latest.current;
+      if (p.soldGroup !== previousSoldGroup) {
+        previousSoldGroup = p.soldGroup;
+        soldOutline.visible = !!p.soldGroup;
+        soldOutline.geometry.dispose();
+        soldOutline.geometry = new THREE.BufferGeometry().setFromPoints(
+          p.soldGroup?.outline.flatMap(({ a, b }) => [world(...a, 4.6), world(...b, 4.6)]) ?? [],
+        );
+      }
       for (const { lot, object, mat, marker, markerMat, label } of lots) {
         const status = p.statuses.get(lot.code);
         const forSale = p.saleCodes.has(lot.code);
+        const sold = p.soldGroup?.codes.has(lot.code);
         const active = p.selectedCode === lot.code || forSale;
         const color = forSale
           ? "#197a74"
           : active
             ? "#376a4c"
-            : hover === lot.code
-              ? "#bed4b4"
-              : p.availability && status
-                ? (COMMERCIAL_STATUS_COLORS[status] ?? "#deddd4")
-                : Number(lot.code) % 2
-                  ? "#f1eddf"
-                  : "#e8e1d0";
+            : sold
+              ? "#f4cf90"
+              : hover === lot.code
+                ? "#bed4b4"
+                : p.availability && status
+                  ? (COMMERCIAL_STATUS_COLORS[status] ?? "#deddd4")
+                  : Number(lot.code) % 2
+                    ? "#f1eddf"
+                    : "#e8e1d0";
         mat.color.set(color);
         mat.emissive.set(active ? "#1b3223" : "#000000");
         object.position.y = active ? 4 : 1.5;
@@ -502,6 +521,7 @@ export default function Pavilion3Scene(props: Props) {
       canvas.removeEventListener("webglcontextlost", contextLost);
       window.removeEventListener("blur", cancel);
       geometries.forEach((g) => g.dispose());
+      soldOutline.geometry.dispose();
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
       renderer.dispose();
@@ -514,7 +534,7 @@ export default function Pavilion3Scene(props: Props) {
   }, [props.plan]);
   useEffect(
     () => sync.current(),
-    [props.selectedCode, props.saleCodes, props.statuses, props.availability],
+    [props.selectedCode, props.saleCodes, props.soldGroup, props.statuses, props.availability],
   );
   useEffect(() => navigate.current(), [props.request]);
   return (

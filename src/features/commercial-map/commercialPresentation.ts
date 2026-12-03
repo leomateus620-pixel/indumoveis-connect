@@ -23,20 +23,23 @@ export const LOT_GRAPHICS = {
 } as const;
 
 export type CommercialBoundary = { a: Point; b: Point; owners: string[] };
+type LotPolygon = { id: string; polygon: readonly Point[] };
 
 /** Split at existing collinear vertices before deduplication. This also handles
  * a long cadastral edge shared by two shorter neighbours. Keys identify edges;
  * emitted coordinates are the original coordinates, never snapped geometry. */
 export function commercialBoundaries(entities: readonly MapEntity[]): CommercialBoundary[] {
-  const edges = entities
-    .filter((entity) => entity.kind === "lot")
-    .flatMap((entity) =>
-      entity.polygon.map((a, i) => ({
-        a,
-        b: entity.polygon[(i + 1) % entity.polygon.length],
-        owner: entity.id,
-      })),
-    );
+  return lotPolygonBoundaries(entities.filter((entity) => entity.kind === "lot"));
+}
+
+export function lotPolygonBoundaries(lots: readonly LotPolygon[]): CommercialBoundary[] {
+  const edges = lots.flatMap((entity) =>
+    entity.polygon.map((a, i) => ({
+      a,
+      b: entity.polygon[(i + 1) % entity.polygon.length],
+      owner: entity.id,
+    })),
+  );
   const vertices = edges.flatMap((edge) => [edge.a, edge.b]);
   const segments = new Map<string, CommercialBoundary>();
   const key = (p: Point) => `${p[0].toFixed(7)},${p[1].toFixed(7)}`;
@@ -75,6 +78,14 @@ export function commercialBoundaries(entities: readonly MapEntity[]): Commercial
     }
   }
   return [...segments.values()];
+}
+
+export function salePerimeter(boundaries: readonly CommercialBoundary[], ids: ReadonlySet<string>) {
+  return boundaries.filter((edge) => edge.owners.filter((id) => ids.has(id)).length === 1);
+}
+
+export function boundaryPath(boundaries: readonly CommercialBoundary[]) {
+  return boundaries.map(({ a, b }) => `M${a.join(",")}L${b.join(",")}`).join("");
 }
 
 export function boundaryDistance(point: Point, polygon: readonly Point[]) {

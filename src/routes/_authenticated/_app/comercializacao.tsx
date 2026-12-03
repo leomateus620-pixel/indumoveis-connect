@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ResumeGuidedSaleButton } from "@/features/guided-sales/ResumeGuidedSaleButton";
+import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { dealGuidance } from "@/lib/journey";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -376,13 +377,18 @@ function DealDetail({
             ))}
           </ul>
         </Section>
+        {guided.data && d.status === "contratada" && <CommercialSaleFacts dealId={d.id} />}
         <Section title="Contrato">
           {contract ? (
             <div className="flex items-center justify-between text-sm">
               <RelatedLink type="contract" id={contract.id}>
-                Contrato {contract.number}
+                {contract.number ? `Contrato ${contract.number}` : "Contrato da venda coletiva"}
               </RelatedLink>
-              <StatusBadge map={CONTRACT_STATUS} value={contract.status} />
+              {guided.data?.origin === "historical" && contract.status === "elaboracao" ? (
+                <span>Documento pendente</span>
+              ) : (
+                <StatusBadge map={CONTRACT_STATUS} value={contract.status} />
+              )}
             </div>
           ) : ["negociacao", "reservada"].includes(d.status) && ctCan.write ? (
             <Button

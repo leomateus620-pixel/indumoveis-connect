@@ -1,0 +1,47 @@
+.commercial-sale-facts {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-block: 0.75rem;
+}
+
+.commercial-sale-facts h3,
+.commercial-sale-state {
+  font-weight: 650;
+}
+
+.commercial-sale-state {
+  font-size: 0.78rem;
+}
+
+.commercial-sale-fields {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.commercial-sale-lots {
+  display: block;
+  margin-top: 0.12rem;
+}
+
+.commercial-sale-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.commercial-sale-links a {
+  height: auto;
+  min-height: 2.25rem;
+  white-space: normal;
+}
+
+.commercial-sale-occupants {
+  font-size: 0.85rem;
+}
+
+.commercial-sale-occupants li {
+  margin-block: 0.35rem;
+}

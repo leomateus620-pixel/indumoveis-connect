@@ -22,6 +22,7 @@ import {
   StatusLegend,
 } from "./DashboardCharts";
 import { DashboardLots } from "./DashboardLots";
+import { DashboardImportReview, DashboardSaleSheet, DashboardSales } from "./DashboardSales";
 import "./commercial-dashboard.css";
 
 function coverage(known: number, total: number, kind: string) {
@@ -140,6 +141,12 @@ function FinancialSummary({ totals }: { totals: CommercialFinancialTotals }) {
     <section className="cd-panel cd-financial" aria-labelledby="cd-financial-title">
       <h2 id="cd-financial-title">Movimentação comercial</h2>
       <dl>
+        {totals.spaceCents !== undefined && (
+          <Metric label="Valor dos espaços" value={brl(totals.spaceCents)} />
+        )}
+        {totals.feesCents !== undefined && (
+          <Metric label="Taxas e despesas" value={brl(totals.feesCents)} />
+        )}
         <Metric label="Valor contratado" value={brl(totals.contractedCents)} />
         <Metric label="Valores em negociação" value={brl(totals.negotiatingCents)} />
         <Metric label="Recebido" value={brl(totals.receivedCents)} />
@@ -147,9 +154,8 @@ function FinancialSummary({ totals }: { totals: CommercialFinancialTotals }) {
       </dl>
       {!!totals.mixedDealsExcluded && (
         <p className="cd-financial-note">
-          Subtotal parcial. {count(totals.mixedDealsExcluded)}{" "}
-          {totals.mixedDealsExcluded === 1 ? "negociação aparece" : "negociações aparecem"} apenas
-          na visão geral por envolver mais de um segmento.
+          {count(totals.mixedDealsExcluded)} venda(s) com valores compartilhados exibidos na visão
+          geral.
         </p>
       )}
     </section>
@@ -232,7 +238,7 @@ export function CommercialDashboard({
   const showFinancial = financial && details.data?.totals;
 
   function selectSegment(segmento?: CommercialSegmentKey) {
-    onSearch({ segmento, lote: undefined });
+    onSearch({ segmento, lote: undefined, venda: undefined });
   }
   function selectStatus(situacao?: CommercialLotStatus) {
     onSearch({ situacao, lote: undefined });
@@ -314,6 +320,13 @@ export function CommercialDashboard({
             onStatus={(status) => selectStatus(status === search.situacao ? undefined : status)}
           />
           {showFinancial && <FinancialSummary totals={showFinancial} />}
+          {details.data?.sales && (
+            <DashboardSales
+              key={search.segmento ?? "edition"}
+              sales={details.data.sales}
+              onSelect={(venda) => onSearch({ venda, lote: undefined })}
+            />
+          )}
           <section aria-labelledby="cd-segments-title" className="cd-segments">
             <div className="cd-section-heading">
               <h2 id="cd-segments-title">Pavilhões e segmentos</h2>
@@ -340,6 +353,13 @@ export function CommercialDashboard({
             <SegmentComparison segments={segments} onSelect={(item) => selectSegment(item.key)} />
             {snapshot.activity && details.data && <SalesHistory events={details.data.events} />}
           </div>
+          {details.data?.sales && <DashboardImportReview />}
+          {search.venda && (
+            <DashboardSaleSheet
+              id={search.venda}
+              onClose={() => onSearch({ venda: undefined }, true)}
+            />
+          )}
           <section className="cd-panel cd-lots" aria-labelledby="lotes-comerciais">
             <div className="cd-lots-heading">
               <h2 id="lotes-comerciais">Lotes e negociações</h2>

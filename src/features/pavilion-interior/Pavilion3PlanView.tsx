@@ -14,11 +14,14 @@ import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme"
 import { SPACE_STATUS } from "@/lib/format";
 import { pavilion3Neighbor } from "./pavilion3";
 import type { Pavilion3ViewControls, Pavilion3ViewRequest } from "./pavilion3-experience";
+import { PavilionSoldOutline } from "./PavilionSoldOutline";
+import type { PavilionSoldGroup } from "./sold-group";
 
 export function Pavilion3PlanView({
   plan,
   selectedCode,
   saleCodes,
+  soldGroup,
   statuses,
   availability,
   request,
@@ -29,6 +32,7 @@ export function Pavilion3PlanView({
   plan: PavilionPlan;
   selectedCode?: string;
   saleCodes: ReadonlySet<string>;
+  soldGroup?: PavilionSoldGroup;
   statuses: ReadonlyMap<string, string>;
   availability: boolean;
   request: Pavilion3ViewRequest;
@@ -212,6 +216,7 @@ export function Pavilion3PlanView({
               key={lot.id}
               data-environment={lot.code}
               data-selected={active || undefined}
+              data-sold-group={soldGroup?.codes.has(lot.code) || undefined}
               data-availability={availability || undefined}
               style={
                 {
@@ -271,6 +276,7 @@ export function Pavilion3PlanView({
             </g>
           );
         })}
+        {soldGroup && <PavilionSoldOutline group={soldGroup} />}
         <image
           href="/brand/pavilion-wayfinding/entrada.svg"
           x="226"

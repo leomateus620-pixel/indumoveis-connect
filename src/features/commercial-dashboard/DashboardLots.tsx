@@ -18,6 +18,7 @@ import type {
 } from "@/lib/commercial";
 import { count } from "./presentation";
 import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
+import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 
 const PAGE_SIZE = 25;
 const lotCodes = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
@@ -27,6 +28,7 @@ const normalize = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 const interiorRoutes = {
+  p3: "/mapa/pavilhoes/3/interior",
   p8: "/mapa/pavilhoes/8/interior",
   p12: "/mapa/pavilhoes/12/interior",
   p13: "/mapa/pavilhoes/13/interior",
@@ -128,7 +130,10 @@ function LotSheet({
                         lot.pricingBasis === "fixed" ? "Preço por espaço" : "Valor bruto de tabela"
                       }
                     >
-                      {brl(lot.grossCents)}
+                      {brl(lot.grossCents ?? lot.referenceCents)}
+                      {lot.grossCents == null && lot.referenceCents != null && (
+                        <small className="cd-field-note">Referência do controle de vendas</small>
+                      )}
                       {lot.grossCents == null && pendingPrice[lot.pricingState] && (
                         <small className="cd-field-note">{pendingPrice[lot.pricingState]}</small>
                       )}
@@ -143,7 +148,10 @@ function LotSheet({
                 </p>
               )}
             </section>
-            {lot.deal && (
+            {lot.deal && lot.status === "vendido" && (
+              <CommercialSaleFacts dealId={lot.deal.id} dashboard />
+            )}
+            {lot.deal && lot.status !== "vendido" && (
               <section className="cd-sheet-section" aria-labelledby="cd-sheet-deal">
                 <h3 id="cd-sheet-deal">Negociação vinculada</h3>
                 <dl className="cd-sheet-fields">

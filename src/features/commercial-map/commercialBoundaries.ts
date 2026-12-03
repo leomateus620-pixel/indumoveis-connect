@@ -3,7 +3,7 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import type { MapEntity } from "./data/territory";
-import { commercialBoundaries, LOT_GRAPHICS } from "./commercialPresentation";
+import { commercialBoundaries, LOT_GRAPHICS, salePerimeter } from "./commercialPresentation";
 
 /** Graphic cadastral ink, not physical walls/curbs. Two static batched draws,
  * plus reused interaction buffers. A single fragment owns core, tonal
@@ -76,10 +76,12 @@ export function createCommercialBoundaries(entities: readonly MapEntity[]) {
     );
   }
   const maxEdges = Math.max(...entities.map((entity) => entity.polygon.length));
+  const sold = line(new Float32Array(boundaries.length * 6), LOT_GRAPHICS.selected, 3.4, 6);
   const selected = line(new Float32Array(maxEdges * 6), LOT_GRAPHICS.selected, 3.2, 6);
   const hover = line(new Float32Array(maxEdges * 6), LOT_GRAPHICS.hover, 2.25, 5);
   selected.visible = hover.visible = false;
   selected.frustumCulled = hover.frustumCulled = false;
+  sold.visible = sold.frustumCulled = false;
   let selectedId: string | null = null,
     hoveredId: string | null = null;
   let hoveredEntity: MapEntity | undefined,
@@ -101,6 +103,19 @@ export function createCommercialBoundaries(entities: readonly MapEntity[]) {
     group,
     resources,
     boundaries,
+    selectGroup(ids?: ReadonlySet<string>) {
+      const outline = ids ? salePerimeter(boundaries, ids) : [];
+      sold.visible = outline.length > 0;
+      sold.geometry.instanceCount = outline.length;
+      if (!outline.length) return;
+      const start = sold.geometry.getAttribute("instanceStart") as THREE.InterleavedBufferAttribute;
+      const end = sold.geometry.getAttribute("instanceEnd") as THREE.InterleavedBufferAttribute;
+      outline.forEach(({ a, b }, i) => {
+        start.setXYZ(i, a[0], 0.2, a[1]);
+        end.setXYZ(i, b[0], 0.2, b[1]);
+      });
+      start.data.needsUpdate = true;
+    },
     select(entity: MapEntity | undefined, elevation: number) {
       selectedId = entity?.id ?? null;
       write(selected, entity, elevation);

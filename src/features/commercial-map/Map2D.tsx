@@ -27,7 +27,13 @@ import {
 } from "./labelPolicy";
 import { COMMERCIAL_STATUS_COLORS, SALES_MAP_COLORS, VISUAL_THEME } from "./visualTheme";
 import { SoldLotCheck } from "./CommercialLotLegend";
-import { commercialBoundaries, interiorLotAnchor, LOT_GRAPHICS } from "./commercialPresentation";
+import {
+  boundaryPath,
+  commercialBoundaries,
+  interiorLotAnchor,
+  LOT_GRAPHICS,
+  salePerimeter,
+} from "./commercialPresentation";
 import { getPavilionPresentation } from "./architectureOrientation";
 import { pavilionMarkerScale } from "./pavilionSalesProgress";
 import { PARK_LOT_TREES } from "./parkLotPlanting";
@@ -514,7 +520,9 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
         return id ? [[id, node] as const] : [];
       }),
     );
-    labels.current = Array.from(svg.current?.querySelectorAll("text") ?? [])
+    labels.current = Array.from(
+      svg.current?.querySelectorAll<SVGTextElement>("[data-label-entity] > text") ?? [],
+    )
       .map((node) => ({
         node,
         entity: ENTITIES.find(
@@ -787,7 +795,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           {entity.id === pavilion8Id && (
             <Pavilion8MapDetail entity={entity} roofVisible={props.inspectedId !== entity.id} />
           )}
-          {props.selectedId === entity.id && (
+          {(props.selectedId === entity.id || props.soldGroup?.ids.has(entity.id)) && (
             <polygon
               points={entity.polygon.map((p) => p.join(",")).join(" ")}
               pointerEvents="none"
@@ -816,6 +824,20 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           />
         ))}
       </g>
+      {props.soldGroup && (
+        <path
+          className="im-map-sale-outline"
+          data-sale-outline="true"
+          d={boundaryPath(salePerimeter(lotBoundaries, props.soldGroup.ids))}
+          stroke={LOT_GRAPHICS.selected}
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+          pointerEvents="none"
+          aria-hidden="true"
+        />
+      )}
       {TREES.map((p, i) => (
         <circle
           key={i}
@@ -840,6 +862,21 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
         ))}
       </g>
       <g className="im-map-labels" pointerEvents="none">
+        {props.soldGroup?.label &&
+          props.selectedId &&
+          props.soldGroup.ids.has(props.selectedId) &&
+          lotAnchors.has(props.selectedId) && (
+            <text
+              className="im-map-sale-label"
+              x={lotAnchors.get(props.selectedId)![0]}
+              y={lotAnchors.get(props.selectedId)![1]}
+              dy="-1.25em"
+              textAnchor="middle"
+              aria-hidden="true"
+            >
+              {props.soldGroup.label}
+            </text>
+          )}
         {ENTITIES.map((entity) => (
           <g
             key={entity.id}

@@ -1238,3 +1238,35 @@
     transition-duration: 0ms !important;
   }
 }
+.im-map-sale-label {
+  display: none;
+  fill: #fff5db;
+  stroke: #382820;
+  stroke-width: 0.23em;
+  paint-order: stroke fill;
+  font-size: calc(12 * var(--im-label-unit, 1px));
+  font-weight: 650;
+}
+
+.im-map-near .im-map-sale-label {
+  display: inline;
+}
+
+.im-map-detail-summary .im-map-sold-company {
+  font-size: 0.8rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 899px) {
+  .im-map-expand.im-map-expand-sale {
+    position: static;
+    min-height: 36px;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .im-map-expand.im-map-expand-sale span {
+    display: inline;
+  }
+}

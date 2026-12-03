@@ -88,7 +88,9 @@ function ContratosPage() {
           columns={[
             {
               header: "Número",
-              cell: (c: any) => <span className="tnum font-semibold">{c.number}</span>,
+              cell: (c: any) => (
+                <span className="tnum font-semibold">{c.number ?? "Venda coletiva"}</span>
+              ),
             },
             { header: "Empresa", cell: (c: any) => c.companies?.trade_name },
             {
@@ -112,7 +114,12 @@ function ContratosPage() {
             },
             {
               header: "Situação",
-              cell: (c: any) => <StatusBadge map={CONTRACT_STATUS} value={c.status} />,
+              cell: (c: any) =>
+                c.current_version === 0 && c.status === "elaboracao" ? (
+                  <span>Documento pendente</span>
+                ) : (
+                  <StatusBadge map={CONTRACT_STATUS} value={c.status} />
+                ),
             },
           ]}
         />
