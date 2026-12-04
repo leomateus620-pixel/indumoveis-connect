@@ -595,11 +595,11 @@ export function auditParkConnectivity(
         entity.kind === "pavilion" ||
         (entity.kind === "support" && entity.id !== "indumoveis:support:gate-03"),
     ).map((entity) => entity.polygon),
-    ...MAIN_GATE_PORTAL.piers.map(([north, south]): Point[] => [
-      [MAIN_GATE_PORTAL.x[0], north],
-      [MAIN_GATE_PORTAL.x[1], north],
-      [MAIN_GATE_PORTAL.x[1], south],
-      [MAIN_GATE_PORTAL.x[0], south],
+    ...MAIN_GATE_PORTAL.booths.map(({ left, right, front, back }): Point[] => [
+      [front, left],
+      [back, left],
+      [back, right],
+      [front, right],
     ]),
     ...PERMANENT_PARK_LANDMARKS.map((item) => item.polygon),
   ];

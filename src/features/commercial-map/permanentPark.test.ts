@@ -109,9 +109,10 @@ describe("one registered physical park with protected commercial cadastre", () =
     const context = createPermanentPark(surfaces);
     const geometries: THREE.BufferGeometry[] = [];
     try {
-      expect(context.metadata.drawBatches).toBeLessThanOrEqual(8);
+      expect(context.metadata.drawBatches).toBeLessThanOrEqual(10);
       expect(context.metadata.labelCount).toBe(0);
       expect(context.metadata.textureBytes).toBe(0);
+      expect(context.group.getObjectByName("portao-03-front-fascia")).toBeDefined();
       expect(context.group.getObjectByName("permanent-park-labels")).toBeUndefined();
       expect(getContext).not.toHaveBeenCalled();
       context.group.traverse((object) => {

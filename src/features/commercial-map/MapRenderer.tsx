@@ -379,6 +379,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
   useEffect(() => {
     runtimeRef.current?.update();
   }, [
+    props.editionYear,
     props.selectedId,
     props.inspectedId,
     props.view,
@@ -1807,10 +1808,13 @@ function initializeMapRuntime(
         if (!permanentPark) {
           const { createPermanentPark } = await import("./permanentPark");
           if (disposed || failed) return;
-          permanentPark = createPermanentPark(surfaces, pavement.topology);
+          permanentPark = createPermanentPark(surfaces, pavement.topology, (bytes) => {
+            diag.textureBytes += bytes;
+            if (!disposed && !failed) invalidate();
+          });
+          permanentPark.setEdition(props().editionYear);
           permanentPark.group.visible = false;
           scene.add(permanentPark.group);
-          diag.textureBytes += permanentPark.metadata.textureBytes;
           rollback.push(() => permanentPark?.dispose());
         }
         if (!permanentParkPrepared) {
@@ -1824,6 +1828,7 @@ function initializeMapRuntime(
           contextTask = window.setTimeout(prepareContext, 250);
           return;
         }
+        if (!permanentPark.group.visible) pickables.push(permanentPark.gatePick);
         permanentPark.group.visible = true;
         solarShadows.includeCasters(permanentPark.group);
         try {
@@ -1845,8 +1850,11 @@ function initializeMapRuntime(
         }
         invalidate();
       } catch {
-        if (permanentPark) diag.textureBytes -= permanentPark.metadata.textureBytes;
-        if (permanentPark) softwareMaterials.release(permanentPark.group);
+        if (permanentPark) {
+          const index = pickables.indexOf(permanentPark.gatePick);
+          if (index >= 0) pickables.splice(index, 1);
+          softwareMaterials.release(permanentPark.group);
+        }
         permanentPark?.dispose();
         if (permanentPark) scene.remove(permanentPark.group);
         permanentPark = null;
@@ -3033,6 +3041,7 @@ function initializeMapRuntime(
   let previousWalkingContext = props().walkingContext;
   function update() {
     const state = props();
+    permanentPark?.setEdition(state.editionYear);
     if (state.walkingContext !== previousWalkingContext) {
       previousWalkingContext = state.walkingContext;
       refreshEnvelope();

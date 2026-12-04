@@ -719,6 +719,7 @@ export function CommercialMapWorkspace({
     }
   }
   const common: MapRendererProps = {
+    editionYear,
     active,
     showNumbers,
     selectedId: selection.id,

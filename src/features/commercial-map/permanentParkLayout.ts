@@ -323,10 +323,33 @@ export const MAIN_GATE_PORTAL = (() => {
       [middle - 0.35, middle + 0.35],
       [z[1] - 0.7, z[1]],
     ] as [number, number][],
-    beam: 2.3,
-    eave: 2.62,
-    rise: 0.42,
-    source: "A2 gate A3 passage point; orthophoto roof outline (layout reference only)",
+    // piers above retain the original pavement seams and crossing probes.
+    // Viewed from Benvenuto (-X), image right is +Z. Booths surround both
+    // confirmed trajectories. The narrow return at the right is visual only.
+    booths: [
+      [z[0] - 0.64, z[0] + 1.86],
+      [middle - 0.85, middle + 0.61],
+      [z[1] - 1.48, z[1]],
+    ].map(([left, right], index) => ({
+      left,
+      right,
+      front: x[0] + (index === 0 ? 0.13 : 0.07),
+      // Recess the back wall ahead of the documented Imigrantes turn.
+      back: x[1] - 0.54,
+    })),
+    canopy: {
+      front: x[0] - 0.4,
+      back: x[1] + 0.38,
+      left: z[0] - 1.0,
+      right: z[1] + 0.98,
+      soffit: 2.21,
+      lip: 2.27,
+      crest: 2.82,
+      rake: 0.3,
+      hipFraction: 1 / 32,
+    },
+    source:
+      "A2 gate A3 passage point; registered orthophoto roof; IMG_2320 avenue elevation (visual estimate)",
   };
 })();
 /** Architectural approach adaptation anchored to the actual A2 buildings.

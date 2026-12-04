@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createSurfaceMaterials } from "./surfaceMaterials";
 import { DAYLIGHT } from "./daylight";
 import { createPermanentPark } from "./permanentPark";
-import { PERMANENT_PARK_LANDMARKS } from "./permanentParkLayout";
+import { createGateFascia } from "./mainGateFacade";
+import { MAIN_GATE_PORTAL, PERMANENT_PARK_LANDMARKS } from "./permanentParkLayout";
 
 describe("permanent architectural surface orientation", () => {
   it("keeps both stage roof pitches visible and casting into the PCF depth pass", () => {
@@ -117,6 +118,76 @@ describe("permanent architectural surface orientation", () => {
       material.dispose();
       park.dispose();
       surfaces.dispose();
+    }
+  });
+});
+
+describe("Portão 03 on the avenue", () => {
+  it("keeps both A3 corridors and the visual side opening clear below the soffit", () => {
+    const surfaces = createSurfaceMaterials({ maps: false });
+    const park = createPermanentPark(surfaces);
+    try {
+      const { canopy, booths } = MAIN_GATE_PORTAL;
+      const through = (z: number, y: number) =>
+        new THREE.Raycaster(
+          new THREE.Vector3(canopy.front - 1, y, z),
+          new THREE.Vector3(1, 0, 0),
+          0,
+          canopy.back - canopy.front + 2,
+        ).intersectObject(park.gatePick);
+      for (const center of [95.8, 100.7])
+        for (const offset of [-0.76, 0, 0.76])
+          for (const height of [0.18, 1.2, 2.12])
+            expect(through(center + offset, height)).toHaveLength(0);
+      expect(through((booths[2].right + canopy.right) / 2, 1.1)).toHaveLength(0);
+      for (const booth of booths)
+        expect(through((booth.left + booth.right) / 2, 1.4).length).toBeGreaterThan(0);
+      const hit = through((canopy.left + canopy.right) / 2, 2.48)[0];
+      expect(hit.face!.normal.x).toBeLessThan(-0.8);
+      expect(hit.object.userData.entityId).toBe(MAIN_GATE_PORTAL.owner);
+      const fascia = park.group.getObjectByName("portao-03-front-fascia") as THREE.Mesh;
+      expect(fascia.geometry.getAttribute("uv").getX(0)).toBe(0);
+      expect(fascia.geometry.getAttribute("uv").getX(1)).toBe(1);
+      expect(fascia.geometry.getAttribute("normal").getY(0)).toBeGreaterThan(0);
+    } finally {
+      park.dispose();
+      surfaces.dispose();
+    }
+  });
+
+  it("loads only the 2027 print and ignores a late decode after an edition switch", () => {
+    const changes = vi.fn();
+    const fascia = createGateFascia(changes);
+    const pending: { texture: THREE.Texture; finish: () => void }[] = [];
+    const loader = vi
+      .spyOn(THREE.TextureLoader.prototype, "load")
+      .mockImplementation((_url, done) => {
+        const texture = new THREE.Texture(new Image(1280, 64));
+        pending.push({ texture, finish: () => done?.(texture) });
+        return texture;
+      });
+    try {
+      fascia.setEdition(2026);
+      expect(loader).not.toHaveBeenCalled();
+      fascia.setEdition(2027);
+      fascia.setEdition(2027);
+      expect(loader).toHaveBeenCalledTimes(1);
+      const disposeOld = vi.spyOn(pending[0].texture, "dispose");
+      fascia.setEdition(2028);
+      pending[0].finish();
+      expect(disposeOld).toHaveBeenCalledOnce();
+      expect(fascia.mesh.material.map).toBe(null);
+      fascia.setEdition(2027);
+      pending[1].finish();
+      expect(fascia.mesh.material.map).toBe(pending[1].texture);
+      expect(pending[1].texture.colorSpace).toBe(THREE.SRGBColorSpace);
+      expect(fascia.mesh.material.side).toBe(THREE.FrontSide);
+      const disposeLoaded = vi.spyOn(pending[1].texture, "dispose");
+      fascia.dispose();
+      expect(disposeLoaded).toHaveBeenCalledOnce();
+      expect(changes.mock.calls.flat().reduce((sum, n) => sum + n, 0)).toBe(0);
+    } finally {
+      loader.mockRestore();
     }
   });
 });

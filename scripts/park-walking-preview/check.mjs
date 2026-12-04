@@ -193,7 +193,7 @@ const gate = point("gate-03");
 const p1 = network.destinations[0];
 const baseRoute = findWalkingRoute(network, { node: "gate-03" }, p1);
 const altRoute = findWalkingRoute(network, { node: "gate-03" }, network.destinations[1]);
-async function checkInteraction() {
+async function checkGateToPavilionPilot() {
   const { context, page } = await open();
   await startBrowserGps(page);
   await ready(page);
@@ -322,7 +322,9 @@ async function checkInteraction() {
     "WebGL a 390 × 844, toque em Recentralizar e personagem estático com movimento reduzido",
   );
   await mobile3d.context.close();
+}
 
+async function checkExtendedInteraction() {
   const ext = await open();
   await ext.page.getByLabel("Rede", { exact: true }).selectOption("extended");
   await button(ext.page, "Navegar pelo parque").click();
@@ -464,7 +466,8 @@ try {
     const { checkMap3D } = await import("./check-catalog.mjs");
     report.map3D = await checkMap3D({ open, ready, setPose, button });
   } else {
-    await checkInteraction();
+    await checkGateToPavilionPilot();
+    if (process.env.PARK_WALKING_CHECK !== "pilot") await checkExtendedInteraction();
   }
   assert.equal(errors.length, 0, JSON.stringify(errors));
   assert.equal(unexpected.length, 0, JSON.stringify(unexpected));
@@ -481,9 +484,11 @@ try {
     requestsIntercepted: observed,
     unexpected: unexpected.length,
     candidateDataLeaks: leaked.length,
-    cookies: 0,
-    storedSessionEntries: 0,
-    isolatedContexts: report.catalogue || report.map3D ? 1 : 2,
+    ...(process.env.PARK_WALKING_CHECK !== "pilot" && {
+      cookies: 0,
+      storedSessionEntries: 0,
+      isolatedContexts: report.catalogue || report.map3D ? 1 : 2,
+    }),
     syntheticFixesOnly: true,
   };
 } catch (error) {

@@ -45,6 +45,7 @@ export interface MapHandle {
 }
 
 export interface MapRendererProps {
+  editionYear?: number;
   active?: boolean;
   showNumbers?: boolean;
   selectedId: string | null;
