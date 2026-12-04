@@ -1,7 +1,8 @@
-import type { ComponentType } from "react";
+import { ParkPage } from "@/features/commercial-map/ParkPage";
+import type { ParkSearch } from "@/features/commercial-map/parkSession";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Route } from "@/routes/_authenticated/_app/mapa";
+import { Route } from "@/routes/_authenticated/mapa";
 import { saveParkReturn } from "./parkReturn";
 
 const state = vi.hoisted(() => ({
@@ -56,7 +57,8 @@ vi.mock("@/features/commercial-map/CommercialMapWorkspace", () => ({
     </>
   ),
 }));
-const MapPage = Route.options.component as ComponentType;
+vi.mock("@/components/app/AppShell", () => ({ AppShell: () => null }));
+const MapPage = () => <ParkPage search={state.search as ParkSearch} active userId="" />;
 beforeEach(() => {
   vi.clearAllMocks();
   state.navigate.mockImplementation(() => Promise.resolve());

@@ -238,7 +238,8 @@ describe("selection presentation session", () => {
     rerender(<CommercialMapWorkspace statuses={{ "indumoveis:external:lot:01": "vendido" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Empty ground" }));
     expect(screen.getByTestId("navigation-renderer")).toHaveAttribute("data-view", "perspective");
-    expect(screen.getByRole("button", { name: "3D" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "3D" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Orientação livre")).toBeVisible();
     expect(screen.getByTestId("navigation-renderer")).toHaveAttribute("data-selected", "");
   });
 });

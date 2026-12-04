@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
+import { COMMERCIAL_STATUS_COLORS, SOLD_MARKER } from "@/features/commercial-map/visualTheme";
 import { SPACE_STATUS } from "@/lib/format";
 import type { InteriorEnvironment, PavilionPlan } from "./data";
 import type { Pavilion1ModelControls } from "./pavilion1Artwork";
@@ -118,7 +118,12 @@ export function Pavilion1Model(props: Props) {
                 data-commercial-status={status}
                 style={
                   status && COMMERCIAL_STATUS_COLORS[status]
-                    ? ({ "--arq-stock-color": COMMERCIAL_STATUS_COLORS[status] } as CSSProperties)
+                    ? ({
+                        "--arq-stock-color":
+                          status === "vendido"
+                            ? SOLD_MARKER.plate
+                            : COMMERCIAL_STATUS_COLORS[status],
+                      } as CSSProperties)
                     : undefined
                 }
                 aria-label={numbered ? `${room.code} · ${room.name}` : room.name}

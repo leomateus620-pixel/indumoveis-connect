@@ -1,0 +1,12 @@
+{
+  "route": "/mapa",
+  "browser": "158.0.8127.108",
+  "source": "API Geolocation do Chromium com sensor emulado via Playwright",
+  "watchBeforeOptIn": 0,
+  "retainedPointOnSignalLoss": true,
+  "movedAfterReacquisition": true,
+  "watchesDuringInterior": 1,
+  "watchesAfterReturn": 1,
+  "resumedAfterReloadWithPermission": true,
+  "watchesAfterCloseAndReload": 0
+}

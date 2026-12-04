@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
+import { Route as AuthenticatedMapaRouteImport } from './routes/_authenticated/mapa'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
 import { Route as AuthenticatedAppAgendaRouteImport } from './routes/_authenticated/_app/agenda'
@@ -23,7 +24,6 @@ import { Route as AuthenticatedAppDashboardComercialRouteImport } from './routes
 import { Route as AuthenticatedAppDocumentosRouteImport } from './routes/_authenticated/_app/documentos'
 import { Route as AuthenticatedAppEmpresasRouteImport } from './routes/_authenticated/_app/empresas'
 import { Route as AuthenticatedAppFinanceiroRouteImport } from './routes/_authenticated/_app/financeiro'
-import { Route as AuthenticatedAppMapaRouteImport } from './routes/_authenticated/_app/mapa'
 import { Route as AuthenticatedAppVistoriasRouteImport } from './routes/_authenticated/_app/vistorias'
 import { Route as AuthenticatedAppContratosIndexRouteImport } from './routes/_authenticated/_app/contratos.index'
 import { Route as AuthenticatedAppContratosIdRouteImport } from './routes/_authenticated/_app/contratos.$id'
@@ -53,6 +53,11 @@ const AuthRoute = AuthRouteImport.update({
 } as any)
 const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
   id: '/_app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMapaRoute = AuthenticatedMapaRouteImport.update({
+  id: '/mapa',
+  path: '/mapa',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
@@ -116,11 +121,6 @@ const AuthenticatedAppFinanceiroRoute =
     path: '/financeiro',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
-const AuthenticatedAppMapaRoute = AuthenticatedAppMapaRouteImport.update({
-  id: '/mapa',
-  path: '/mapa',
-  getParentRoute: () => AuthenticatedAppRouteRoute,
-} as any)
 const AuthenticatedAppVistoriasRoute =
   AuthenticatedAppVistoriasRouteImport.update({
     id: '/vistorias',
@@ -165,38 +165,39 @@ const AuthenticatedAppVistoriasIdRoute =
   } as any)
 const AuthenticatedMapaPavilhoes1InteriorRoute =
   AuthenticatedMapaPavilhoes1InteriorRouteImport.update({
-    id: '/mapa/pavilhoes/1/interior',
-    path: '/mapa/pavilhoes/1/interior',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/pavilhoes/1/interior',
+    path: '/pavilhoes/1/interior',
+    getParentRoute: () => AuthenticatedMapaRoute,
   } as any)
 const AuthenticatedMapaPavilhoes12InteriorRoute =
   AuthenticatedMapaPavilhoes12InteriorRouteImport.update({
-    id: '/mapa/pavilhoes/12/interior',
-    path: '/mapa/pavilhoes/12/interior',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/pavilhoes/12/interior',
+    path: '/pavilhoes/12/interior',
+    getParentRoute: () => AuthenticatedMapaRoute,
   } as any)
 const AuthenticatedMapaPavilhoes13InteriorRoute =
   AuthenticatedMapaPavilhoes13InteriorRouteImport.update({
-    id: '/mapa/pavilhoes/13/interior',
-    path: '/mapa/pavilhoes/13/interior',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/pavilhoes/13/interior',
+    path: '/pavilhoes/13/interior',
+    getParentRoute: () => AuthenticatedMapaRoute,
   } as any)
 const AuthenticatedMapaPavilhoes3InteriorRoute =
   AuthenticatedMapaPavilhoes3InteriorRouteImport.update({
-    id: '/mapa/pavilhoes/3/interior',
-    path: '/mapa/pavilhoes/3/interior',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/pavilhoes/3/interior',
+    path: '/pavilhoes/3/interior',
+    getParentRoute: () => AuthenticatedMapaRoute,
   } as any)
 const AuthenticatedMapaPavilhoes8InteriorRoute =
   AuthenticatedMapaPavilhoes8InteriorRouteImport.update({
-    id: '/mapa/pavilhoes/8/interior',
-    path: '/mapa/pavilhoes/8/interior',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/pavilhoes/8/interior',
+    path: '/pavilhoes/8/interior',
+    getParentRoute: () => AuthenticatedMapaRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/portal': typeof AuthenticatedPortalRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/agenda': typeof AuthenticatedAppAgendaRoute
@@ -207,7 +208,6 @@ export interface FileRoutesByFullPath {
   '/documentos': typeof AuthenticatedAppDocumentosRoute
   '/empresas': typeof AuthenticatedAppEmpresasRouteWithChildren
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
-  '/mapa': typeof AuthenticatedAppMapaRoute
   '/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
@@ -224,6 +224,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/portal': typeof AuthenticatedPortalRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/agenda': typeof AuthenticatedAppAgendaRoute
@@ -232,7 +233,6 @@ export interface FileRoutesByTo {
   '/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/documentos': typeof AuthenticatedAppDocumentosRoute
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
-  '/mapa': typeof AuthenticatedAppMapaRoute
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
   '/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
@@ -251,6 +251,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
+  '/_authenticated/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
   '/_authenticated/_app/agenda': typeof AuthenticatedAppAgendaRoute
@@ -261,7 +262,6 @@ export interface FileRoutesById {
   '/_authenticated/_app/documentos': typeof AuthenticatedAppDocumentosRoute
   '/_authenticated/_app/empresas': typeof AuthenticatedAppEmpresasRouteWithChildren
   '/_authenticated/_app/financeiro': typeof AuthenticatedAppFinanceiroRoute
-  '/_authenticated/_app/mapa': typeof AuthenticatedAppMapaRoute
   '/_authenticated/_app/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
   '/_authenticated/_app/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/_authenticated/_app/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
@@ -280,6 +280,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/mapa'
     | '/portal'
     | '/admin'
     | '/agenda'
@@ -290,7 +291,6 @@ export interface FileRouteTypes {
     | '/documentos'
     | '/empresas'
     | '/financeiro'
-    | '/mapa'
     | '/vistorias'
     | '/contratos/$id'
     | '/empresas/$id'
@@ -307,6 +307,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/mapa'
     | '/portal'
     | '/admin'
     | '/agenda'
@@ -315,7 +316,6 @@ export interface FileRouteTypes {
     | '/dashboard-comercial'
     | '/documentos'
     | '/financeiro'
-    | '/mapa'
     | '/contratos/$id'
     | '/empresas/$id'
     | '/vistorias/$id'
@@ -333,6 +333,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/_app'
+    | '/_authenticated/mapa'
     | '/_authenticated/portal'
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/agenda'
@@ -343,7 +344,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/documentos'
     | '/_authenticated/_app/empresas'
     | '/_authenticated/_app/financeiro'
-    | '/_authenticated/_app/mapa'
     | '/_authenticated/_app/vistorias'
     | '/_authenticated/_app/contratos/$id'
     | '/_authenticated/_app/empresas/$id'
@@ -392,6 +392,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mapa': {
+      id: '/_authenticated/mapa'
+      path: '/mapa'
+      fullPath: '/mapa'
+      preLoaderRoute: typeof AuthenticatedMapaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/portal': {
@@ -464,13 +471,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppFinanceiroRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/_app/mapa': {
-      id: '/_authenticated/_app/mapa'
-      path: '/mapa'
-      fullPath: '/mapa'
-      preLoaderRoute: typeof AuthenticatedAppMapaRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
     '/_authenticated/_app/vistorias': {
       id: '/_authenticated/_app/vistorias'
       path: '/vistorias'
@@ -522,38 +522,38 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/mapa/pavilhoes/1/interior': {
       id: '/_authenticated/mapa/pavilhoes/1/interior'
-      path: '/mapa/pavilhoes/1/interior'
+      path: '/pavilhoes/1/interior'
       fullPath: '/mapa/pavilhoes/1/interior'
       preLoaderRoute: typeof AuthenticatedMapaPavilhoes1InteriorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedMapaRoute
     }
     '/_authenticated/mapa/pavilhoes/12/interior': {
       id: '/_authenticated/mapa/pavilhoes/12/interior'
-      path: '/mapa/pavilhoes/12/interior'
+      path: '/pavilhoes/12/interior'
       fullPath: '/mapa/pavilhoes/12/interior'
       preLoaderRoute: typeof AuthenticatedMapaPavilhoes12InteriorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedMapaRoute
     }
     '/_authenticated/mapa/pavilhoes/13/interior': {
       id: '/_authenticated/mapa/pavilhoes/13/interior'
-      path: '/mapa/pavilhoes/13/interior'
+      path: '/pavilhoes/13/interior'
       fullPath: '/mapa/pavilhoes/13/interior'
       preLoaderRoute: typeof AuthenticatedMapaPavilhoes13InteriorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedMapaRoute
     }
     '/_authenticated/mapa/pavilhoes/3/interior': {
       id: '/_authenticated/mapa/pavilhoes/3/interior'
-      path: '/mapa/pavilhoes/3/interior'
+      path: '/pavilhoes/3/interior'
       fullPath: '/mapa/pavilhoes/3/interior'
       preLoaderRoute: typeof AuthenticatedMapaPavilhoes3InteriorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedMapaRoute
     }
     '/_authenticated/mapa/pavilhoes/8/interior': {
       id: '/_authenticated/mapa/pavilhoes/8/interior'
-      path: '/mapa/pavilhoes/8/interior'
+      path: '/pavilhoes/8/interior'
       fullPath: '/mapa/pavilhoes/8/interior'
       preLoaderRoute: typeof AuthenticatedMapaPavilhoes8InteriorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedMapaRoute
     }
   }
 }
@@ -616,7 +616,6 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppDocumentosRoute: typeof AuthenticatedAppDocumentosRoute
   AuthenticatedAppEmpresasRoute: typeof AuthenticatedAppEmpresasRouteWithChildren
   AuthenticatedAppFinanceiroRoute: typeof AuthenticatedAppFinanceiroRoute
-  AuthenticatedAppMapaRoute: typeof AuthenticatedAppMapaRoute
   AuthenticatedAppVistoriasRoute: typeof AuthenticatedAppVistoriasRouteWithChildren
 }
 
@@ -631,7 +630,6 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppDocumentosRoute: AuthenticatedAppDocumentosRoute,
   AuthenticatedAppEmpresasRoute: AuthenticatedAppEmpresasRouteWithChildren,
   AuthenticatedAppFinanceiroRoute: AuthenticatedAppFinanceiroRoute,
-  AuthenticatedAppMapaRoute: AuthenticatedAppMapaRoute,
   AuthenticatedAppVistoriasRoute: AuthenticatedAppVistoriasRouteWithChildren,
 }
 
@@ -640,9 +638,7 @@ const AuthenticatedAppRouteRouteWithChildren =
     AuthenticatedAppRouteRouteChildren,
   )
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
-  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
+interface AuthenticatedMapaRouteChildren {
   AuthenticatedMapaPavilhoes1InteriorRoute: typeof AuthenticatedMapaPavilhoes1InteriorRoute
   AuthenticatedMapaPavilhoes12InteriorRoute: typeof AuthenticatedMapaPavilhoes12InteriorRoute
   AuthenticatedMapaPavilhoes13InteriorRoute: typeof AuthenticatedMapaPavilhoes13InteriorRoute
@@ -650,9 +646,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMapaPavilhoes8InteriorRoute: typeof AuthenticatedMapaPavilhoes8InteriorRoute
 }
 
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
-  AuthenticatedPortalRoute: AuthenticatedPortalRoute,
+const AuthenticatedMapaRouteChildren: AuthenticatedMapaRouteChildren = {
   AuthenticatedMapaPavilhoes1InteriorRoute:
     AuthenticatedMapaPavilhoes1InteriorRoute,
   AuthenticatedMapaPavilhoes12InteriorRoute:
@@ -663,6 +657,21 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedMapaPavilhoes3InteriorRoute,
   AuthenticatedMapaPavilhoes8InteriorRoute:
     AuthenticatedMapaPavilhoes8InteriorRoute,
+}
+
+const AuthenticatedMapaRouteWithChildren =
+  AuthenticatedMapaRoute._addFileChildren(AuthenticatedMapaRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
+  AuthenticatedMapaRoute: typeof AuthenticatedMapaRouteWithChildren
+  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
+  AuthenticatedMapaRoute: AuthenticatedMapaRouteWithChildren,
+  AuthenticatedPortalRoute: AuthenticatedPortalRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

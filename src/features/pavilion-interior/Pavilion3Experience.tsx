@@ -1,3 +1,4 @@
+import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
 import {
   lazy,
   Suspense,
@@ -90,11 +91,18 @@ export function Pavilion3Experience({
   const [sector, setSector] = useState<string>();
   const [view, setView] = useState<"perspective" | "plan">("perspective");
   const [unavailable, setUnavailable] = useState(false);
-  const [availability, setAvailability] = useState(false);
+  const [availability, setAvailability] = useState(true);
   const [query, setQuery] = useState("");
   const [searchError, setSearchError] = useState("");
   const [notice, setNotice] = useState("");
   const [panelOpen, setPanelOpen] = useState(true);
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
   const [mobile, setMobile] = useState(false);
   const [tour, setTour] = useState<number>();
   const [request, setRequest] = useState<Pavilion3ViewRequest>(() =>
@@ -124,7 +132,9 @@ export function Pavilion3Experience({
         plan.environments
           .filter((lot) => {
             const entry = lotsByEnvironment?.get(lot.id);
-            return salesActive && entry && saleMode?.selectedIds.has(entry.id);
+            return (
+              salesActive && entry?.status === "disponivel" && saleMode?.selectedIds.has(entry.id)
+            );
           })
           .map((lot) => lot.code),
       ),
@@ -359,6 +369,7 @@ export function Pavilion3Experience({
               {commercial[selected.code]?.exhibitor && !soldDeal && (
                 <p className="p3-exhibitor">{commercial[selected.code].exhibitor}</p>
               )}
+              {soldGroup && <SoldGroupMembers codes={soldGroup.codes} />}
               {soldDeal && <CommercialSaleFacts dealId={soldDeal.id} />}
               {note && <p className="p3-error">{note}</p>}
               <div className="p3-lot-actions">
@@ -466,7 +477,11 @@ export function Pavilion3Experience({
             </div>
           )}
           {(availability || salesActive) && (
-            <CommercialLotLegend statuses={[...statuses.values()]} salesActive={salesActive} />
+            <CommercialLotLegend
+              pavilion={3}
+              statuses={[...statuses.values()]}
+              salesActive={salesActive}
+            />
           )}
           <button className="p3-mobile-connection" onClick={connect} aria-label="Ir ao Pavilhão 13">
             Pavilhão 13 <MoveUpRight size={15} />
@@ -487,6 +502,15 @@ export function Pavilion3Experience({
         )}
 
         <div className="p3-stage">
+          {!panelOpen && (
+            <div className="arq-floating-legend">
+              <CommercialLotLegend
+                pavilion={3}
+                statuses={statuses.values()}
+                salesActive={salesActive}
+              />
+            </div>
+          )}
           <Suspense
             fallback={
               <div className="p3-scene-loading" role="status">
@@ -586,7 +610,8 @@ export function Pavilion3Experience({
             </button>
             <button
               className="p3-icon p3-fullscreen"
-              aria-label="Tela cheia"
+              aria-label={fullscreen ? "Sair da tela cheia" : "Tela cheia"}
+              aria-pressed={fullscreen}
               title="Tela cheia"
               onClick={() => {
                 if (document.fullscreenElement) void document.exitFullscreen();

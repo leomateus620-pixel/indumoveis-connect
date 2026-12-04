@@ -6,7 +6,12 @@ import { Map2D } from "./Map2D";
 import { ENTITIES } from "./data/territory";
 import type { MapHandle, MapRendererProps } from "./types";
 import { STREET_LABEL } from "./labelPolicy";
-import { COMMERCIAL_STATUS_COLORS, SALES_MAP_COLORS, VISUAL_THEME } from "./visualTheme";
+import {
+  COMMERCIAL_STATUS_COLORS,
+  SOLD_MARKER,
+  SALES_MAP_COLORS,
+  VISUAL_THEME,
+} from "./visualTheme";
 import { boundaryPath, commercialBoundaries, LOT_GRAPHICS } from "./commercialPresentation";
 import { PARK_LOT_TREES } from "./parkLotPlanting";
 
@@ -36,7 +41,7 @@ describe("engine-independent territorial fallback", () => {
     const fill = (id: string) =>
       container.querySelector<SVGPolygonElement>(`[data-entity="${id}"] polygon`)?.style.fill;
     expect(fill(a.id)).toBe(SALES_MAP_COLORS.selected);
-    expect(fill(b.id)).toBe(COMMERCIAL_STATUS_COLORS.vendido);
+    expect(fill(b.id)).toBe(`url(#${container.querySelector("pattern[id]")!.id})`);
     expect(fill(c.id)).toBe(COMMERCIAL_STATUS_COLORS.indisponivel);
     const checks = container.querySelectorAll("[data-sold-lot-check]");
     expect(checks).toHaveLength(1);
@@ -82,7 +87,7 @@ describe("engine-independent territorial fallback", () => {
     expect(trees.nextElementSibling).toHaveClass("im-map-labels");
     expect(
       container.querySelector<SVGPolygonElement>(`[data-entity="${owner}"] polygon`)?.style.fill,
-    ).toBe(COMMERCIAL_STATUS_COLORS.vendido);
+    ).toBe(`url(#${container.querySelector("pattern[id]")!.id})`);
     expect(
       container.querySelector(`[data-label-entity="${owner}"] [data-sold-lot-check]`),
     ).not.toBeNull();
@@ -112,7 +117,7 @@ describe("engine-independent territorial fallback", () => {
     const lotPolygons = container.querySelectorAll<SVGPolygonElement>(
       `[data-entity="${lot.id}"] polygon`,
     );
-    expect(lotPolygons[0].style.fill).toBe(COMMERCIAL_STATUS_COLORS.disponivel);
+    expect(lotPolygons[0].style.fill).toBe(SOLD_MARKER.grass);
     expect(lotPolygons[1].style.fill).toBe(LOT_GRAPHICS.selected);
     expect(lotPolygons[1].style.fillOpacity).toBe("0.09");
   });

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import type { PavilionPlan } from "./data";
-import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
+import { COMMERCIAL_STATUS_COLORS, SOLD_MARKER } from "@/features/commercial-map/visualTheme";
 import type { PavilionSoldGroup } from "./sold-group";
 import {
   lotBounds,
@@ -178,6 +178,11 @@ export default function Pavilion3Scene(props: Props) {
     const selectedLabelMaterial = labelMaterial.clone();
     selectedLabelMaterial.color.set("#ffffff");
     materials.add(selectedLabelMaterial);
+    const soldCellMaterial = new THREE.MeshBasicMaterial({
+      color: SOLD_MARKER.cell,
+      toneMapped: false,
+    });
+    materials.add(soldCellMaterial);
     const pickable: THREE.Object3D[] = [];
     const displayBack = material("#617a5e");
     const displayEdge = material("#c6b391");
@@ -385,14 +390,14 @@ export default function Pavilion3Scene(props: Props) {
       for (const { lot, object, mat, marker, markerMat, label } of lots) {
         const status = p.statuses.get(lot.code);
         const forSale = p.saleCodes.has(lot.code);
-        const sold = p.soldGroup?.codes.has(lot.code);
+        const sold = p.availability && status === "vendido";
         const active = p.selectedCode === lot.code || forSale;
         const color = forSale
           ? "#197a74"
           : active
             ? "#376a4c"
             : sold
-              ? "#f4cf90"
+              ? SOLD_MARKER.cell
               : hover === lot.code
                 ? "#bed4b4"
                 : p.availability && status
@@ -400,13 +405,14 @@ export default function Pavilion3Scene(props: Props) {
                   : Number(lot.code) % 2
                     ? "#f1eddf"
                     : "#e8e1d0";
+        object.material = sold ? soldCellMaterial : mat;
         mat.color.set(color);
         mat.emissive.set(active ? "#1b3223" : "#000000");
         object.position.y = active ? 4 : 1.5;
         label.position.y = active ? 5.8 : 3.3;
-        label.material = active ? selectedLabelMaterial : labelMaterial;
+        label.material = active || sold ? selectedLabelMaterial : labelMaterial;
         marker.position.y = active ? 5.7 : 3.2;
-        marker.visible = !!status;
+        marker.visible = !!status && !sold;
         markerMat.color.set(COMMERCIAL_STATUS_COLORS[status ?? ""] ?? "#b6b2b5");
       }
       invalidate();

@@ -28,3 +28,60 @@
   background: #583b51;
   flex-shrink: 0;
 }
+.commercial-lot-legend i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 16px;
+  flex: 0 0 auto;
+  position: relative;
+  font:
+    700 10px/1 Figtree,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.commercial-lot-legend i:has(svg) {
+  padding-inline: 3px;
+  width: auto;
+  min-width: 25px;
+}
+.commercial-lot-legend i svg {
+  color: white;
+  border-radius: 50%;
+}
+.commercial-lot-legend .is-hatched svg {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  outline: 1px solid white;
+}
+.arq-floating-legend {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 70px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.arq-floating-legend .commercial-lot-legend {
+  padding: 6px 9px;
+  background: #fffdf7f5;
+  color: #332b31;
+  border: 1px solid #d7cec3;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.im-sold-members {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.im-sold-members summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.im-sold-members p {
+  margin: 0.25rem 0 0;
+}

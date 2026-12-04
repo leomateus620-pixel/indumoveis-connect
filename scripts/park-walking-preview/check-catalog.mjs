@@ -216,7 +216,7 @@ export async function checkCatalogue({ open, startBrowserGps, send, button, find
           assert.equal(await position.count(), 0);
           assert.equal(await path.count(), 0);
         } else {
-          await page.getByText(`GPS ±${scenario.accuracy} m`, { exact: false }).waitFor();
+          await page.getByText(`±${scenario.accuracy} m`, { exact: false }).waitFor();
           await position.waitFor();
         }
       }

@@ -929,6 +929,13 @@
     animation: none !important;
   }
 }
-.p3-plan-view g[data-sold-group="true"] .p3-plan-lot {
-  fill: #f7d59f;
+.p3-plan-view g[data-availability="true"][data-sold] .p3-plan-lot {
+  fill: var(--p3-stock);
+}
+.p3-plan-view g[data-availability="true"][data-sold] text {
+  fill: white;
+}
+.p3-plan-view g[data-selected="true"] .p3-plan-lot {
+  stroke: #1f4e61;
+  stroke-dasharray: 4 2;
 }

@@ -2,7 +2,7 @@ import {
   lotPolygonBoundaries,
   salePerimeter,
 } from "@/features/commercial-map/commercialPresentation";
-import type { CommercialLot } from "@/lib/commercial";
+import { soldGroupKey, type CommercialLot } from "@/lib/commercial";
 import type { InteriorEnvironment } from "./data";
 
 export function pavilionSoldGroup(
@@ -10,11 +10,11 @@ export function pavilionSoldGroup(
   selected: CommercialLot | undefined,
   inventory: ReadonlyMap<string, CommercialLot> | undefined,
 ) {
-  if (selected?.status !== "vendido" || !selected.deal || !inventory) return undefined;
-  const deal = selected.deal;
+  const groupKey = soldGroupKey(selected);
+  if (!groupKey || !inventory) return undefined;
   const members = environments.filter((environment) => {
     const lot = inventory.get(environment.id);
-    return lot?.status === "vendido" && lot.deal?.id === deal.id;
+    return soldGroupKey(lot) === groupKey;
   });
   if (members.length < 2) return undefined;
   const parts = members.flatMap(({ parts }) => parts);
@@ -23,7 +23,7 @@ export function pavilionSoldGroup(
     members,
     codes: new Set(members.map(({ code }) => code)),
     outline,
-    label: deal.companyName,
+    label: selected?.deal?.companyName,
   };
 }
 

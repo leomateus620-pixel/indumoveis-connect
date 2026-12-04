@@ -1,3 +1,5 @@
+import { useWalkingReload } from "./walking/useWalkingReload";
+import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ComponentType, RefAttributes } from "react";
 import {
@@ -5,8 +7,9 @@ import {
   X,
   Plus,
   Minus,
-  Maximize,
-  Minimize,
+  Expand,
+  Focus,
+  Shrink,
   Scan,
   Settings2,
   HelpCircle,
@@ -38,6 +41,7 @@ import type {
   MapView,
   ReportPavilionProjections,
 } from "./types";
+import { MapViewIcon } from "./MapViewIcon";
 import { Map2D } from "./Map2D";
 import { searchEntities, searchLandmarks } from "./search";
 import { PERMANENT_PARK_LANDMARKS } from "./permanentParkLayout";
@@ -51,6 +55,7 @@ import type {
   CommercialSegmentKey,
 } from "@/lib/commercial";
 import {
+  soldGroupKey,
   commercialPriceLabel,
   commercialUnitPrice,
   formatCommercialPercent,
@@ -60,6 +65,7 @@ import {
   type PavilionMarkerLayerHandle,
 } from "./PavilionSalesProgressMarkers";
 import { lotPricingNote } from "./lotPricingPresentation";
+import { readReloadPose, saveReloadPose } from "./parkReload";
 import { readParkReturn, saveParkReturn } from "@/features/pavilion-interior/parkReturn";
 import {
   interiorPavilionNumber,
@@ -104,6 +110,8 @@ function selectionReducer(state: Selection, action: Action): Selection {
     : { ...state, phase: "open" };
 }
 interface WorkspaceProps {
+  active?: boolean;
+  userId?: string;
   editionId?: string;
   editionYear?: number;
   walkingPreview?: WalkingNetwork;
@@ -154,6 +162,8 @@ function LotPricing({ lot }: { lot: CommercialLot }) {
 }
 
 export function CommercialMapWorkspace({
+  active = true,
+  userId,
   editionId,
   editionYear,
   walkingPreview,
@@ -177,10 +187,13 @@ export function CommercialMapWorkspace({
     ? `indumoveis:pavilion:${initialPavilionNumber}`
     : null;
   const savedPavilion = interiorPavilionNumber(initialPavilionNumber);
-  const savedPark = useRef(
-    restorePark && (!initialPavilionNumber || savedPavilion)
-      ? readParkReturn(editionId, savedPavilion)
-      : null,
+  const [reloadPose] = useState(() => readReloadPose(editionId, userId));
+  const [savedPark] = useState(
+    () =>
+      reloadPose ??
+      (restorePark && (!initialPavilionNumber || savedPavilion)
+        ? readParkReturn(editionId, savedPavilion, userId)
+        : null),
   );
   const firstExternalSelection = useRef(true);
   const workspace = useRef<HTMLDivElement>(null),
@@ -195,17 +208,16 @@ export function CommercialMapWorkspace({
     (projections, viewport) => progressLayer.current?.project(projections, viewport),
     [],
   );
+  const initialSelection = savedPark ? savedPark.selectionId : initialPavilionId;
   const [selection, dispatch] = useReducer(selectionReducer, {
-    id: savedPark.current?.selectionId ?? initialPavilionId,
-    panelId: savedPark.current?.selectionId ?? initialPavilionId,
-    phase: savedPark.current || initialPavilionId ? "open" : "closed",
+    id: initialSelection,
+    panelId: initialSelection,
+    phase: initialSelection ? "open" : "closed",
     expanded: false,
   });
-  const [view, setView] = useState<MapView>(savedPark.current?.view ?? "perspective");
+  const [view, setView] = useState<MapView>(savedPark?.view ?? "perspective");
   const [viewRevision, setViewRevision] = useState(0);
-  const [orientationFree, setOrientationFree] = useState(
-    savedPark.current?.orientationFree ?? false,
-  );
+  const [orientationFree, setOrientationFree] = useState(savedPark?.orientationFree ?? false);
   const selectionOrigin = useRef<{ view: MapView; orientationFree: boolean } | null>(null);
   const presentation = useRef({ view, orientationFree });
   presentation.current = { view, orientationFree };
@@ -215,6 +227,8 @@ export function CommercialMapWorkspace({
     setQuality(readQualityPreference());
     setLighting(readLightingPreference());
   }, []);
+  const [showNumbers, setShowNumbers] = useState(reloadPose?.numbers ?? true);
+  const [showProgress, setShowProgress] = useState(reloadPose?.progress ?? true);
   const [menu, setMenu] = useState<"search" | "settings" | "help" | "legend" | "more" | null>(null);
   const menuOrigin = useRef<HTMLButtonElement | null>(null);
   const [menuRight, setMenuRight] = useState(12);
@@ -241,7 +255,7 @@ export function CommercialMapWorkspace({
     const ids = new Set<string>();
     if (salesActive && saleMode?.selectedIds && lotsByGeometry) {
       for (const [geometryId, lot] of lotsByGeometry) {
-        if (saleMode.selectedIds.has(lot.id)) ids.add(geometryId);
+        if (lot.status === "disponivel" && saleMode.selectedIds.has(lot.id)) ids.add(geometryId);
       }
     }
     return ids;
@@ -260,9 +274,9 @@ export function CommercialMapWorkspace({
   }, [identified]);
   const [inspectedId, setInspectedId] = useState<string | null>(null);
   const [Renderer, setRenderer] = useState<Renderer | null>(null);
-  const [engineWanted, setEngineWanted] = useState(savedPark.current?.camera?.kind !== "2d");
+  const [engineWanted, setEngineWanted] = useState(savedPark?.camera?.kind !== "2d");
   const [representation, setRepresentation] = useState<"preparing" | "ready" | "recovering" | "2d">(
-    savedPark.current?.camera?.kind === "2d" ? "2d" : "preparing",
+    savedPark?.camera?.kind === "2d" ? "2d" : "preparing",
   );
   const [attempt, setAttempt] = useState(0),
     [expanded, setExpanded] = useState(false);
@@ -287,6 +301,7 @@ export function CommercialMapWorkspace({
       ? pilot
       : undefined;
   const walking = useParkWalking(walkingNetwork, walkingGeolocation);
+  useWalkingReload(userId, editionId, walking.state.watching, walking.dispatch);
   const [walkingPicked, setWalkingPicked] = useState<{ id: string; label: string } | null>(null);
   const pauseWalking = walking.pause;
   const walkingButton = useRef<HTMLButtonElement>(null);
@@ -311,19 +326,19 @@ export function CommercialMapWorkspace({
     }
   };
   useEffect(() => {
-    if (!walkingFollowing || !walkingPerson) return;
+    if (!active || !walkingFollowing || !walkingPerson || walkingPerson.lastKnown) return;
     walkingCameraPrivate.current = true;
     (representation === "ready" ? map.current : lightMap.current)?.followWalkingPoint?.(
       walkingPerson.point,
     );
-  }, [walkingFollowing, walkingPerson, representation]);
+  }, [active, walkingFollowing, walkingPerson, representation]);
   useEffect(() => {
-    if (!manualWalkingPath) return;
+    if (!active || !manualWalkingPath) return;
     walkingCameraPrivate.current = true;
     (representation === "ready" ? map.current : lightMap.current)?.frameWalkingPath?.(
       manualWalkingPath,
     );
-  }, [manualWalkingPath, representation]);
+  }, [active, manualWalkingPath, representation]);
   const endWalking = () => {
     walking.dispatch({ type: "close" });
     setWalkingPicked(null);
@@ -359,14 +374,15 @@ export function CommercialMapWorkspace({
   );
   const externalLot = entity?.kind === "lot" ? lotsByGeometry?.get(entity.id) : undefined;
   const selectedDeal = externalLot?.status === "vendido" ? externalLot.deal : undefined;
+  const groupKey = soldGroupKey(externalLot);
   const soldGroup = useMemo(() => {
-    if (!selectedDeal || !lotsByGeometry) return undefined;
+    if (!groupKey || !lotsByGeometry) return undefined;
     const ids = new Set<string>();
     for (const [geometryId, lot] of lotsByGeometry) {
-      if (lot.status === "vendido" && lot.deal?.id === selectedDeal.id) ids.add(geometryId);
+      if (soldGroupKey(lot) === groupKey) ids.add(geometryId);
     }
-    return ids.size > 1 ? { ids, label: selectedDeal.companyName } : undefined;
-  }, [lotsByGeometry, selectedDeal]);
+    return ids.size > 1 ? { ids, label: selectedDeal?.companyName } : undefined;
+  }, [lotsByGeometry, selectedDeal, groupKey]);
   const results = useMemo(
     () => [
       ...searchEntities(ENTITIES, query, location).map((entity) => ({
@@ -414,6 +430,43 @@ export function CommercialMapWorkspace({
     },
     [pauseWalking],
   );
+  const previousPavilion = useRef(initialPavilionId);
+  useEffect(() => {
+    if (active && previousPavilion.current !== initialPavilionId) {
+      previousPavilion.current = initialPavilionId;
+      if (initialPavilionId && selection.id !== initialPavilionId) select(initialPavilionId);
+    }
+  }, [active, initialPavilionId, selection.id, select]);
+  useEffect(() => {
+    if (!active || !editionId || !userId) return;
+    const save = () => {
+      if (walkingCameraPrivate.current) return;
+      const camera = (
+        representation === "ready" ? map.current : lightMap.current
+      )?.captureCamera?.();
+      if (camera)
+        saveReloadPose(editionId, userId, {
+          camera,
+          selectionId: selection.id,
+          view,
+          orientationFree,
+          numbers: showNumbers,
+          progress: showProgress,
+        });
+    };
+    window.addEventListener("pagehide", save);
+    return () => window.removeEventListener("pagehide", save);
+  }, [
+    active,
+    editionId,
+    userId,
+    representation,
+    selection.id,
+    view,
+    orientationFree,
+    showNumbers,
+    showProgress,
+  ]);
   const close = useCallback(() => {
     const saved = selectionOrigin.current;
     if (saved) {
@@ -483,10 +536,10 @@ export function CommercialMapWorkspace({
   useEffect(() => {
     if (firstExternalSelection.current) {
       firstExternalSelection.current = false;
-      if (savedPark.current) return;
+      if (savedPark) return;
     }
     if (externalSelection) select(externalSelection);
-  }, [externalSelection, select]);
+  }, [externalSelection, select, savedPark]);
   useEffect(() => {
     if (selection.phase !== "opening" && selection.phase !== "closing") return;
     const timer = setTimeout(
@@ -508,7 +561,7 @@ export function CommercialMapWorkspace({
   useEffect(() => {
     const el = workspace.current,
       canvas = stage.current;
-    if (!el || !canvas) return;
+    if (!active || !el || !canvas) return;
     const update = () => {
       {
         const viewport = window.visualViewport;
@@ -520,10 +573,11 @@ export function CommercialMapWorkspace({
       const p = panel.current?.getBoundingClientRect(),
         s = canvas.getBoundingClientRect();
       setLandscapeLayout(s.width > s.height * 1.4 && s.height < 400);
-      setCompactHeader(el.clientWidth < (inspectedId ? 1280 : 1220));
+
       // Classify the actual side sheet by its horizontal placement. A compact
       // desktop sheet still occupies the right edge, even when content is short.
       const sidePanel = !!p && p.width < s.width * 0.55 && p.left > s.left + s.width * 0.45;
+      setCompactHeader(s.width - (sidePanel && p ? p.width + 24 : 0) < 960);
       const trigger = menuOrigin.current?.getBoundingClientRect();
       if (trigger) {
         const width = Math.min(360, s.width - 24);
@@ -547,9 +601,11 @@ export function CommercialMapWorkspace({
       window.visualViewport?.removeEventListener("resize", update);
       window.removeEventListener("resize", update);
     };
-  }, [expanded, inspectedId, selection.panelId, selection.expanded]);
+  }, [active, expanded, inspectedId, selection.panelId, selection.expanded]);
+  const recoveryCamera = useRef<MapRendererProps["initialCamera"]>(undefined);
   const fail = useCallback((reason: string) => {
     console.warn("[Indumóveis map]", reason);
+    recoveryCamera.current = map.current?.captureCamera?.() ?? recoveryCamera.current;
     lastTarget.current = map.current?.getTarget() ?? lightMap.current?.getTarget();
     setRenderer(null);
     if (reason === "sustained-low-frame-rate") {
@@ -565,7 +621,7 @@ export function CommercialMapWorkspace({
     }
   }, []);
   useEffect(() => {
-    if (!engineWanted) return;
+    if (!engineWanted || !active) return;
     let cancelled = false;
     performance.mark("indumoveis:geometry-available");
     import("./MapRenderer")
@@ -583,9 +639,9 @@ export function CommercialMapWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [attempt, fail, engineWanted]);
+  }, [attempt, fail, engineWanted, active]);
   useEffect(() => {
-    if (representation !== "preparing" && representation !== "recovering") return;
+    if (!active || (representation !== "preparing" && representation !== "recovering")) return;
     let elapsed = 0,
       last = performance.now();
     const resumeClock = () => {
@@ -608,8 +664,9 @@ export function CommercialMapWorkspace({
       clearInterval(timer);
       document.removeEventListener("visibilitychange", resumeClock);
     };
-  }, [representation, attempt]);
+  }, [active, representation, attempt]);
   useEffect(() => {
+    if (!active) return;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (menu) {
@@ -622,25 +679,30 @@ export function CommercialMapWorkspace({
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [menu, selection.id, close, dismissMenu]);
+  }, [active, menu, selection.id, close, dismissMenu]);
   useEffect(() => {
     const change = () => {
-      if (!document.fullscreenElement) setExpanded(false);
+      setExpanded(document.fullscreenElement === workspace.current);
     };
     document.addEventListener("fullscreenchange", change);
     return () => document.removeEventListener("fullscreenchange", change);
   }, []);
+  useEffect(() => {
+    if (!active && document.fullscreenElement === workspace.current && document.fullscreenElement)
+      void document.exitFullscreen().catch(() => {});
+    if (!active) setExpanded(false);
+  }, [active]);
   async function fullscreen() {
     if (expanded) {
       if (document.fullscreenElement) await document.exitFullscreen();
       setExpanded(false);
       return;
     }
-    setExpanded(true);
     try {
-      await workspace.current?.requestFullscreen?.();
+      if (workspace.current?.requestFullscreen) await workspace.current.requestFullscreen();
+      else setExpanded(true);
     } catch {
-      /* Internal expansion remains usable. */
+      setExpanded(false);
     }
   }
   function changeRepresentation() {
@@ -657,6 +719,8 @@ export function CommercialMapWorkspace({
     }
   }
   const common: MapRendererProps = {
+    active,
+    showNumbers,
     selectedId: selection.id,
     inspectedId,
     view,
@@ -686,7 +750,7 @@ export function CommercialMapWorkspace({
     highlightedIds,
     soldGroup,
     initialFocus: lastTarget.current,
-    initialCamera: savedPark.current?.camera,
+    initialCamera: recoveryCamera.current ?? savedPark?.camera,
     onManualOrientation: () => setOrientationFree(true),
   };
   const tool = (
@@ -715,20 +779,16 @@ export function CommercialMapWorkspace({
   );
   const status = entity ? statuses[entity.id] : undefined;
   const summaryArea = externalLot ? externalLot.areaM2 : entity?.declaredAreaM2;
+  const activeView = orientationFree ? "perspective" : view;
   const viewControls = compactHeader ? (
     <select
       className="im-map-view-select"
       aria-label="Vista do mapa"
       disabled={representation !== "ready"}
-      value={representation !== "ready" ? "2d" : orientationFree ? "free" : view}
+      value={representation !== "ready" ? "2d" : activeView}
       onChange={(event) => chooseView(event.target.value as MapView)}
     >
       {representation !== "ready" && <option value="2d">Planta 2D</option>}
-      {orientationFree && (
-        <option value="free" disabled>
-          Vista livre
-        </option>
-      )}
       <option value="perspective">3D</option>
       <option value="top">Superior</option>
       <option value="front">Oblíqua</option>
@@ -745,21 +805,24 @@ export function CommercialMapWorkspace({
         <button
           key={value}
           type="button"
-          aria-pressed={representation === "ready" && !orientationFree && view === value}
+          aria-pressed={representation === "ready" && activeView === value}
           disabled={representation !== "ready"}
           onClick={() => chooseView(value)}
         >
+          <MapViewIcon view={value} />
           {label}
         </button>
       ))}
     </div>
   );
-  const navigationControls = (
-    <div
-      className="im-map-control-group im-map-navigation"
-      role="group"
-      aria-label="Navegação do mapa"
-    >
+  const fullscreenButton = tool(
+    expanded ? "Sair da tela cheia" : "Tela cheia",
+    expanded ? <Shrink /> : <Expand />,
+    () => void fullscreen(),
+    expanded,
+  );
+  const cameraTools = (
+    <>
       {tool("Aproximar", <Plus />, () => handle()?.zoom(1.2))}
       {tool("Afastar", <Minus />, () => handle()?.zoom(1 / 1.2))}
       {representation === "ready" && (
@@ -770,11 +833,39 @@ export function CommercialMapWorkspace({
           {tool("Girar à direita", <RotateCw />, () => handle()?.rotate(1))}
         </>
       )}
-      {tool(inspectedId ? "Reenquadrar pavilhão" : "Reenquadrar área Indumóveis", <Scan />, () => {
+    </>
+  );
+  const navigationControls = (
+    <div className="im-map-control-group im-map-navigation" role="group" aria-label="Câmera">
+      {!compactHeader && cameraTools}
+      {tool(inspectedId ? "Reenquadrar pavilhão" : "Reenquadrar área Indumóveis", <Focus />, () => {
         pauseWalking();
         if (inspectedId) handle()?.focus(inspectedId);
         else handle()?.restoreCommercial();
       })}
+      {!compactHeader && fullscreenButton}
+    </div>
+  );
+  const qualityText = {
+    auto: "Automática",
+    light: "Leve",
+    balanced: "Equilibrada",
+    detailed: "Detalhada",
+  }[quality];
+  const displayText = qualityText + " · " + (lighting === "warm" ? "Quente" : "Natural");
+  const displayTools = compactHeader ? (
+    tool("Mais ações do mapa", <MoreHorizontal />, () => toggleMenu("more"), menu === "more")
+  ) : (
+    <div className="im-map-control-group">
+      {tool(
+        "Opções de visualização",
+        <Settings2 />,
+        () => toggleMenu("settings"),
+        menu === "settings",
+        displayText,
+      )}
+      {tool("Camadas e legenda", <Layers />, () => toggleMenu("legend"), menu === "legend")}
+      {tool("Ajuda de navegação", <HelpCircle />, () => toggleMenu("help"), menu === "help")}
     </div>
   );
   const headerActions = (
@@ -795,7 +886,7 @@ export function CommercialMapWorkspace({
             saleMode.toggleMode();
           },
           salesActive,
-          undefined,
+          compactHeader ? undefined : "Comercialização",
           true,
         )}
       {tool(
@@ -803,31 +894,6 @@ export function CommercialMapWorkspace({
         <Search />,
         () => toggleMenu("search"),
         menu === "search",
-      )}
-      {compactHeader ? (
-        tool(
-          "Mais ações do mapa",
-          <MoreHorizontal />,
-          () => toggleMenu("more"),
-          menu === "more" || menu === "settings" || menu === "help" || menu === "legend",
-        )
-      ) : (
-        <>
-          {tool(
-            "Opções de visualização",
-            <Settings2 />,
-            () => toggleMenu("settings"),
-            menu === "settings",
-          )}
-          {tool("Legenda", <Layers />, () => toggleMenu("legend"), menu === "legend")}
-          {tool("Ajuda de navegação", <HelpCircle />, () => toggleMenu("help"), menu === "help")}
-        </>
-      )}
-      {tool(
-        expanded ? "Sair da tela cheia" : "Tela cheia",
-        expanded ? <Minimize /> : <Maximize />,
-        () => void fullscreen(),
-        expanded,
       )}
     </div>
   );
@@ -851,23 +917,6 @@ export function CommercialMapWorkspace({
     >
       <header className="im-map-header">
         <h1>Mapa Comercial</h1>
-        <button
-          ref={walkingButton}
-          type="button"
-          className="im-map-button im-walking-toggle"
-          aria-label="Navegar pelo parque"
-          aria-expanded={walking.state.active}
-          onClick={() => {
-            if (walking.state.active) endWalking();
-            else {
-              if (menu) setMenu(null);
-              walking.dispatch({ type: "open" });
-            }
-          }}
-        >
-          <Footprints size={17} aria-hidden="true" />
-          <span>Navegar pelo parque</span>
-        </button>
         {selection.id && (
           <button
             className="im-map-button im-map-return"
@@ -881,14 +930,37 @@ export function CommercialMapWorkspace({
             </span>
           </button>
         )}
-        {compactHeader && !landscapeLayout && headerActions}
-        <div className="im-map-header-tools">
-          {viewControls}
-          {navigationControls}
+        <div className="im-map-stock-key">
+          <CommercialLotLegend statuses={Object.values(statuses)} salesActive={salesActive} />
         </div>
-        {(!compactHeader || landscapeLayout) && headerActions}
+        {headerActions}
       </header>
       <div ref={stage} className="im-map-stage" data-representation={representation}>
+        <div className="im-map-nav-area" style={{ right: insets.right }}>
+          <nav className="im-map-dock" data-quality={quality} aria-label="Navegação do mapa">
+            {viewControls}
+            {navigationControls}
+            <button
+              ref={walkingButton}
+              type="button"
+              className="im-map-button im-walking-toggle"
+              aria-label="Navegar pelo parque"
+              title="Navegar pelo parque"
+              aria-expanded={walking.state.active}
+              onClick={() => {
+                if (walking.state.active) endWalking();
+                else {
+                  if (menu) setMenu(null);
+                  walking.dispatch({ type: "open" });
+                }
+              }}
+            >
+              <Footprints size={17} aria-hidden="true" />
+              <span>Navegar pelo parque</span>
+            </button>
+            {displayTools}
+          </nav>
+        </div>
         {representation !== "ready" && (
           <Map2D
             {...common}
@@ -934,7 +1006,7 @@ export function CommercialMapWorkspace({
         )}
         <PavilionSalesProgressMarkers
           ref={progressLayer}
-          segments={pavilionProgress}
+          segments={showProgress ? pavilionProgress : emptyProgress}
           selectedPavilion={pavilionNumber}
           insets={insets}
         />
@@ -980,9 +1052,11 @@ export function CommercialMapWorkspace({
             </a>
           </div>
         )}
-        {(notice || commercialState === "unavailable") && (
+        {(notice || commercialState !== "confirmed") && (
           <div className="im-map-notice" role="status">
-            {notice || "Situação comercial não confirmada."}
+            {commercialState === "loading"
+              ? "Consultando disponibilidade…"
+              : notice || "Situação comercial não confirmada."}
           </div>
         )}
         {salesActive && saleNotice && (
@@ -1035,9 +1109,13 @@ export function CommercialMapWorkspace({
               </div>
               {displayedMenu === "more" ? (
                 <div className="im-map-more-actions">
+                  <div className="im-map-mobile-camera" role="group" aria-label="Câmera">
+                    {cameraTools}
+                    {fullscreenButton}
+                  </div>
                   <button className="im-map-action" onClick={() => setMenu("settings")}>
                     <Settings2 />
-                    Opções de visualização
+                    Exibição · {displayText}
                   </button>
                   <button className="im-map-action" onClick={() => setMenu("legend")}>
                     <Layers />
@@ -1268,7 +1346,24 @@ export function CommercialMapWorkspace({
                     <i className="im-key im-key-green" />
                     Vegetação / área natural
                   </p>
-                  <p>Preenchimento físico não indica disponibilidade.</p>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={showNumbers}
+                      onChange={(e) => setShowNumbers(e.target.checked)}
+                    />{" "}
+                    Números dos lotes
+                  </label>
+                  {!!pavilionProgress.length && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={showProgress}
+                        onChange={(e) => setShowProgress(e.target.checked)}
+                      />{" "}
+                      Ocupação dos pavilhões
+                    </label>
+                  )}
                   <CommercialLotLegend
                     statuses={Object.values(statuses)}
                     salesActive={salesActive}
@@ -1344,6 +1439,11 @@ export function CommercialMapWorkspace({
                       : "Situação não confirmada"}
                   </span>
                 )}
+                {soldGroup && lotsByGeometry && (
+                  <SoldGroupMembers
+                    codes={Array.from(soldGroup.ids, (id) => lotsByGeometry.get(id)!.code)}
+                  />
+                )}
                 {selectedDeal?.companyName && (
                   <span className="im-map-sold-company">{selectedDeal.companyName}</span>
                 )}
@@ -1371,16 +1471,19 @@ export function CommercialMapWorkspace({
                   className="im-map-action im-map-action-primary im-map-interior-action"
                   onClick={() => {
                     if (editionId)
-                      saveParkReturn({
-                        editionId,
-                        selectionId: entity.id,
-                        camera: walkingCameraPrivate.current
-                          ? undefined
-                          : handle()?.captureCamera?.(),
-                        view,
-                        orientationFree,
-                        search: parkSearch,
-                      });
+                      saveParkReturn(
+                        {
+                          editionId,
+                          selectionId: entity.id,
+                          camera: walkingCameraPrivate.current
+                            ? undefined
+                            : handle()?.captureCamera?.(),
+                          view,
+                          orientationFree,
+                          search: parkSearch,
+                        },
+                        userId,
+                      );
                     onOpenInterior(interiorPavilion);
                   }}
                 >

@@ -30,7 +30,7 @@ const status = {
   waiting: "Buscando uma posição…",
   tracking: "",
   denied: "A permissão de localização foi negada.",
-  unavailable: "Sinal indisponível. Você pode escolher a partida.",
+  unavailable: "Sinal indisponível. Você pode tentar novamente ou escolher a partida.",
   stale: "Posição desatualizada. Aguardando uma nova leitura.",
   outside: "Fora da área do mapa. Você pode explorar a planta do parque.",
 } as const;
@@ -73,8 +73,10 @@ export function WalkingPanel({
   const outsidePosition = signal === "outside" && fix ? deviceCoordinateLabels(fix) : null;
   const fixLabel =
     signal === "tracking" && fix
-      ? `${fix.accuracy > 10 ? "Localização aproximada" : "Localização ativa"} · GPS ±${Math.ceil(fix.accuracy)} m`
-      : status[signal];
+      ? `${fix.accuracy > 10 ? "Localização aproximada" : "Localização ativa"} · ±${Math.ceil(fix.accuracy)} m`
+      : signal === "stale" && fix
+        ? `Última posição às ${new Date(fix.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Aguardando uma nova leitura.`
+        : status[signal];
   return (
     <section className="im-walking-panel" aria-label="Navegar pelo parque">
       <header>

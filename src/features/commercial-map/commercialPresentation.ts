@@ -10,8 +10,8 @@ export const LOT_GRAPHICS = {
   perimeterPixels: 2.05,
   divisionPixels: 1.55,
   separationPixels: 0.8,
-  numberPixels: 11,
-  selectedNumberPixels: 13,
+  numberPixels: 13,
+  selectedNumberPixels: 15,
   /** Largest share of the lot a number may occupy across / along its baseline. */
   numberAcrossShare: 0.42,
   numberAlongShare: 0.72,

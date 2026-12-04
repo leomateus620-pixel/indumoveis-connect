@@ -46,7 +46,10 @@ export const WalkingPlanOverlay = memo(function WalkingPlanOverlay({
         </g>
       )}
       {person && (
-        <g transform={`translate(${person.point[0]} ${person.point[1]})`}>
+        <g
+          data-last-known={person.lastKnown || undefined}
+          transform={`translate(${person.point[0]} ${person.point[1]})`}
+        >
           <circle
             r={person.radius}
             className="im-walking-accuracy"

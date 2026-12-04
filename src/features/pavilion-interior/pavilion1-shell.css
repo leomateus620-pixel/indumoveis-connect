@@ -333,7 +333,11 @@
 /* Stock is encoded in the plate and contour, leaving the architectural finishes readable. */
 .arq-interior.has-p1-artwork
   .arq-workspace
-  .arq-environment[data-commercial-status]:not(.is-selected, [data-sale-selected])
+  .arq-environment[data-commercial-status]:not(
+    .is-selected,
+    [data-sale-selected],
+    [data-commercial-status="vendido"]
+  )
   > .arq-part {
   fill: color-mix(in srgb, var(--arq-stock-color) 12%, transparent);
 }

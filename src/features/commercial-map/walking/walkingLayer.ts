@@ -190,6 +190,7 @@ export function createWalkingLayer(scene: THREE.Scene, heightAt: (point: Point) 
       person = overlay.person;
       entry = overlay.entry;
       if (person) {
+        icon.material.opacity = person.lastKnown ? 0.6 : 1;
         const [x, z] = person.point;
         const y = heightAt(person.point) + vehicleClearance;
         body.position.set(x, y, z);

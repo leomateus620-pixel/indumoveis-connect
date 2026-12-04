@@ -2,7 +2,13 @@ import { boundaryPath } from "@/features/commercial-map/commercialPresentation";
 import { polygonBounds } from "@/features/commercial-map/geometry";
 import type { PavilionSoldGroup } from "./sold-group";
 
-export function PavilionSoldOutline({ group }: { group: PavilionSoldGroup }) {
+export function PavilionSoldOutline({
+  group,
+  selectedCode,
+}: {
+  group: PavilionSoldGroup;
+  selectedCode?: string;
+}) {
   const label = group.label;
   const labelPlacement =
     label &&
@@ -23,6 +29,20 @@ export function PavilionSoldOutline({ group }: { group: PavilionSoldGroup }) {
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
+      {group.members
+        .find((member) => member.code === selectedCode)
+        ?.parts.filter((part) => part.kind === "interior")
+        .map((part) => (
+          <path
+            key={part.id}
+            d={part.path}
+            fill="none"
+            stroke="#224f66"
+            strokeWidth={2}
+            strokeDasharray="4 3"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
       {labelPlacement && (
         <text
           x={labelPlacement.label[0]}

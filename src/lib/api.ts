@@ -435,17 +435,22 @@ export function useCommercialOverview(enabled = true) {
   });
 }
 
-export function useCommercialLots(segment?: CommercialSegmentKey, enabled = true) {
+export function useCommercialLots(
+  segment?: CommercialSegmentKey,
+  enabled = true,
+  mapPresentation = false,
+) {
   const ctx = useCommercialQueryContext(enabled);
   return useQuery({
-    queryKey: qk.list("commercial-lots", ctx.editionId, segment, ...ctx.scope),
+    queryKey: qk.list("commercial-lots", ctx.editionId, segment, ...ctx.scope, mapPresentation),
     enabled: ctx.enabled,
     retry: 1,
     staleTime: 30_000,
+    refetchOnMount: mapPresentation ? "always" : true,
     queryFn: ({ signal }) =>
       run<CommercialLot[]>(
         db
-          .rpc("get_commercial_lots", {
+          .rpc(mapPresentation ? "get_map_lots" : "get_commercial_lots", {
             p_edition_id: ctx.editionId,
             p_segment: segment ?? null,
           })
