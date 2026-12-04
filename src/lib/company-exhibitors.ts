@@ -112,3 +112,12 @@ export function occupationTotals(occupations: CompanyOccupation[]) {
   }
   return { modules, area: hasUnknownArea ? null : areaUnits / 10_000 };
 }
+
+export function areaName(label: string) {
+  return (
+    label.match(/^Pavilhão\s+\d+/i)?.[0] ??
+    (/^área externa\b/i.test(label) && !/^área externa especial/i.test(label)
+      ? label.split(/\s+[—–-]\s+/)[0]
+      : label)
+  );
+}

@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/app/ui";
 import { editionLabel, type CompanySearch } from "@/lib/company-exhibitors";
 import type { Edition } from "@/lib/api";
+import { DirectoryFilter } from "../DirectoryFilter";
+import { AreaMark } from "./AreaMark";
+import { areaName } from "@/lib/company-exhibitors";
 import "./companies.css";
 
 export function CompaniesHeader({
@@ -30,12 +33,11 @@ export function CompaniesHeader({
   onReuse: () => void;
 }) {
   return (
-    <div className="companies-header">
-      <div className="companies-header-top">
+    <div className="directory-toolbar companies-directory">
+      <div className="directory-title-row">
         <div className="companies-header-identity">
-          <h1 id="companies-title" className="companies-header-title">
-            <span>Empresas</span>
-            <span>Expositores</span>
+          <h1 id="companies-title" className="directory-heading">
+            Empresas <span className="companies-title-secondary">/ Expositores</span>
           </h1>
           <label className="companies-header-edition" htmlFor="companies-header-edition">
             <span>Edição</span>
@@ -70,8 +72,8 @@ export function CompaniesHeader({
           </div>
         )}
       </div>
-      <div className="companies-header-filters">
-        <div className="companies-header-search">
+      <div className="directory-filter-row">
+        <div className="directory-search">
           <Search className="size-4" aria-hidden />
           <Input
             type="search"
@@ -81,19 +83,29 @@ export function CompaniesHeader({
             onChange={(event) => onChange({ q: event.target.value || undefined })}
           />
         </div>
-        <NativeSelect
+        <div
+          className="directory-filter-group"
+          role="group"
           aria-label="Filtrar por área ou pavilhão"
-          className="companies-header-area"
-          value={search.area ?? ""}
-          onChange={(event) => onChange({ area: event.target.value || undefined })}
         >
-          <option value="">Todas as áreas</option>
+          <DirectoryFilter
+            label="Todas"
+            title="Todas as áreas"
+            selected={!search.area}
+            onClick={() => onChange({ area: undefined })}
+            icon={<AreaMark label="" />}
+          />
           {areas.map((label) => (
-            <option key={label} value={label}>
-              {label}
-            </option>
+            <DirectoryFilter
+              key={label}
+              label={areaName(label)}
+              title={label}
+              selected={search.area === label}
+              onClick={() => onChange({ area: label })}
+              icon={<AreaMark label={label} />}
+            />
           ))}
-        </NativeSelect>
+        </div>
         {(search.q || search.area) && (
           <Button
             type="button"

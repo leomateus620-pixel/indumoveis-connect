@@ -7,7 +7,7 @@ export type SaleModeContextValue = {
   selectedIds: ReadonlySet<string>;
   toggleMode(): void;
   toggleLot(lot: CommercialLot): boolean;
-  resumeSale(dealId: string): void;
+  resumeSale(dealId: string, intent?: "attachment"): void;
 };
 
 export const SaleModeContext = createContext<SaleModeContextValue | null>(null);

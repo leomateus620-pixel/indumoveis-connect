@@ -13,6 +13,7 @@ export type AppHeaderCommands = {
   /** Rota proprietária: impede exibir comandos antigos durante uma navegação. */
   route: DestinationPath;
   commands: ReactNode;
+  pathname?: string;
   /** Uma página pode compor todo o cabeçalho, mantendo os controles do menu. */
   layout?: "commands" | "page";
 };
@@ -61,12 +62,12 @@ function useHeaderStore() {
  * Registra os comandos da página e os remove ao sair dela. O store só atualiza o
  * slot consumidor; registrar JSX não provoca uma nova renderização da página.
  */
-export function useAppHeaderCommands({ route, commands, layout }: AppHeaderCommands) {
+export function useAppHeaderCommands({ route, commands, layout, pathname }: AppHeaderCommands) {
   const store = useHeaderStore();
   const [owner] = useState(() => Symbol("app-header-page"));
   useLayoutEffect(
-    () => store.register(owner, { route, commands, layout }),
-    [store, owner, route, commands, layout],
+    () => store.register(owner, { route, commands, layout, pathname }),
+    [store, owner, route, commands, layout, pathname],
   );
 }
 
@@ -75,4 +76,18 @@ export function useAppHeaderSlot(route: DestinationPath) {
   const store = useHeaderStore();
   const entry = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   return entry?.route === route ? entry : null;
+}
+
+/** Displays a detail page heading beside the shell navigation controls. */
+export function AppPageHeading({
+  route,
+  pathname,
+  children,
+}: {
+  route: DestinationPath;
+  pathname: string;
+  children: ReactNode;
+}) {
+  useAppHeaderCommands({ route, pathname, layout: "page", commands: children });
+  return null;
 }

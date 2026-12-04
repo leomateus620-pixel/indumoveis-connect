@@ -1,20 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import {
-  PageHeader,
-  FilterBar,
-  SearchInput,
-  DataList,
-  EmptyState,
-  Loading,
-  ErrorBox,
-  Restricted,
-  StatusBadge,
-  NativeSelect,
-} from "@/components/app/ui";
-import { useContracts, useCan } from "@/lib/api";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Files, Search, Paperclip } from "lucide-react";
+import { DirectoryFilter } from "@/components/app/DirectoryFilter";
+import { CompanyLogo } from "@/components/app/companies/CompanyLogo";
+import "@/components/app/companies/companies.css";
+import { ContractStateIcon } from "@/components/app/contracts/ContractStateIcon";
+import { ContractSpaces } from "@/components/app/contracts/ContractSpaces";
+import { useAppHeaderCommands } from "@/components/app/AppHeaderContext";
+import { Input } from "@/components/ui/input";
+import { EmptyState, Loading, ErrorBox, Restricted, StatusBadge } from "@/components/app/ui";
+import { useCommercialDetails, useContracts, useCan, useEdition } from "@/lib/api";
+import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
 import { CONTRACT_STATUS, brl, fmtDate } from "@/lib/format";
+import { companySearchText } from "@/lib/company-exhibitors";
 
 export const Route = createFileRoute("/_authenticated/_app/contratos/")({
   head: () => ({
@@ -30,100 +28,155 @@ export const Route = createFileRoute("/_authenticated/_app/contratos/")({
   component: ContratosPage,
 });
 
+const filters = [
+  ["", "Todos"],
+  ["elaboracao", "Em elaboração"],
+  ["emitido", "Emitido"],
+  ["assinado", "Assinado"],
+  ["cancelado", "Cancelado"],
+] as const;
+
 function ContratosPage() {
   const can = useCan("contratos");
-  const lq = useContracts();
-  const { data = [], isLoading } = lq;
-  const [q, setQ] = useState("");
-  const [st, setSt] = useState("");
-  const navigate = useNavigate();
-  const rows = useMemo(
-    () =>
-      data.filter(
-        (c: any) =>
-          (!st || c.status === st) &&
-          (!q ||
-            c.companies?.trade_name?.toLowerCase().includes(q.toLowerCase()) ||
-            c.number?.includes(q)),
-      ),
-    [data, q, st],
+  const edition = useEdition().data;
+  const documents = useCan("documentos");
+  const saleMode = useCommercialSaleMode();
+  const query = useContracts();
+  const contracts = query.data ?? [];
+  const records = useCommercialDetails(
+    undefined,
+    can.read &&
+      documents.read &&
+      !!saleMode?.canUse &&
+      contracts.some((c) => c.current_version === 0 && c.status === "elaboracao"),
   );
+  const documentStates = new Map(records.data?.sales?.map((sale) => [sale.id, sale.documentState]));
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const term = companySearchText(q.trim());
+  const rows = contracts.filter(
+    (c) =>
+      (!status || c.status === status) &&
+      [c.number ?? "Venda coletiva", c.companies?.trade_name, c.companies?.legal_name].some(
+        (value) => value && companySearchText(value).includes(term),
+      ),
+  );
+  useAppHeaderCommands({
+    route: "/contratos",
+    layout: "page",
+    commands: (
+      <div className="directory-toolbar">
+        <div className="directory-title-row">
+          <h1 className="directory-heading">Contratos</h1>
+          {can.read && query.isSuccess && (
+            <span role="status" className="directory-count">
+              {rows.length} {rows.length === 1 ? "contrato" : "contratos"}
+            </span>
+          )}
+        </div>
+        {can.read && (
+          <div className="directory-filter-row">
+            <div className="directory-search">
+              <Search aria-hidden />
+              <Input
+                type="search"
+                aria-label="Buscar por empresa ou número"
+                placeholder="Empresa ou número do contrato"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <div className="directory-filter-group" role="group" aria-label="Situação do contrato">
+              {filters.map(([key, label]) => (
+                <DirectoryFilter
+                  key={key}
+                  label={label}
+                  icon={key ? <ContractStateIcon state={key} /> : <Files aria-hidden />}
+                  selected={status === key}
+                  onClick={() => setStatus(key)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    ),
+  });
   if (!can.read) return <Restricted />;
+  if (query.isLoading) return <Loading />;
+  if (query.isError) return <ErrorBox error={query.error} onRetry={() => void query.refetch()} />;
+  if (!rows.length)
+    return (
+      <EmptyState
+        title="Nenhum contrato encontrado"
+        text={
+          q || status
+            ? "Ajuste a busca ou a situação selecionada."
+            : "Os contratos preparados em Comercialização aparecem aqui."
+        }
+      />
+    );
   return (
     <>
-      <PageHeader
-        title="Contratos"
-        subtitle="Contratos são preparados a partir de uma negociação em Comercialização"
-      />
-      <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Empresa ou número" />
-        <NativeSelect
-          className="sm:w-56"
-          aria-label="Situação"
-          value={st}
-          onChange={(e) => setSt(e.target.value)}
-        >
-          <option value="">Todas as situações</option>
-          {Object.entries(CONTRACT_STATUS).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.label}
-            </option>
-          ))}
-        </NativeSelect>
-      </FilterBar>
-      {isLoading ? (
-        <Loading />
-      ) : lq.isError ? (
-        <ErrorBox error={lq.error} onRetry={() => void lq.refetch()} />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          title="Nenhum contrato"
-          text="Abra uma negociação em andamento ou reservada e use “Preparar contrato”."
-        />
-      ) : (
-        <DataList
-          rows={rows}
-          rowKey={(c: any) => c.id}
-          onRowClick={(c: any) => navigate({ to: "/contratos/$id", params: { id: c.id } })}
-          columns={[
-            {
-              header: "Número",
-              cell: (c: any) => (
-                <span className="tnum font-semibold">{c.number ?? "Venda coletiva"}</span>
-              ),
-            },
-            { header: "Empresa", cell: (c: any) => c.companies?.trade_name },
-            {
-              header: "Espaços",
-              cell: (c: any) => c.contract_spaces?.map((x: any) => x.spaces?.code).join(", "),
-            },
-            {
-              header: "Valor",
-              cell: (c: any) => <span className="tnum">{brl(c.total_cents)}</span>,
-              className: "text-right",
-            },
-            {
-              header: "Versão",
-              cell: (c: any) => <span className="tnum">v{c.current_version}</span>,
-              mobile: false,
-            },
-            {
-              header: "Criado",
-              cell: (c: any) => <span className="tnum">{fmtDate(c.created_at)}</span>,
-              mobile: false,
-            },
-            {
-              header: "Situação",
-              cell: (c: any) =>
-                c.current_version === 0 && c.status === "elaboracao" ? (
-                  <span>Documento pendente</span>
+      <div className="contract-register" aria-label="Contratos encontrados">
+        <div className="contract-head" aria-hidden>
+          <span>Empresa e contrato</span>
+          <span>Espaços</span>
+          <span>Valor e criação</span>
+          <span>Situação</span>
+        </div>
+        {rows.map((c) => {
+          const imported = c.status === "elaboracao" && c.current_version === 0;
+          const state = documents.read && documentStates.get(c.deal_id);
+          const known = state === "pending_document" || state === "document_review";
+          const hasFile = state === "document_review";
+          return (
+            <article key={c.id} className="contract-entry">
+              <div className="contract-owner">
+                <CompanyLogo identity={c.companies} year={edition?.year} />
+                <div>
+                  <Link
+                    aria-label={`Abrir contrato ${c.number ?? "da venda coletiva"} de ${c.companies?.trade_name || c.companies?.legal_name || "empresa"}`}
+                    to="/contratos/$id"
+                    params={{ id: c.id }}
+                  >
+                    {c.companies?.trade_name || c.companies?.legal_name || "Ver contrato"}
+                  </Link>
+                  <span className="contract-ref">{c.number ?? "Venda coletiva"}</span>
+                </div>
+              </div>
+              <ContractSpaces spaces={c.contract_spaces ?? []} />
+              <div className="contract-metric">
+                {brl(c.total_cents)}
+                <small>{fmtDate(c.created_at)}</small>
+              </div>
+              <div className="contract-status">
+                {imported && known ? (
+                  <>
+                    <span className="contract-status-label">
+                      {hasFile ? "Em conferência" : "Documento pendente"}
+                    </span>
+                    {!hasFile && can.write && saleMode?.canUse && (
+                      <button
+                        type="button"
+                        className="contract-clip"
+                        title="Anexar contrato em PDF"
+                        aria-label={`Anexar contrato de ${c.companies?.trade_name || c.number}`}
+                        onClick={() => saleMode.resumeSale(c.deal_id, "attachment")}
+                      >
+                        <Paperclip size={17} aria-hidden />
+                      </button>
+                    )}
+                  </>
                 ) : (
                   <StatusBadge map={CONTRACT_STATUS} value={c.status} />
-                ),
-            },
-          ]}
-        />
-      )}
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {records.isError && <ErrorBox error={records.error} onRetry={() => void records.refetch()} />}
     </>
   );
 }
