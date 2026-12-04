@@ -129,8 +129,8 @@ describe("commercial cadastral presentation", () => {
 
   it("uses a bounded smooth CSS-size policy instead of a world-width jump during zoom", () => {
     const roomy = { along: 400, across: 400 };
-    expect(lotNumberFit(roomy, 0.1, 1.4, false) / 0.1).toBeCloseTo(14);
-    expect(lotNumberFit(roomy, 0.2, 1.4, false) / 0.2).toBeCloseTo(14);
+    expect(lotNumberFit(roomy, 0.1, 1.4, false) / 0.1).toBeCloseTo(16);
+    expect(lotNumberFit(roomy, 0.2, 1.4, false) / 0.2).toBeCloseTo(16);
     // Far away the lot, not the pixel target, limits the number: it shrinks
     // on screen until it drops below the legibility threshold.
     expect(lotNumberFit({ along: 2, across: 2 }, 20, 1.4, false)).toBeLessThan(1.1);

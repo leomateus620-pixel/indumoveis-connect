@@ -45,6 +45,8 @@ export interface MapHandle {
 }
 
 export interface MapRendererProps {
+  active?: boolean;
+  showNumbers?: boolean;
   selectedId: string | null;
   inspectedId: string | null;
   view: MapView;

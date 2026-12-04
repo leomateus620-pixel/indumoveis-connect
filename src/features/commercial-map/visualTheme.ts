@@ -82,9 +82,18 @@ export const COMMERCIAL_STATUS_COLORS: Record<string, string> = {
   indisponivel: "#b6b2b5",
 };
 
+export const SOLD_MARKER = {
+  hatch: "#c65158",
+  plate: "#922e42",
+  cell: "#77566e",
+  white: "#ffffff",
+  grass: "#91ad7d",
+  period: 2.6,
+} as const;
+
 export const SALES_MAP_COLORS = {
   selected: "#197a74",
   selectedEdge: "#075451",
-  sold: "#583b51",
+  sold: SOLD_MARKER.plate,
   check: "#fffdf9",
 } as const;

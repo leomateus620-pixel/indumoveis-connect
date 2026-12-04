@@ -288,7 +288,10 @@ async function newContext({
         headers,
         body: JSON.stringify(commercialOverview ?? { segments: [] }),
       });
-    if (url.pathname === "/rest/v1/rpc/get_commercial_lots" && method === "POST")
+    if (
+      ["/rest/v1/rpc/get_commercial_lots", "/rest/v1/rpc/get_map_lots"].includes(url.pathname) &&
+      method === "POST"
+    )
       return reply({
         status: apiFailure ? 503 : 200,
         headers,

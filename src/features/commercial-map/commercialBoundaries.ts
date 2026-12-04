@@ -76,7 +76,7 @@ export function createCommercialBoundaries(entities: readonly MapEntity[]) {
     );
   }
   const maxEdges = Math.max(...entities.map((entity) => entity.polygon.length));
-  const sold = line(new Float32Array(boundaries.length * 6), LOT_GRAPHICS.selected, 3.4, 6);
+  const sold = line(new Float32Array(boundaries.length * 6), "#cd852e", 3.4, 6);
   const selected = line(new Float32Array(maxEdges * 6), LOT_GRAPHICS.selected, 3.2, 6);
   const hover = line(new Float32Array(maxEdges * 6), LOT_GRAPHICS.hover, 2.25, 5);
   selected.visible = hover.visible = false;

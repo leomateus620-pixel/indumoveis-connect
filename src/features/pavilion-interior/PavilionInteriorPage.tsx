@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { ParkSessionContext } from "@/features/commercial-map/parkSession";
+import { useContext, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Restricted } from "@/components/app/ui";
 import {
@@ -38,7 +39,7 @@ export function PavilionInteriorPage({
     can.read && isAdmin,
     pavilionNumber,
   );
-  const inventory = useCommercialLots(`p${pavilionNumber}`, can.read);
+  const inventory = useCommercialLots(`p${pavilionNumber}`, can.read, true);
   const lotsByEnvironment = useMemo(
     () =>
       new Map(
@@ -48,11 +49,15 @@ export function PavilionInteriorPage({
       ),
     [can.read, inventory.isSuccess, inventory.data],
   );
+  const session = useContext(ParkSessionContext);
   const back = () => {
-    const saved = readParkReturn(edition.data?.id, pavilionNumber);
+    const saved = readParkReturn(edition.data?.id, pavilionNumber, session.userId);
     void navigate({
       to: "/mapa",
-      search: { ...saved?.search, pavilhao: String(pavilionNumber) as ParkPavilionSearch },
+      search: session.returnSearch ?? {
+        ...saved?.search,
+        pavilhao: String(pavilionNumber) as ParkPavilionSearch,
+      },
     });
   };
   const shell = `arq-interior is-pavilion-${pavilionNumber} arq-loading`;
@@ -93,21 +98,28 @@ export function PavilionInteriorPage({
     : undefined;
   const Interior = pavilionNumber === 3 ? Pavilion3Experience : PavilionInterior;
   return (
-    <Interior
-      key={`${plan.data.editionId}:${pavilionNumber}:${plan.data.revision}`}
-      plan={plan.data}
-      presentation={presentation}
-      selectedCode={selection}
-      commercial={isAdmin && commercial.isSuccess ? commercial.data : undefined}
-      lotsByEnvironment={lotsByEnvironment}
-      commercialError={can.read && (inventory.isError || (isAdmin && commercial.isError))}
-      onRetryCommercial={() => {
-        if (commercial.isError) void commercial.refetch();
-        if (inventory.isError) void inventory.refetch();
-      }}
-      onBack={back}
-      onSelect={onSelect}
-      onConnect={(pavilion) => void navigate(pavilionDestination(pavilion))}
-    />
+    <>
+      {inventory.isLoading && (
+        <p className="arq-stock-loading" role="status">
+          Consultando disponibilidade…
+        </p>
+      )}
+      <Interior
+        key={`${plan.data.editionId}:${pavilionNumber}:${plan.data.revision}`}
+        plan={plan.data}
+        presentation={presentation}
+        selectedCode={selection}
+        commercial={isAdmin && commercial.isSuccess ? commercial.data : undefined}
+        lotsByEnvironment={lotsByEnvironment}
+        commercialError={can.read && (inventory.isError || (isAdmin && commercial.isError))}
+        onRetryCommercial={() => {
+          if (commercial.isError) void commercial.refetch();
+          if (inventory.isError) void inventory.refetch();
+        }}
+        onBack={back}
+        onSelect={onSelect}
+        onConnect={(pavilion) => void navigate(pavilionDestination(pavilion))}
+      />
+    </>
   );
 }

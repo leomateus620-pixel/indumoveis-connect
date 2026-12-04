@@ -154,7 +154,28 @@ describe("Mostra pavilion interaction", () => {
       return model.controls;
     });
     const { container } = render(
-      <Harness initial="09" commercial={{ "09": { status: "reservado" } }} />,
+      <Harness
+        initial="09"
+        lotsByEnvironment={
+          new Map([
+            [
+              PAVILION_1_PLAN.environments.find((e) => e.code === "09")!.id,
+              {
+                id: "space09",
+                segmentKey: "p1",
+                code: "09",
+                environmentId: PAVILION_1_PLAN.environments.find((e) => e.code === "09")!.id,
+                geometryId: null,
+                areaM2: null,
+                areaPending: true,
+                status: "reservado",
+                cornerState: null,
+                pricingState: "no_tariff",
+              },
+            ],
+          ])
+        }
+      />,
     );
     expect(container.querySelector(`image[href="${PAVILION_1_ARTWORK.image}"]`)).toHaveAttribute(
       "clip-path",

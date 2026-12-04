@@ -459,3 +459,10 @@
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
+
+.im-walking-plan [data-last-known] {
+  opacity: 0.65;
+}
+.im-walking-plan [data-last-known] .im-walking-accuracy {
+  stroke-dasharray: 3 2;
+}

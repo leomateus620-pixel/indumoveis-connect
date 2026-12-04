@@ -262,7 +262,7 @@ async function checkInteraction() {
   await setPose(page, point("p1-front"), 16, 17);
   await snap(page, "06-chegada");
   await page.evaluate(() => window.__walkingTest.error(2));
-  await page.getByText("Sinal indisponível", { exact: false }).waitFor();
+  await page.getByText("Última posição às", { exact: false }).waitFor();
   await snap(page, "07-sem-sinal");
   assert.equal(await page.evaluate(() => window.__indumoveisMap.instance), instance);
   assert.deepEqual(await page.evaluate(() => window.__indumoveisMap.target), [0, 0]);

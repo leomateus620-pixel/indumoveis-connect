@@ -65,6 +65,7 @@ export type CommercialLot = {
   referenceCents?: number | null;
   policyVersion?: number | null;
   policySource?: string | null;
+  saleGroupKey?: string | null;
   deal?: {
     id: string;
     status: string;
@@ -187,3 +188,7 @@ export type ContractPricingTerms = {
     matches_contract: boolean;
   } | null;
 };
+
+export function soldGroupKey(lot?: CommercialLot) {
+  return lot?.status === "vendido" ? (lot.saleGroupKey ?? lot.deal?.id) : undefined;
+}

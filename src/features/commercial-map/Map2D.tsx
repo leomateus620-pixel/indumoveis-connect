@@ -26,6 +26,7 @@ import {
   streetLabelPresentation,
 } from "./labelPolicy";
 import { COMMERCIAL_STATUS_COLORS, SALES_MAP_COLORS, VISUAL_THEME } from "./visualTheme";
+import { SOLD_MARKER } from "./visualTheme";
 import { SoldLotCheck } from "./CommercialLotLegend";
 import {
   boundaryPath,
@@ -178,6 +179,11 @@ const WalkingPlanContext = memo(function WalkingPlanContext() {
 /** Same territorial polygons, independent of the engine, usable while the 3D chunk loads. */
 export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref) {
   const svg = useRef<SVGSVGElement>(null);
+  const hatchId = useId();
+  const focusedLot = props.soldGroup?.ids.has(props.selectedId ?? "")
+    ? ENTITIES.find((entity) => entity.id === props.selectedId)
+    : undefined;
+  const pitch = SOLD_MARKER.period / Math.SQRT2;
   const box = useRef<Box>({ ...base });
   const selectionSession = useRef(createSelectionNavigationSession<Box>((value) => ({ ...value })));
   const manuallyNavigated = useRef(false);
@@ -199,6 +205,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
     touch: boolean;
   } | null>(null);
   const write = () => {
+    if (current.current.active === false) return;
     const b = box.current;
     const rect = svg.current?.getBoundingClientRect();
     const aspect = rect?.width && rect.height ? rect.height / rect.width : base.height / base.width;
@@ -288,6 +295,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           pointInPolygon([right, bottom], entity.polygon));
       const visible =
         !!node.textContent &&
+        (entity.kind !== "lot" || current.current.showNumbers !== false) &&
         (entity.kind === "lot" || entity.kind === "road" || selected) &&
         (entity.kind !== "road" || streetState.current.get(entity.id)?.visible) &&
         fits &&
@@ -511,6 +519,12 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
     restoreCommercial: () => focus(),
   }));
   useEffect(() => {
+    if (props.active === false) {
+      cancelAnimation();
+      pointers.current.clear();
+      candidate.current = null;
+      return;
+    }
     const priority = { pavilion: 1, road: 2, support: 3, lot: 4, landscape: 5 };
     soldChecks.current = new Map(
       Array.from(
@@ -537,7 +551,14 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
       );
     write();
     // Labels share the existing SVG; selection only changes their priority.
-  }, [props.selectedId, props.inspectedId, props.onPavilionProjection, props.statuses]);
+  }, [
+    props.active,
+    props.showNumbers,
+    props.selectedId,
+    props.inspectedId,
+    props.onPavilionProjection,
+    props.statuses,
+  ]);
   useEffect(() => {
     write();
     if (props.initialFocus) {
@@ -577,7 +598,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
             write();
-            ensureSelectedVisible();
+            if (current.current.active !== false) ensureSelectedVisible();
           })
         : null;
     if (element) observer?.observe(element);
@@ -718,6 +739,18 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
         }
       }}
     >
+      <defs>
+        <pattern
+          id={hatchId}
+          patternUnits="userSpaceOnUse"
+          width={pitch}
+          height={pitch}
+          patternTransform="rotate(45)"
+        >
+          <rect width={pitch} height={pitch} fill={SOLD_MARKER.grass} />
+          <rect width={pitch / 4} height={pitch} fill={SOLD_MARKER.hatch} fillOpacity={0.88} />
+        </pattern>
+      </defs>
       <rect
         x={parkBounds.minX - parkWidth}
         y={parkBounds.minY - parkWidth}
@@ -765,6 +798,11 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
         <g
           key={entity.id}
           data-entity={entity.id}
+          aria-label={
+            entity.kind === "lot"
+              ? `${entity.label}, ${props.statuses[entity.id]?.replaceAll("_", " ") ?? "situação não confirmada"}`
+              : undefined
+          }
           data-sale-selected={props.saleSelectedGeometryIds?.has(entity.id) || undefined}
           className={`im-map-entity im-map-${entity.kind} ${props.selectedId === entity.id ? "is-selected" : ""} ${props.highlightedIds.includes(entity.id) ? "is-highlighted" : ""}`}
         >
@@ -775,11 +813,16 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
                 entity.kind === "road" &&
                 !["indumoveis:road:benvenuto", "indumoveis:road:imigrantes"].includes(entity.id)
                   ? "transparent"
-                  : props.saleSelectedGeometryIds?.has(entity.id)
+                  : props.statuses[entity.id] === "disponivel" &&
+                      props.saleSelectedGeometryIds?.has(entity.id)
                     ? SALES_MAP_COLORS.selected
-                    : (entity.kind === "lot" &&
-                        COMMERCIAL_STATUS_COLORS[props.statuses[entity.id]]) ||
-                      entityColor(entity),
+                    : entity.kind === "lot" && props.statuses[entity.id] === "vendido"
+                      ? `url(#${hatchId})`
+                      : entity.kind === "lot" && props.statuses[entity.id] === "disponivel"
+                        ? SOLD_MARKER.grass
+                        : (entity.kind === "lot" &&
+                            COMMERCIAL_STATUS_COLORS[props.statuses[entity.id]]) ||
+                          entityColor(entity),
             }}
           />
           {entity.kind === "pavilion" && (
@@ -815,7 +858,13 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
             y1={edge.a[1]}
             x2={edge.b[0]}
             y2={edge.b[1]}
-            stroke={edge.owners.length === 1 ? LOT_GRAPHICS.perimeter : LOT_GRAPHICS.division}
+            stroke={
+              edge.owners.some((id) => props.statuses[id] === "vendido")
+                ? SOLD_MARKER.plate
+                : edge.owners.length === 1
+                  ? LOT_GRAPHICS.perimeter
+                  : LOT_GRAPHICS.division
+            }
             strokeWidth={
               edge.owners.length === 1 ? LOT_GRAPHICS.perimeterPixels : LOT_GRAPHICS.divisionPixels
             }
@@ -829,13 +878,25 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           className="im-map-sale-outline"
           data-sale-outline="true"
           d={boundaryPath(salePerimeter(lotBoundaries, props.soldGroup.ids))}
-          stroke={LOT_GRAPHICS.selected}
+          stroke="#cd852e"
           strokeWidth={3.5}
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           fill="none"
           pointerEvents="none"
           aria-hidden="true"
+        />
+      )}
+      {focusedLot && (
+        <polygon
+          points={focusedLot.polygon.map((p) => p.join(",")).join(" ")}
+          fill="none"
+          stroke={LOT_GRAPHICS.selected}
+          strokeWidth={2}
+          strokeDasharray="5 3"
+          vectorEffect="non-scaling-stroke"
+          aria-hidden="true"
+          pointerEvents="none"
         />
       )}
       {TREES.map((p, i) => (

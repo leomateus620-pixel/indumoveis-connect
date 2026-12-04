@@ -44,14 +44,22 @@
 
 .arq-interior
   .arq-workspace
-  .arq-environment[data-commercial-status]:not(.is-selected, [data-sale-selected])
+  .arq-environment[data-commercial-status]:not(
+    .is-selected,
+    [data-sale-selected],
+    [data-commercial-status="vendido"]
+  )
   > .arq-part {
   fill: color-mix(in srgb, var(--arq-stock-color) 56%, #fcf6eb);
 }
 
 .arq-interior
   .arq-workspace
-  .arq-environment[data-commercial-status]:not(.is-selected, [data-sale-selected])
+  .arq-environment[data-commercial-status]:not(
+    .is-selected,
+    [data-sale-selected],
+    [data-commercial-status="vendido"]
+  )
   > .arq-part:not(:focus-visible) {
   stroke: color-mix(in srgb, var(--arq-stock-color) 62%, #4f4149);
 }
@@ -101,12 +109,80 @@
     bottom: max(74px, calc(64px + env(safe-area-inset-bottom, 0px)));
   }
 }
-.arq-environment[data-sold-group="true"] .arq-part {
-  fill: #f7d59f;
+.arq-interior.is-pavilion-8
+  .arq-workspace
+  .arq-environment[data-commercial-status="vendido"]
+  > .arq-part {
+  fill: #eee7db;
+}
+.arq-interior.is-pavilion-13
+  .arq-workspace
+  .arq-environment[data-commercial-status="vendido"]
+  > .arq-part {
+  fill: #e1d2d7;
+}
+.arq-interior.is-pavilion-12
+  .arq-workspace
+  .arq-environment[data-commercial-status="vendido"]
+  > .arq-part {
+  fill: var(--arq-stock-color);
+  stroke: #b5a2ad;
+}
+.arq-interior.is-pavilion-1
+  .arq-workspace
+  .arq-environment[data-commercial-status="vendido"]
+  > .arq-part {
+  fill: transparent;
+}
+.arq-interior
+  .arq-environment[data-commercial-status="vendido"]
+  :is(.arq-p8-plate-face, .arq-p1-plate-face) {
+  fill: var(--arq-stock-color);
+}
+.arq-interior .arq-workspace .arq-environment[data-commercial-status="vendido"] > .arq-plan-label {
+  fill: white;
+  stroke: none;
+  font-variant-numeric: tabular-nums;
+}
+.arq-interior
+  .arq-workspace
+  .arq-environment[data-commercial-status="vendido"].is-selected
+  > .arq-part,
+.arq-interior
+  .arq-workspace
+  .arq-environment[data-commercial-status="vendido"]
+  > .arq-part:focus-visible {
+  stroke: #224f66;
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+.arq-p1-model-labels .arq-p1-room-marker[data-commercial-status="vendido"] {
+  background: var(--arq-stock-color);
+  color: white;
 }
 
 .arq-sold-group-label {
   paint-order: stroke fill;
   stroke: #fff2d4;
   stroke-width: 2px;
+}
+.is-pavilion-13 .arq-plan:not(.has-plate-detail) [data-sold-lot-check] {
+  display: none;
+}
+.is-pavilion-13 .arq-plan.has-plate-detail [data-commercial-status="vendido"] > .arq-plan-label {
+  transform: translateX(-4px);
+}
+
+.arq-stock-loading {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 20;
+  pointer-events: none;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.5rem;
+  background: #fffcf6;
+  color: #433740;
+  font-size: 0.875rem;
 }

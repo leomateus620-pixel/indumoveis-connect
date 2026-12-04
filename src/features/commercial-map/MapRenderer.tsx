@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { createSoldSurface } from "./soldSurface";
+import { forwardRef, useLayoutEffect, useEffect, useImperativeHandle, useRef } from "react";
 import * as THREE from "three";
 import { WALKING_CONTEXT_POLYGONS } from "./walking/coverage";
 import { createWalkingLayer } from "./walking/walkingLayer";
@@ -111,6 +112,7 @@ import {
 
 type Pose = { position: THREE.Vector3; target: THREE.Vector3 };
 type Runtime = MapHandle & {
+  setActive(active: boolean): void;
   update(): void;
   setWalkingOverlay(overlay: WalkingOverlay | null): void;
   dispose(): void;
@@ -324,6 +326,7 @@ function boundsOf(entity?: MapEntity) {
 }
 
 function statusColor(status?: string) {
+  if (status === "vendido") return SALES_MAP_COLORS.sold;
   return COMMERCIAL_STATUS_COLORS[status?.toLowerCase() ?? ""] ?? PALETTE.lot;
 }
 
@@ -369,6 +372,10 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
     };
   }, []);
 
+  useLayoutEffect(() => {
+    runtimeRef.current?.setActive(props.active !== false);
+  }, [props.active]);
+
   useEffect(() => {
     runtimeRef.current?.update();
   }, [
@@ -382,6 +389,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
     props.insets.right,
     props.insets.bottom,
     props.statuses,
+    props.showNumbers,
     props.highlightedIds,
     props.soldGroup,
     props.saleSelectedGeometryIds,
@@ -426,6 +434,8 @@ function initializeMapRuntime(
   props: () => MapRendererProps,
   rollback: (() => void)[],
 ): Runtime {
+  let active = props().active !== false;
+  const suspended = () => !active || document.hidden;
   performance.mark("indumoveis-map:renderer-start");
   const canvas = document.createElement("canvas");
   canvas.setAttribute(
@@ -1143,6 +1153,13 @@ function initializeMapRuntime(
 
   // The transient selection is a single non-pickable overlay over the original lots.
   const lotPositions = lotGeometry?.getAttribute("position") as THREE.BufferAttribute | undefined;
+  const soldSurface = lotPositions && createSoldSurface(lotPositions, lotRanges);
+  if (soldSurface) {
+    track(soldSurface.geometry);
+    track(soldSurface.material);
+    commercialGroup.add(soldSurface.mesh);
+  }
+  let surfaceStatuses: MapRendererProps["statuses"] | undefined;
   const saleSelectionGeometry = track(new THREE.BufferGeometry());
   const saleSelectionPositions = new Float32Array((lotPositions?.count ?? 0) * 3);
   const saleSelectionAttribute = new THREE.BufferAttribute(saleSelectionPositions, 3);
@@ -1215,14 +1232,14 @@ function initializeMapRuntime(
     // Ground numbers are ink over the living grass. The atlas contains only
     // glyphs and a narrow tonal halo, with no plate/background for any entity.
     atlas.fillStyle = lot
-      ? "#483a43"
+      ? "#382530"
       : street && !isWalkway(entity)
         ? PALETTE.roadText
         : PALETTE.text;
     atlas.textAlign = "center";
     atlas.textBaseline = "middle";
     atlas.strokeStyle = lot
-      ? "rgba(236,231,205,0.75)"
+      ? "rgba(250,245,223,0.94)"
       : street && !isWalkway(entity)
         ? PALETTE.roadHalo
         : "rgba(245,243,236,0.88)";
@@ -1402,6 +1419,7 @@ function initializeMapRuntime(
       const { entity, vertex } = label;
       const building = !!getArchitectureDefinition(entity);
       const lot = entity.kind === "lot";
+      if (lot && state.showNumbers === false) continue;
       if (!lot && entity.kind !== "road" && entity.id !== state.selectedId) continue;
       const billboard = building;
       let y = building ? architectureVisualHeight(entity) + 0.6 : 0.23;
@@ -1690,7 +1708,7 @@ function initializeMapRuntime(
   async function addTrees() {
     optionalTask = 0;
     if (disposed || failed) return;
-    if (document.hidden) return;
+    if (suspended()) return;
     if (activePointers.size || transition) {
       optionalTask = window.setTimeout(addTrees, 100);
       return;
@@ -1732,7 +1750,7 @@ function initializeMapRuntime(
 
   async function prepareContext() {
     contextTask = 0;
-    if (disposed || failed || contextAttempted || document.hidden) return;
+    if (disposed || failed || contextAttempted || suspended()) return;
     if (activePointers.size || transition || diag.environmentReadyAt === undefined) {
       contextTask = window.setTimeout(prepareContext, 250);
       return;
@@ -1766,7 +1784,7 @@ function initializeMapRuntime(
           if (disposed || failed) return;
           parkDetailsPrepared = true;
         }
-        if (activePointers.size || transition || document.hidden) {
+        if (activePointers.size || transition || suspended()) {
           contextAttempted = false;
           contextTask = window.setTimeout(prepareContext, 250);
           return;
@@ -1801,7 +1819,7 @@ function initializeMapRuntime(
           if (disposed || failed) return;
           permanentParkPrepared = true;
         }
-        if (activePointers.size || transition || document.hidden) {
+        if (activePointers.size || transition || suspended()) {
           contextAttempted = false;
           contextTask = window.setTimeout(prepareContext, 250);
           return;
@@ -1841,7 +1859,7 @@ function initializeMapRuntime(
       if (disposed || failed) return;
       // A gesture may have started during module download/parse. Do not claim
       // the camera/input thread for static preparation until it is idle again.
-      if (activePointers.size || transition || document.hidden) {
+      if (activePointers.size || transition || suspended()) {
         contextAttempted = false;
         contextTask = window.setTimeout(prepareContext, 250);
         return;
@@ -1899,7 +1917,7 @@ function initializeMapRuntime(
       const publish = async () => {
         contextTask = 0;
         if (disposed || failed) return;
-        if (activePointers.size || transition || document.hidden) {
+        if (activePointers.size || transition || suspended()) {
           contextTask = window.setTimeout(publish, 100);
           return;
         }
@@ -1922,7 +1940,7 @@ function initializeMapRuntime(
           }
           // If input resumed during asynchronous compilation, keep Lambert
           // until idle. The attempted flag prevents compiling again on retry.
-          if (activePointers.size || transition || document.hidden) {
+          if (activePointers.size || transition || suspended()) {
             contextTask = window.setTimeout(publish, 100);
             return;
           }
@@ -1956,7 +1974,7 @@ function initializeMapRuntime(
   async function prepareEnvironment() {
     environmentTask = 0;
     if (disposed || failed || environmentAttempted) return;
-    if (document.hidden) return;
+    if (suspended()) return;
     if (activePointers.size || transition) {
       environmentTask = window.setTimeout(prepareEnvironment, 250);
       return;
@@ -1975,7 +1993,7 @@ function initializeMapRuntime(
         return result;
       });
     const waitToPresent = async () => {
-      while (!disposed && !failed && (activePointers.size || transition || document.hidden)) {
+      while (!disposed && !failed && (activePointers.size || transition || suspended())) {
         await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
       }
       return !disposed && !failed;
@@ -1984,7 +2002,7 @@ function initializeMapRuntime(
     diag.realism.pbr = await surfaces.prepareCompressed(renderer, {
       fail: diag.enabled && presentationParams.get("mapPbr") === "fail",
       resolution: tier === "detailed" ? 1024 : 512,
-      canCommit: () => !failed && !activePointers.size && !transition && !document.hidden,
+      canCommit: () => !failed && !activePointers.size && !transition && !suspended(),
     });
     const richerSky = await pendingSky;
     if (!(await waitToPresent())) {
@@ -2077,7 +2095,7 @@ function initializeMapRuntime(
     if (
       disposed ||
       failed ||
-      document.hidden ||
+      suspended() ||
       reduceMotion.matches ||
       tier !== "detailed" ||
       ambientDisabled ||
@@ -2293,7 +2311,7 @@ function initializeMapRuntime(
     constrainCamera();
   }
   function invalidate() {
-    if (!disposed && !failed && !document.hidden && !scheduled) {
+    if (!disposed && !failed && !suspended() && !scheduled) {
       scheduled = requestAnimationFrame(draw);
       diag.activeLoops = 1;
     }
@@ -2304,7 +2322,7 @@ function initializeMapRuntime(
   function draw(now: number) {
     scheduled = 0;
     diag.activeLoops = 0;
-    if (disposed || failed || document.hidden || !essentialProgramsReady) return;
+    if (disposed || failed || suspended() || !essentialProgramsReady) return;
     const begin = performance.now();
     if (lighting.update(now, reduceMotion.matches)) {
       renderer.toneMappingExposure = lighting.exposure;
@@ -2599,6 +2617,7 @@ function initializeMapRuntime(
     invalidate();
   }
   function pick(clientX: number, clientY: number) {
+    if (suspended()) return null;
     const rect = canvas.getBoundingClientRect();
     pointer.set(
       ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -2648,6 +2667,7 @@ function initializeMapRuntime(
     diag.cameraState = "manual";
   }
   function pointerDown(event: PointerEvent) {
+    if (suspended()) return;
     setHoveredEntity(null);
     cancelTransition();
     prepareSecondaryPan(controls, event);
@@ -2680,6 +2700,7 @@ function initializeMapRuntime(
     if (clickCancelled) props().onManualNavigation?.();
   }
   function pointerMove(event: PointerEvent) {
+    if (suspended()) return;
     const initial = activePointers.get(event.pointerId);
     if (initial && !isClick(initial, event.clientX, event.clientY)) {
       props().onManualNavigation?.();
@@ -2717,6 +2738,7 @@ function initializeMapRuntime(
     canvas.style.cursor = "grab";
   }
   function pointerUp(event: PointerEvent) {
+    if (!active) return;
     const initial = activePointers.get(event.pointerId);
     activePointers.delete(event.pointerId);
     if (
@@ -2839,11 +2861,13 @@ function initializeMapRuntime(
   }
   function onVisibility() {
     cancelPointers();
-    if (document.hidden) {
+    if (suspended()) {
       window.clearTimeout(ambientTimer);
       window.clearTimeout(optionalTask);
       window.clearTimeout(environmentTask);
-      optionalTask = environmentTask = 0;
+      window.clearTimeout(contextTask);
+      optionalTask = environmentTask = contextTask = 0;
+      diag.activeLoops = 0;
       if (scheduled) cancelAnimationFrame(scheduled);
       scheduled = 0;
     } else {
@@ -2907,8 +2931,8 @@ function initializeMapRuntime(
     window.clearTimeout(ambientTimer);
   }
   rollback.push(removeListeners);
-  const observer = new ResizeObserver((entries) => {
-    const box = entries[0]?.contentRect;
+  function measure(box?: DOMRectReadOnly) {
+    if (!active) return;
     if (!box || box.width < 1 || box.height < 1) return;
     const oldWidth = width,
       oldHeight = height;
@@ -2929,7 +2953,8 @@ function initializeMapRuntime(
     // Preserve the target on sidebar/orientation changes; only move a selected
     // item if the new free region actually hides it.
     keepSelectionVisible();
-  });
+  }
+  const observer = new ResizeObserver(([entry]) => measure(entry?.contentRect));
   observer.observe(host);
   rollback.push(() => observer.disconnect());
 
@@ -3064,7 +3089,7 @@ function initializeMapRuntime(
       selectionAppearanceId = state.selectedId;
       selectionAppearanceInspection = state.inspectedId;
       commercialInk.select(
-        selected && !state.soldGroup?.ids.has(selected.id) ? selected : undefined,
+        selected,
         selected && getArchitectureDefinition(selected) && state.inspectedId !== selected.id
           ? architectureVisualHeight(selected) + 0.3
           : 0.2,
@@ -3085,6 +3110,10 @@ function initializeMapRuntime(
         selectionFillGeometry.getAttribute("position").needsUpdate = true;
         selectionFillGeometry.setDrawRange(0, positions.length / 3);
       } else selectionFillGeometry.setDrawRange(0, 0);
+    }
+    if (surfaceStatuses !== state.statuses) {
+      surfaceStatuses = state.statuses;
+      soldSurface?.update(state.statuses);
     }
     if (lotGeometry) {
       const colors = statusGeometry.getAttribute("color") as THREE.BufferAttribute;
@@ -3192,6 +3221,13 @@ function initializeMapRuntime(
   })();
 
   return {
+    setActive(next) {
+      if (active === next) return;
+      active = next;
+      controls.enabled = active;
+      if (active) measure(host.getBoundingClientRect());
+      onVisibility();
+    },
     focus,
     zoom(factor) {
       props().onManualNavigation?.();

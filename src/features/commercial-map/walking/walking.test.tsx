@@ -356,13 +356,39 @@ describe("ciclo de vida local por aba", () => {
     hidden = false;
     act(() => document.dispatchEvent(new Event("visibilitychange")));
     act(() => source.callbacks[1](sample([149, 95.8], Date.now() - 1)));
-    expect(view.result.current.overlay).toBeNull();
+    expect(view.result.current.overlay?.person?.lastKnown).toBe(true);
+    act(() => vi.advanceTimersByTime(1));
     act(() => source.callbacks[1](sample([149, 95.8], Date.now())));
     expect(view.result.current.overlay?.person).toBeTruthy();
     view.unmount();
     visibility.mockRestore();
   });
 
+  it("mantém a última posição e o destino após timeout e readquire novas coordenadas sem outro clique", () => {
+    vi.stubGlobal("isSecureContext", true);
+    vi.useFakeTimers();
+    const source = geolocation();
+    const v = renderHook(() => useParkWalking(pilot, source.geo));
+    act(() => v.result.current.dispatch({ type: "watch" }));
+    act(() => source.callbacks[0](sample([149, 95.8], Date.now())));
+    act(() => v.result.current.dispatch({ type: "destination", destination: p1 }));
+    const first = v.result.current.overlay!.person!.point;
+    act(() => source.errors[0]({ code: 3 } as GeolocationPositionError));
+    expect(v.result.current.overlay?.person?.point).toEqual(first);
+    expect(v.result.current.state.signal).toBe("stale");
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(source.watch.mock.calls.length).toBeGreaterThan(1);
+    act(() => source.callbacks[0](sample([151, 96], Date.now())));
+    expect(v.result.current.state.signal).toBe("stale");
+    act(() => source.callbacks.at(-1)!(sample([154, 96], Date.now())));
+    expect(v.result.current.state.signal).toBe("tracking");
+    expect(v.result.current.overlay?.person?.point[0]).toBeCloseTo(154);
+    expect(v.result.current.state.destination).toEqual(p1);
+    act(() => source.errors.at(-1)!({ code: 1 } as GeolocationPositionError));
+    expect(v.result.current.state.signal).toBe("denied");
+    expect(v.result.current.overlay?.person).toBeFalsy();
+    v.unmount();
+  });
   it("descarta posição fora, expira leitura e ignora callbacks após sair ou desmontar", () => {
     vi.stubGlobal("isSecureContext", true);
     vi.useFakeTimers();

@@ -10,7 +10,7 @@ import {
 import type { PavilionPlan } from "./data";
 import { Pavilion3Architecture } from "./Pavilion3Architecture";
 import { boundCamera, fitPlan, zoomPlan, type PlanCamera, type Viewport } from "./navigation";
-import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
+import { COMMERCIAL_STATUS_COLORS, SOLD_MARKER } from "@/features/commercial-map/visualTheme";
 import { SPACE_STATUS } from "@/lib/format";
 import { pavilion3Neighbor } from "./pavilion3";
 import type { Pavilion3ViewControls, Pavilion3ViewRequest } from "./pavilion3-experience";
@@ -215,12 +215,16 @@ export function Pavilion3PlanView({
             <g
               key={lot.id}
               data-environment={lot.code}
+              data-sold={status === "vendido" || undefined}
               data-selected={active || undefined}
               data-sold-group={soldGroup?.codes.has(lot.code) || undefined}
               data-availability={availability || undefined}
               style={
                 {
-                  "--p3-stock": COMMERCIAL_STATUS_COLORS[status ?? ""] ?? "#efeadf",
+                  "--p3-stock":
+                    status === "vendido"
+                      ? SOLD_MARKER.cell
+                      : (COMMERCIAL_STATUS_COLORS[status ?? ""] ?? "#efeadf"),
                 } as CSSProperties
               }
             >
@@ -276,7 +280,7 @@ export function Pavilion3PlanView({
             </g>
           );
         })}
-        {soldGroup && <PavilionSoldOutline group={soldGroup} />}
+        {soldGroup && <PavilionSoldOutline group={soldGroup} selectedCode={selectedCode} />}
         <image
           href="/brand/pavilion-wayfinding/entrada.svg"
           x="226"

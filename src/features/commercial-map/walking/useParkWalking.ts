@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { referenceMetresToScene, REFERENCE_UNITS_PER_METRE } from "../urbanReference";
 import {
   advanceGuidance,
@@ -14,7 +14,8 @@ import {
   type WalkingNetwork,
   type WalkingRoute,
 } from "./network";
-import { filterFix, FRESH_MS, readFix, WALK_IDLE_MS, type Position } from "./position";
+import type { Position } from "./position";
+import { watchDevicePosition } from "./watchDevicePosition";
 import { ENTITIES, type Point } from "../data/territory";
 import { PERMANENT_PARK_LANDMARKS } from "../permanentParkLayout";
 import { GATE_03_APPROACH_METRES } from "./pilot";
@@ -38,6 +39,7 @@ export type WalkingOverlay = {
     point: Point;
     radius: number;
     approximate: boolean;
+    lastKnown?: boolean;
     moving: boolean;
     heading?: number;
   } | null;
@@ -56,6 +58,7 @@ type Session = {
   signal: Signal;
   fix: Position | null;
   surroundings: boolean;
+  inCoverage: boolean;
   match: ReturnType<typeof matchPosition>;
   origin: string | null;
   destination: WalkingDestination | null;
@@ -72,6 +75,7 @@ const empty: Session = {
   fix: null,
   match: null,
   surroundings: false,
+  inCoverage: false,
   origin: null,
   destination: null,
   guidance: null,
@@ -117,13 +121,12 @@ function reduce(network: WalkingNetwork | undefined, state: Session, event: Even
         watching: true,
         watchVersion: state.watchVersion + 1,
         following: true,
-        signal: "waiting",
-        fix: null,
+        signal: state.fix ? "stale" : "waiting",
         match: null,
         origin: null,
-        guidance: null,
-        choices: [],
-        selectedRoute: 0,
+        guidance: state.origin ? null : state.guidance,
+        choices: state.origin ? [] : state.choices,
+        selectedRoute: state.origin ? 0 : state.selectedRoute,
       };
     case "pause":
       return state.following ? { ...state, following: false } : state;
@@ -150,14 +153,17 @@ function reduce(network: WalkingNetwork | undefined, state: Session, event: Even
         ...state,
         signal,
         match: null,
-        fix: null,
+        fix: signal === "denied" ? null : state.fix && { ...state.fix, moving: false },
         watching: !event.terminal && signal !== "denied" && signal !== "idle",
-        guidance: state.guidance && {
-          ...state.guidance,
-          offRouteSince: null,
-          offRouteCount: 0,
-          arrivalSince: null,
-        },
+        guidance:
+          signal === "denied" && !state.origin
+            ? null
+            : state.guidance && {
+                ...state.guidance,
+                offRouteSince: null,
+                offRouteCount: 0,
+                arrivalSince: null,
+              },
       };
     }
     case "fix": {
@@ -172,6 +178,7 @@ function reduce(network: WalkingNetwork | undefined, state: Session, event: Even
         ...state,
         match,
         fix,
+        inCoverage: inside,
         surroundings: coverage !== "park",
         signal,
       } satisfies Session;
@@ -208,127 +215,24 @@ export function useParkWalking(
     empty,
   );
   const pause = useCallback(() => dispatch({ type: "pause" }), []);
+  const previous = useRef<Position | null>(null);
   useEffect(() => {
-    if (!state.watching) return;
+    if (!state.watching) {
+      previous.current = null;
+      return;
+    }
     const geo = geolocationOverride ?? navigator.geolocation;
     if (!window.isSecureContext || !geo) {
       dispatch({ type: "signal", signal: "unavailable", terminal: true });
       return;
     }
-    let watch: number | undefined;
-    let generation = 0;
-    let disposed = false;
-    let stale: number | undefined;
-    let idle: number | undefined;
-    let resumeAfter = 0;
-    let previousFix: Position | null = null;
-    const stop = () => {
-      generation++;
-      if (watch !== undefined) geo.clearWatch(watch);
-      watch = undefined;
-      previousFix = null;
-      window.clearTimeout(stale);
-      window.clearTimeout(idle);
-    };
-    const start = () => {
-      if (disposed || document.hidden || watch !== undefined) return;
-      const session = ++generation;
-      let requestedApproximate = false;
-      const active = () => !disposed && session === generation && !document.hidden;
-      const accept: PositionCallback = (sample) => {
-        if (!active()) return;
-        const reading = readFix(sample, Date.now());
-        if (!reading || reading.at < resumeAfter) return;
-        const fix = filterFix(previousFix, reading);
-        if (!fix) return;
-        previousFix = fix;
-        dispatch({ type: "fix", fix });
-        window.clearTimeout(stale);
-        window.clearTimeout(idle);
-        idle = window.setTimeout(() => dispatch({ type: "stop-moving" }), WALK_IDLE_MS);
-        stale = window.setTimeout(
-          () => dispatch({ type: "signal", signal: "stale" }),
-          Math.max(0, fix.at + FRESH_MS - Date.now()),
-        );
-      };
-      const unavailable = () => {
-        if (!active() || (previousFix && Date.now() - previousFix.at < FRESH_MS)) return;
-        dispatch({ type: "signal", signal: resumeAfter ? "stale" : "unavailable" });
-      };
-      const approximate = () => {
-        if (requestedApproximate || !active() || typeof geo.getCurrentPosition !== "function")
-          return;
-        requestedApproximate = true;
-        try {
-          geo.getCurrentPosition(accept, unavailable, {
-            enableHighAccuracy: false,
-            maximumAge: 0,
-            timeout: 8_000,
-          });
-        } catch {
-          unavailable();
-        }
-      };
-      // Some computers can provide a Wi-Fi estimate after the high-accuracy
-      // provider times out. The second request shares the consent and lifetime.
-      stale = window.setTimeout(() => {
-        unavailable();
-        approximate();
-      }, FRESH_MS);
-      try {
-        watch = geo.watchPosition(
-          accept,
-          (error) => {
-            if (!active()) return;
-            if (error.code === 1) {
-              stop();
-              dispatch({ type: "signal", signal: "denied" });
-              return;
-            }
-            previousFix = null;
-            window.clearTimeout(stale);
-            dispatch({ type: "signal", signal: "unavailable" });
-            approximate();
-          },
-          { enableHighAccuracy: true, maximumAge: 0, timeout: 15_000 },
-        );
-      } catch {
-        stop();
-        dispatch({ type: "signal", signal: "unavailable", terminal: true });
-      }
-    };
-    const visibility = () => {
-      if (document.hidden) {
-        stop();
-        dispatch({ type: "signal", signal: "stale" });
-      } else {
-        resumeAfter = Date.now();
-        start();
-      }
-    };
-    const leave = () => {
-      stop();
-      dispatch({ type: "close" });
-    };
-    document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("pagehide", leave);
-    start();
-    return () => {
-      disposed = true;
-      stop();
-      document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("pagehide", leave);
-    };
+    return watchDevicePosition(geo, previous, {
+      position: (fix) => dispatch({ type: "fix", fix }),
+      idle: () => dispatch({ type: "stop-moving" }),
+      signal: (signal) => dispatch({ type: "signal", signal }),
+    });
   }, [state.watching, state.watchVersion, geolocationOverride]);
-
-  useEffect(() => {
-    if (!state.active || state.watching) return;
-    const leave = () => dispatch({ type: "close" });
-    window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
-  }, [state.active, state.watching]);
-
-  const route = state.signal === "outside" && !state.origin ? undefined : state.guidance?.route;
+  const route = state.fix && !state.inCoverage && !state.origin ? undefined : state.guidance?.route;
   // Route geometry is rebuilt only when the route or meaningful progress changes.
   const progress = state.guidance ? Math.floor(state.guidance.progress / 2) * 2 : 0;
   const arrived = state.guidance?.arrived ?? false;
@@ -347,7 +251,8 @@ export function useParkWalking(
       entry: referenceMetresToScene(network.nodes[route.entry].point),
     };
   }, [route, network, progress, arrived, state.choices, state.selectedRoute]);
-  const fix = state.signal === "tracking" ? state.fix : null;
+  const lastKnown = state.signal === "stale";
+  const fix = state.inCoverage && (state.signal === "tracking" || lastKnown) ? state.fix : null;
   const overlay = useMemo<WalkingOverlay | null>(
     () =>
       state.active && (fix || route)
@@ -357,7 +262,8 @@ export function useParkWalking(
               ? {
                   point: referenceMetresToScene(fix.centre),
                   radius: fix.radius * REFERENCE_UNITS_PER_METRE,
-                  approximate: fix.accuracy > 10,
+                  approximate: lastKnown || fix.accuracy > 10,
+                  lastKnown,
                   moving: fix.moving,
                   heading:
                     fix.heading === undefined
@@ -374,7 +280,7 @@ export function useParkWalking(
               : null,
           }
         : null,
-    [state.active, overlayRoute, fix, route],
+    [state.active, overlayRoute, fix, route, lastKnown],
   );
   return { state, dispatch, overlay, pause };
 }

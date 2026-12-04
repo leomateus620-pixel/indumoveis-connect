@@ -1,15 +1,18 @@
 import { Check } from "lucide-react";
 import { SPACE_STATUS } from "@/lib/format";
-import { COMMERCIAL_STATUS_COLORS, SALES_MAP_COLORS } from "./visualTheme";
+import { COMMERCIAL_STATUS_COLORS, SALES_MAP_COLORS, SOLD_MARKER } from "./visualTheme";
 
 export function CommercialLotLegend({
   statuses,
   salesActive,
+  pavilion,
 }: {
   statuses: Iterable<string>;
   salesActive?: boolean;
+  pavilion?: number;
 }) {
   const present = new Set(statuses);
+  const dense = pavilion === 3 || pavilion === 12;
   const known = Object.entries(SPACE_STATUS).filter(([key]) => present.has(key));
   if (!known.length && !salesActive) return null;
   return (
@@ -22,16 +25,33 @@ export function CommercialLotLegend({
       )}
       {known.map(([status, entry]) => (
         <li key={status}>
-          {status === "vendido" ? (
-            <Check
-              size={13}
-              strokeWidth={2.5}
-              className="commercial-lot-legend-check"
-              aria-hidden="true"
-            />
-          ) : (
-            <i style={{ backgroundColor: COMMERCIAL_STATUS_COLORS[status] }} aria-hidden="true" />
-          )}
+          <i
+            aria-hidden="true"
+            className={status === "vendido" && !pavilion ? "is-hatched" : undefined}
+            style={{
+              backgroundColor:
+                status === "vendido"
+                  ? dense
+                    ? SOLD_MARKER.cell
+                    : pavilion
+                      ? SOLD_MARKER.plate
+                      : SOLD_MARKER.grass
+                  : !pavilion && status === "disponivel"
+                    ? SOLD_MARKER.grass
+                    : COMMERCIAL_STATUS_COLORS[status],
+              backgroundImage:
+                status === "vendido" && !pavilion
+                  ? `repeating-linear-gradient(135deg, transparent 0 4.5px, ${SOLD_MARKER.hatch} 4.5px 6px)`
+                  : undefined,
+            }}
+          >
+            {pavilion && (status === "vendido" || status === "disponivel") && (
+              <b style={{ color: status === "vendido" ? SOLD_MARKER.white : "#302c2f" }}>07</b>
+            )}
+            {status === "vendido" && !dense && pavilion !== 1 && (
+              <Check size={10} strokeWidth={3} style={{ background: SOLD_MARKER.plate }} />
+            )}
+          </i>
           {entry.label}
         </li>
       ))}

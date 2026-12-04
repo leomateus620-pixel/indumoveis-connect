@@ -137,7 +137,8 @@ describe("Pavilhão 12 lot inspection", () => {
     expect(container.querySelectorAll("[data-sale-selected]")).toHaveLength(2);
     fireEvent.keyDown(sold, { key: "Enter" });
     expect(sold).toHaveAttribute("aria-pressed", "false");
-    expect(sold.parentElement?.querySelector("[data-sold-lot-check]")).not.toBeNull();
+    expect(sold).toHaveAccessibleDescription("Vendido");
+    expect(sold.parentElement).toHaveAttribute("data-commercial-status", "vendido");
     expect(select).not.toHaveBeenCalled();
     expect(drawing.getAttribute("transform")).toBe(before);
     fireEvent.keyDown(first, { key: "Enter" });

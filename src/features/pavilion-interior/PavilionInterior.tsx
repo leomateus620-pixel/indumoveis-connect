@@ -1,3 +1,4 @@
+import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
 import {
   useCallback,
   useEffect,
@@ -27,8 +28,8 @@ import { brl, SPACE_STATUS } from "@/lib/format";
 import type { CommercialLot } from "@/lib/commercial";
 import { lotPricingNote } from "@/features/commercial-map/lotPricingPresentation";
 import { CommercialLotLegend, SoldLotCheck } from "@/features/commercial-map/CommercialLotLegend";
-import { polygonBounds } from "@/features/commercial-map/geometry";
-import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
+
+import { COMMERCIAL_STATUS_COLORS, SOLD_MARKER } from "@/features/commercial-map/visualTheme";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
 import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
@@ -122,6 +123,13 @@ export function PavilionInterior({
   const [saleNotice, setSaleNotice] = useState("");
   const [keyboardLot, setKeyboardLot] = useState<string>();
   const [panelOpen, setPanelOpen] = useState(!!selected);
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
   const [mobile, setMobile] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const drawing = useRef<SVGGElement>(null);
@@ -155,6 +163,7 @@ export function PavilionInterior({
       }
       drawing.current?.setAttribute("transform", `translate(${c.x} ${c.y}) scale(${c.scale})`);
       const fitted = fitPlan(plan.bounds, size.current).scale;
+      svg.current?.classList.toggle("has-plate-detail", c.scale >= 0.8);
       svg.current?.classList.toggle("is-near", c.scale > fitted * 1.6);
       svg.current?.style.setProperty("--plan-scale", String(c.scale));
       svg.current?.style.setProperty(
@@ -348,10 +357,11 @@ export function PavilionInterior({
   };
   const saleSelected = (environment: InteriorEnvironment) => {
     const lot = lotsByEnvironment?.get(environment.id);
-    return !!lot && !!saleMode?.selectedIds.has(lot.id);
+    return lot?.status === "disponivel" && !!saleMode?.selectedIds.has(lot.id);
   };
   const saleStatus = (environment: InteriorEnvironment) =>
-    lotsByEnvironment?.get(environment.id)?.status ?? commercial[environment.code]?.status;
+    lotsByEnvironment?.get(environment.id)?.status ??
+    (isPavilion1 ? undefined : commercial[environment.code]?.status);
   const locateSelected = () => {
     if (!selected) return;
     if (mobile) {
@@ -442,6 +452,13 @@ export function PavilionInterior({
       else choose(candidate.code);
     }
   };
+  const legend = (
+    <CommercialLotLegend
+      pavilion={presentation.pavilionNumber}
+      statuses={[...(lotsByEnvironment?.values() ?? [])].map((lot) => lot.status)}
+      salesActive={salesActive}
+    />
+  );
   return (
     <main
       data-guided-sales-host=""
@@ -615,6 +632,7 @@ export function PavilionInterior({
                 </dl>
               )}
               {pricingNote && <p className="arq-function">{pricingNote}</p>}
+              {soldGroup && <SoldGroupMembers codes={soldGroup.codes} />}
               {soldDeal && <CommercialSaleFacts dealId={soldDeal.id} />}
               {designNote && (
                 <div className="arq-p1-design-note">
@@ -831,13 +849,11 @@ export function PavilionInterior({
               </>
             )}
           </div>
-          <CommercialLotLegend
-            statuses={[...(lotsByEnvironment?.values() ?? [])].map((lot) => lot.status)}
-            salesActive={salesActive}
-          />
+          {legend}
           {artwork && <small className="arq-p1-caption">Ambientação ilustrativa.</small>}
         </aside>
         <div className="arq-canvas" ref={viewport}>
+          {mobile && !panelOpen && <div className="arq-floating-legend">{legend}</div>}
           {artwork && (
             <button
               type="button"
@@ -1035,16 +1051,8 @@ export function PavilionInterior({
                 const status =
                   environment.kind === "commercial" ? saleStatus(environment) : undefined;
                 const selectedForSale = salesActive && saleSelected(environment);
-                const primary = environment.parts.find((part) => part.kind === "interior");
-                const bounds =
-                  status === "vendido" && primary ? polygonBounds(primary.polygon) : null;
-                const sealSize = bounds
-                  ? Math.min(
-                      (bounds.maxX - bounds.minX) * 0.26,
-                      (bounds.maxY - bounds.minY) * 0.32,
-                      19,
-                    )
-                  : 0;
+                const sold = status === "vendido";
+                const showPlateCheck = sold && (isPavilion8 || isPavilion13);
                 return (
                   <g
                     key={environment.id}
@@ -1055,7 +1063,11 @@ export function PavilionInterior({
                     style={
                       status && COMMERCIAL_STATUS_COLORS[status]
                         ? ({
-                            "--arq-stock-color": COMMERCIAL_STATUS_COLORS[status],
+                            "--arq-stock-color": sold
+                              ? isPavilion12
+                                ? SOLD_MARKER.cell
+                                : SOLD_MARKER.plate
+                              : COMMERCIAL_STATUS_COLORS[status],
                           } as CSSProperties)
                         : undefined
                     }
@@ -1116,8 +1128,19 @@ export function PavilionInterior({
                       <Pavilion1NumberPlate
                         center={environment.label}
                         stockColor={
-                          artwork && status ? COMMERCIAL_STATUS_COLORS[status] : undefined
+                          artwork && status && !sold ? COMMERCIAL_STATUS_COLORS[status] : undefined
                         }
+                      />
+                    )}
+                    {isPavilion13 && sold && (
+                      <rect
+                        x={environment.label[0] - (showPlateCheck ? 27 : 20)}
+                        y={environment.label[1] - 12}
+                        width={showPlateCheck ? 54 : 40}
+                        height={24}
+                        rx={5}
+                        fill={SOLD_MARKER.plate}
+                        pointerEvents="none"
                       />
                     )}
                     <text
@@ -1130,11 +1153,11 @@ export function PavilionInterior({
                     >
                       {/^\d/.test(environment.code) ? environment.code : environment.name}
                     </text>
-                    {bounds && sealSize > 0 && (
+                    {showPlateCheck && (
                       <SoldLotCheck
-                        x={bounds.maxX - sealSize * 1.15}
-                        y={bounds.minY + sealSize * 0.15}
-                        size={sealSize}
+                        x={environment.label[0] + 15}
+                        y={environment.label[1] - (isPavilion8 ? 21 : 6)}
+                        size={isPavilion8 ? 17 : 12}
                       />
                     )}
                     {presentation.showAreas && !lotsMode && /^\d/.test(environment.code) && (
@@ -1165,7 +1188,7 @@ export function PavilionInterior({
                   </g>
                 );
               })}
-              {soldGroup && <PavilionSoldOutline group={soldGroup} />}
+              {soldGroup && <PavilionSoldOutline group={soldGroup} selectedCode={selectedCode} />}
               <g className="arq-architecture" aria-hidden="true">
                 {plan.architecture
                   .filter(
@@ -1308,7 +1331,8 @@ export function PavilionInterior({
             </button>
             <button
               className="arq-icon arq-fullscreen"
-              aria-label="Tela cheia"
+              aria-label={fullscreen ? "Sair da tela cheia" : "Tela cheia"}
+              aria-pressed={fullscreen}
               onClick={() => {
                 const main = viewport.current?.closest("main");
                 if (document.fullscreenElement) void document.exitFullscreen();

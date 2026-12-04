@@ -214,11 +214,13 @@ function SkipLink() {
   );
 }
 
-export function AppShell({ userId }: { userId: string }) {
-  return <AccessGate userId={userId}>{(me) => <ModuleGuard me={me} />}</AccessGate>;
+export function AppShell({ userId, children }: { userId: string; children?: React.ReactNode }) {
+  return (
+    <AccessGate userId={userId}>{(me) => <ModuleGuard me={me}>{children}</ModuleGuard>}</AccessGate>
+  );
 }
 
-function ModuleGuard({ me }: { me: Me }) {
+function ModuleGuard({ me, children }: { me: Me; children?: React.ReactNode }) {
   const signOut = useSignOut();
   // `location` já aponta para o destino enquanto a navegação carrega; as matches
   // confirmadas descrevem a página que está de fato na tela.
@@ -238,7 +240,11 @@ function ModuleGuard({ me }: { me: Me }) {
         </div>
       </Notice>
     );
-  return <AuthorizedShell me={me} current={current} onSignOut={signOut} />;
+  return (
+    <AuthorizedShell me={me} current={current} onSignOut={signOut}>
+      {children}
+    </AuthorizedShell>
+  );
 }
 
 function useIdlePrewarm(enabled: boolean) {
@@ -259,7 +265,12 @@ function useIdlePrewarm(enabled: boolean) {
   }, [enabled]);
 }
 
-function AuthorizedShell(props: { me: Me; current: NavDestination; onSignOut: () => void }) {
+function AuthorizedShell(props: {
+  me: Me;
+  current: NavDestination;
+  onSignOut: () => void;
+  children?: React.ReactNode;
+}) {
   return (
     <AppHeaderProvider>
       <AuthorizedWorkspace {...props} />
@@ -271,7 +282,9 @@ function AuthorizedWorkspace({
   me,
   current,
   onSignOut,
+  children,
 }: {
+  children?: React.ReactNode;
   me: Me;
   current: NavDestination;
   onSignOut: () => void;
@@ -325,8 +338,11 @@ function AuthorizedWorkspace({
           className="relative min-w-0 flex-1 outline-none"
           aria-busy={pending || undefined}
         >
-          <div key={current.to} className={cn("route-enter", pending && "route-pending")}>
-            <Outlet />
+          <div
+            key={current.to}
+            className={children ? undefined : cn("route-enter", pending && "route-pending")}
+          >
+            {children ?? <Outlet />}
           </div>
         </main>
       </div>

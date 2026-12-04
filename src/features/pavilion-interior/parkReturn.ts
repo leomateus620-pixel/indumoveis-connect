@@ -30,12 +30,15 @@ export function validCamera(value: unknown): value is MapCameraSnapshot {
     c.position.some((v, i) => v !== (c.target as number[])[i])
   );
 }
-export function saveParkReturn(value: ParkReturn) {
+export function saveParkReturn(value: ParkReturn, userId = "") {
   try {
     const pavilion = interiorPavilionNumber(value.selectionId.split(":").at(-1));
     if (!pavilion) return;
-    sessionStorage.setItem(key(pavilion), JSON.stringify(value));
-    sessionStorage.setItem(LAST_KEY, JSON.stringify({ editionId: value.editionId, pavilion }));
+    sessionStorage.setItem(userId + key(pavilion), JSON.stringify(value));
+    sessionStorage.setItem(
+      userId + LAST_KEY,
+      JSON.stringify({ editionId: value.editionId, pavilion }),
+    );
   } catch {
     /* Private-mode storage can be unavailable. */
   }
@@ -43,15 +46,16 @@ export function saveParkReturn(value: ParkReturn) {
 export function readParkReturn(
   editionId?: string,
   pavilionNumber?: InteriorPavilionNumber,
+  userId = "",
 ): ParkReturn | null {
   if (!editionId || typeof sessionStorage === "undefined") return null;
   try {
-    const latest = JSON.parse(sessionStorage.getItem(LAST_KEY) ?? "null");
+    const latest = JSON.parse(sessionStorage.getItem(userId + LAST_KEY) ?? "null");
     const pavilion =
       pavilionNumber ??
       (latest?.editionId === editionId ? interiorPavilionNumber(latest.pavilion) : undefined) ??
       1;
-    const value = JSON.parse(sessionStorage.getItem(key(pavilion)) ?? "null");
+    const value = JSON.parse(sessionStorage.getItem(userId + key(pavilion)) ?? "null");
     if (
       value?.editionId !== editionId ||
       value.selectionId !== `indumoveis:pavilion:${pavilion}` ||

@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useMemo, useEffect, useRef } from "react";
 import { Restricted } from "@/components/app/ui";
 import {
   useCan,
@@ -13,6 +13,7 @@ import { CommercialMapWorkspace } from "@/features/commercial-map/CommercialMapW
 import { ENTITIES } from "@/features/commercial-map/data/territory";
 import { resolvePersistedMapLots } from "@/features/commercial-map/commercial";
 import { ExternalCornerReview } from "@/features/commercial-pricing/ExternalCornerReview";
+import type { ParkSearch } from "./parkSession";
 import { readParkReturn } from "@/features/pavilion-interior/parkReturn";
 import { interiorPavilionNumber } from "@/features/pavilion-interior/presentation";
 import {
@@ -25,36 +26,23 @@ const lotGeometryIds = ENTITIES.filter((entity) => entity.kind === "lot").map(
   (entity) => entity.id,
 );
 
-export const Route = createFileRoute("/_authenticated/_app/mapa")({
-  validateSearch: (
-    s: Record<string, unknown>,
-  ): { status?: string; space?: string; deal?: string; pavilhao?: ParkPavilionSearch } => {
-    const pavilion = parkPavilionNumber(s.pavilhao);
-    return {
-      status: typeof s.status === "string" ? s.status : undefined,
-      space: typeof s.space === "string" ? s.space : undefined,
-      deal: typeof s.deal === "string" ? s.deal : undefined,
-      pavilhao: pavilion ? (String(pavilion) as ParkPavilionSearch) : undefined,
-    };
-  },
-  head: () => ({
-    meta: [
-      { title: "Mapa Comercial — Sistema Indumóveis" },
-      { name: "description", content: "Explore os lotes externos e pavilhões da Indumóveis." },
-    ],
-  }),
-  component: MapaPage,
-});
-
-function MapaPage() {
+export function ParkPage({
+  search,
+  active,
+  userId,
+}: {
+  search: ParkSearch;
+  active: boolean;
+  userId: string;
+}) {
   const can = useCan("mapa");
   const isAdmin = useIsAdmin();
   const canReadCommercial = can.read && isAdmin;
-  const search = Route.useSearch();
+
   const navigate = useNavigate({ from: "/mapa" });
   const { data: edition } = useEdition();
   const editionId = edition?.id;
-  const lots = useCommercialLots(undefined, can.read);
+  const lots = useCommercialLots(undefined, can.read, true);
   const overview = useCommercialOverview(canReadCommercial);
   const deal = useMapDealSpaces(search.deal, canReadCommercial);
   const resolution = useMemo(
@@ -77,11 +65,22 @@ function MapaPage() {
       search,
     ],
   );
+  const previouslyActive = useRef(active);
+  const { refetch } = lots;
+  const refreshOverview = overview.refetch;
+  useEffect(() => {
+    if (active && !previouslyActive.current && can.read && editionId) {
+      void refetch();
+      if (canReadCommercial) void refreshOverview();
+    }
+    previouslyActive.current = active;
+  }, [active, can.read, canReadCommercial, editionId, refetch, refreshOverview]);
   if (!can.read) return <Restricted />;
   if (!editionId) return <p role="status">Carregando mapa…</p>;
   const pavilionNumber = parkPavilionNumber(search.pavilhao);
   const savedPavilion = interiorPavilionNumber(pavilionNumber);
-  const saved = !pavilionNumber || savedPavilion ? readParkReturn(editionId, savedPavilion) : null;
+  const saved =
+    !pavilionNumber || savedPavilion ? readParkReturn(editionId, savedPavilion, userId) : null;
   const restorePark =
     !!savedPavilion ||
     (!!saved &&
@@ -92,7 +91,8 @@ function MapaPage() {
       ));
   return (
     <CommercialMapWorkspace
-      key={`${editionId}:${pavilionNumber ?? "park"}`}
+      active={active}
+      userId={userId}
       editionId={editionId}
       editionYear={edition?.is_active ? edition.year : undefined}
       restorePark={restorePark}
