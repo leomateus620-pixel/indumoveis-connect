@@ -3554,6 +3554,10 @@ export type Database = {
         Args: { p_edition_id: string }
         Returns: Json
       }
+      get_map_lots: {
+        Args: { p_edition_id: string; p_segment?: string }
+        Returns: Json
+      }
       get_pavilion_interior: {
         Args: {
           p_edition_id: string
