@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { applyMasonryFinish } from "./masonryFinish";
+import { buildMainGate, createGateFascia } from "./mainGateFacade";
 import { buildParkSupport } from "./parkSupportArchitecture";
 import {
   SURFACE_PALETTE,
@@ -16,10 +18,10 @@ import {
   PARK_CONTEXT_BLOCKS,
   PARK_RENDER_ENTITIES,
   PARK_GATES,
-  MAIN_GATE_PORTAL,
   ARENA_APPROACH,
   ARENA_APPROACH_POLYGONS,
   PERMANENT_PARK_LANDMARKS,
+  MAIN_GATE_PORTAL,
   type PermanentParkLandmark,
 } from "./permanentParkLayout";
 import { pavementUnionCells, derivePavement, type PavementTopology } from "./pavement";
@@ -38,11 +40,26 @@ const bucket = (): Bucket => ({ positions: [], colors: [], uvs: [] });
 export function createPermanentPark(
   surfaces: SurfaceMaterials,
   preparedPavement?: PavementTopology,
+  onTextureChange: (bytes: number) => void = () => {},
 ) {
   const buckets = new Map<SurfaceFamily, Bucket>();
   const owned: THREE.BufferGeometry[] = [];
   const group = new THREE.Group();
   group.name = "indumoveis-permanent-park-context";
+  const fascia = createGateFascia(onTextureChange);
+  // Thin lime paint leaves the staggered mortar visible without mineral-map streaks.
+  const boothMasonry = new THREE.MeshStandardMaterial({
+    color: SURFACE_PALETTE.paintedMasonry,
+    vertexColors: true,
+    roughness: 0.94,
+  });
+  applyMasonryFinish(boothMasonry, "whitewash");
+  // One CPU-only copy for picking the physical gate within the shared material batches.
+  const gateGeometry = new THREE.BufferGeometry();
+  owned.push(gateGeometry);
+  const gatePick = new THREE.Mesh(gateGeometry, surfaces.materials.paintedWall);
+  gatePick.userData.entityId = MAIN_GATE_PORTAL.owner;
+  let pickingGate: number[] | undefined;
   let disposed = false;
   let mirrorX: number | undefined;
   let modelTransform: ((p: Vertex) => Vertex) | undefined;
@@ -76,6 +93,7 @@ export function createPermanentPark(
     const ac = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
     const normal = ab.cross(ac);
     if (normal.lengthSq() < 1e-16) return;
+    pickingGate?.push(...a, ...b, ...c);
     const axis =
       Math.abs(normal.y) >= Math.max(Math.abs(normal.x), Math.abs(normal.z))
         ? 1
@@ -983,72 +1001,17 @@ export function createPermanentPark(
         box("concrete", px - 0.12, -0.15, pz - 0.12, px + 0.12, 1.1, pz + 0.12, "#dadbd0");
       }
     }
-    // Main gate (A3 / Portão 03): the orthophoto shows one roofed portal across
-    // the whole carriageway where the public avenue ends. Piers, beam and a
-    // shallow roof give it real thickness; no name, number or ornament is
-    // invented. Heights are presentation estimates in drawing units.
-    {
-      const portal = MAIN_GATE_PORTAL,
-        [x0, x1] = portal.x,
-        [z0, z1] = portal.z;
-      for (const [pz0, pz1] of portal.piers) {
-        box("masonryBrick", x0 + 0.35, -0.15, pz0, x1 - 0.35, 0.5, pz1, "#ffffff");
-        box("paintedWall", x0 + 0.4, 0.5, pz0 + 0.05, x1 - 0.4, portal.beam, pz1 - 0.05, "#e2ded2");
-      }
-      box(
-        "concrete",
-        x0 + 0.12,
-        portal.beam,
-        z0 + 0.1,
-        x1 - 0.12,
-        portal.eave,
-        z1 - 0.1,
-        "#d2d0c5",
-      );
-      const overhang = 0.4,
-        ridgeX = (x0 + x1) / 2,
-        top = portal.eave + portal.rise;
-      quad(
-        "paintedSheet",
-        [x0 - overhang, portal.eave, z0 - overhang],
-        [x0 - overhang, portal.eave, z1 + overhang],
-        [ridgeX, top, z1 + overhang],
-        [ridgeX, top, z0 - overhang],
-        "#7f8a8c",
-      );
-      quad(
-        "paintedSheet",
-        [ridgeX, top, z0 - overhang],
-        [ridgeX, top, z1 + overhang],
-        [x1 + overhang, portal.eave, z1 + overhang],
-        [x1 + overhang, portal.eave, z0 - overhang],
-        "#899496",
-      );
-      for (const z of [z0 - overhang, z1 + overhang]) {
-        const a: Vertex = [x0 - overhang, portal.eave, z],
-          b: Vertex = [x1 + overhang, portal.eave, z],
-          c: Vertex = [ridgeX, top, z];
-        if (z < z0) tri("paintedWall", a, c, b, "#d9d6ca");
-        else tri("paintedWall", a, b, c, "#d9d6ca");
-      }
-      box(
-        "exposedMetal",
-        x0 - overhang,
-        portal.eave - 0.08,
-        z0 - overhang,
-        x1 + overhang,
-        portal.eave,
-        z1 + overhang,
-        "#5d6866",
-      );
-      // Open leaves folded back along the internal street: thin metal frames.
-      for (const z of [portal.piers[0][1] + 0.06, portal.piers[2][0] - 0.12]) {
-        box("exposedMetal", x1 - 0.3, 0.05, z, x1 + 1.5, 0.11, z + 0.06, "#4f5a58");
-        box("exposedMetal", x1 - 0.3, 1.25, z, x1 + 1.5, 1.31, z + 0.06, "#4f5a58");
-        for (let x = x1 - 0.3; x <= x1 + 1.47; x += 0.3)
-          box("exposedMetal", x, 0.05, z, x + 0.04, 1.31, z + 0.06, "#4f5a58");
-      }
-    }
+    authoredAlbedo = true;
+    pickingGate = [];
+    buildMainGate({ box, quad, member, tri });
+    const fasciaPositions = fascia.mesh.geometry.getAttribute("position");
+    for (const i of fascia.mesh.geometry.index!.array)
+      pickingGate.push(fasciaPositions.getX(i), fasciaPositions.getY(i), fasciaPositions.getZ(i));
+    gateGeometry.setAttribute("position", new THREE.Float32BufferAttribute(pickingGate, 3));
+    gateGeometry.computeBoundingSphere();
+    pickingGate = undefined;
+    authoredAlbedo = false;
+    group.add(fascia.mesh);
     const pista = PARK_REFERENCE_BUILDINGS.find((e) => e.id === "PISTA-CAMPEIRA")!;
     const pistaPolygon = PARK_A2_BUILDING_FOOTPRINTS[pista.id]
       ? registerA2Polygon(PARK_A2_BUILDING_FOOTPRINTS[pista.id])
@@ -1067,13 +1030,17 @@ export function createPermanentPark(
       geometry.setAttribute("uv", new THREE.Float32BufferAttribute(data.uvs, 2));
       geometry.computeVertexNormals();
       geometry.computeBoundingSphere();
-      const mesh = new THREE.Mesh(geometry, surfaces.materials[family]);
+      const mesh = new THREE.Mesh(
+        geometry,
+        family === "paintedMasonry" ? boothMasonry : surfaces.materials[family],
+      );
       mesh.name = `permanent-park-${family}`;
       mesh.userData.commercialPickable = false;
       mesh.raycast = () => {};
       mesh.receiveShadow = true;
       mesh.castShadow =
         family === "paintedWall" ||
+        family === "paintedMasonry" ||
         family === "paintedSheet" ||
         family === "exposedMetal" ||
         family === "masonryBrick";
@@ -1081,11 +1048,15 @@ export function createPermanentPark(
       group.add(mesh);
     }
   } catch (error) {
+    fascia.dispose();
+    boothMasonry.dispose();
     for (const geometry of owned) geometry.dispose();
     throw error;
   }
   return {
     group,
+    gatePick,
+    setEdition: fascia.setEdition,
     metadata: {
       sourceRevision: PARK_REFERENCE_REVISION,
       schematic: true,
@@ -1094,13 +1065,17 @@ export function createPermanentPark(
       // Context names stay in search and the selected destination notice.
       // No above-building plates, atlas texture or label draw is allocated.
       labelCount: 0,
-      textureBytes: 0,
+      get textureBytes() {
+        return fascia.textureBytes;
+      },
     },
     // All landmarks and architectural silhouettes are essential at every tier.
     setQuality(_quality: SurfaceQuality) {},
     dispose() {
       if (disposed) return;
       disposed = true;
+      fascia.dispose();
+      boothMasonry.dispose();
       for (const geometry of owned) geometry.dispose();
       group.clear();
     },

@@ -1,0 +1,524 @@
+{
+  "antes": {
+    "amostras": [
+      {
+        "name": "frontal",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          119.64709186439214,
+          6.7476910987503915,
+          98.2
+        ],
+        "target": [
+          151,
+          98.2
+        ],
+        "calls": 63,
+        "triangles": 296939,
+        "textures": 27,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "name": "esquerda",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          124.94016608786427,
+          7.19517045342966,
+          83.6737052038599
+        ],
+        "target": [
+          150.4,
+          101.8
+        ],
+        "calls": 61,
+        "triangles": 289883,
+        "textures": 27,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "name": "direita",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          126.52355457365246,
+          6.747691098750393,
+          111.59899103723659
+        ],
+        "target": [
+          150.4,
+          94.60000000000001
+        ],
+        "calls": 75,
+        "triangles": 309575,
+        "textures": 27,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "name": "detalhe",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          122.30078235113487,
+          7.5256597367754665,
+          96.46296026024356
+        ],
+        "target": [
+          151.4,
+          97.55
+        ],
+        "calls": 61,
+        "triangles": 296919,
+        "textures": 27,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "perf": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182,
+            "n": 100
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728,
+            "n": 100
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728,
+            "n": 100
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728,
+            "n": 100
+          }
+        ]
+      },
+      {
+        "mobile": false,
+        "pick": {
+          "x": 617,
+          "y": 316
+        },
+        "selection": "indumoveis:support:gate-03",
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "plan": true,
+        "active3DContexts": 0
+      },
+      {
+        "name": "aerea",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "position": [
+          115.10199456382622,
+          22,
+          96.0221717292528
+        ],
+        "target": [
+          145.60199456382622,
+          98.2221717292528
+        ],
+        "calls": 48,
+        "triangles": 283295,
+        "textures": 27,
+        "dpr": 1,
+        "buffer": [
+          390,
+          732
+        ],
+        "failures": []
+      },
+      {
+        "name": "ficha",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "position": [
+          110.5,
+          16.499999999999996,
+          95.9
+        ],
+        "target": [
+          146,
+          98.2
+        ],
+        "calls": 50,
+        "triangles": 286091,
+        "textures": 27,
+        "dpr": 1,
+        "buffer": [
+          390,
+          732
+        ],
+        "failures": []
+      },
+      {
+        "mobile": true,
+        "pick": {
+          "x": 220,
+          "y": 351
+        },
+        "selection": "indumoveis:support:gate-03",
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      }
+    ],
+    "errosDeExecucao": [],
+    "jsCliente": {
+      "jsBytes": 2750882,
+      "jsGzipBytes": 855830
+    }
+  },
+  "depois": {
+    "amostras": [
+      {
+        "name": "frontal",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          119.64709186439214,
+          6.7476910987503915,
+          98.2
+        ],
+        "target": [
+          151,
+          98.2
+        ],
+        "calls": 64,
+        "triangles": 298479,
+        "textures": 28,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "name": "esquerda",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          124.94016608786427,
+          7.19517045342966,
+          83.6737052038599
+        ],
+        "target": [
+          150.4,
+          101.8
+        ],
+        "calls": 62,
+        "triangles": 291423,
+        "textures": 28,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "name": "direita",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          126.52355457365246,
+          6.747691098750393,
+          111.59899103723659
+        ],
+        "target": [
+          150.4,
+          94.60000000000001
+        ],
+        "calls": 76,
+        "triangles": 311115,
+        "textures": 28,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "name": "detalhe",
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "position": [
+          122.30078235113487,
+          7.5256597367754665,
+          96.46296026024356
+        ],
+        "target": [
+          151.4,
+          97.55
+        ],
+        "calls": 62,
+        "triangles": 298459,
+        "textures": 28,
+        "dpr": 1,
+        "buffer": [
+          1294,
+          656
+        ],
+        "failures": []
+      },
+      {
+        "perf": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728,
+            "n": 100
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182,
+            "n": 100
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272,
+            "n": 100
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728,
+            "n": 100
+          }
+        ]
+      },
+      {
+        "mobile": false,
+        "pick": {
+          "x": 616.3333958597444,
+          "y": 291.6684135128782
+        },
+        "selection": "indumoveis:support:gate-03",
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "plan": true,
+        "active3DContexts": 0
+      },
+      {
+        "name": "aerea",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "position": [
+          115.10199456382622,
+          22,
+          96.0221717292528
+        ],
+        "target": [
+          145.60199456382622,
+          98.2221717292528
+        ],
+        "calls": 49,
+        "triangles": 284835,
+        "textures": 28,
+        "dpr": 1,
+        "buffer": [
+          390,
+          732
+        ],
+        "failures": []
+      },
+      {
+        "name": "ficha",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "position": [
+          110.5,
+          16.499999999999996,
+          95.9
+        ],
+        "target": [
+          146,
+          98.2
+        ],
+        "calls": 51,
+        "triangles": 287631,
+        "textures": 28,
+        "dpr": 1,
+        "buffer": [
+          390,
+          732
+        ],
+        "failures": []
+      },
+      {
+        "mobile": true,
+        "pick": {
+          "x": 160.78055757520258,
+          "y": 325.45926629790677
+        },
+        "selection": "indumoveis:support:gate-03",
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      }
+    ],
+    "errosDeExecucao": [],
+    "jsCliente": {
+      "jsBytes": 2754722,
+      "jsGzipBytes": 857533
+    }
+  },
+  "faixa": {
+    "largura": 1280,
+    "altura": 64,
+    "bytes": 25606
+  },
+  "condicoes": {
+    "navegador": "Chrome 158.0.8127.108",
+    "qualidade": "detailed",
+    "iluminacao": "natural",
+    "dpr": 1,
+    "autenticacao": "fixtures locais",
+    "movimento": "4 voltas de 100 intervalos de requestAnimationFrame em órbita com câmera de diagnóstico; primeira volta de aquecimento",
+    "lenteDeRevisao": "mesma cena e WebGL, sem limite de altura do controle orbital apenas para foto de rua e travessias",
+    "larguraAlturaFoto": [
+      1536,
+      1152
+    ]
+  },
+  "lentes": {
+    "rua": [
+      [
+        132.5,
+        1.67,
+        98.5
+      ],
+      [
+        145.6,
+        1.55,
+        98.22
+      ]
+    ],
+    "aproximada": [
+      [
+        134.65,
+        1.64,
+        98.32
+      ],
+      [
+        144.1,
+        1.57,
+        98.22
+      ]
+    ],
+    "obliqua-esquerda": [
+      [
+        134.3,
+        2.85,
+        90.8
+      ],
+      [
+        145,
+        1.35,
+        98.3
+      ]
+    ],
+    "obliqua-direita": [
+      [
+        134.6,
+        2.8,
+        106.8
+      ],
+      [
+        145,
+        1.35,
+        98.1
+      ]
+    ],
+    "verso": [
+      [
+        157,
+        2.8,
+        97.5
+      ],
+      [
+        145,
+        1.4,
+        98.1
+      ]
+    ]
+  }
+}

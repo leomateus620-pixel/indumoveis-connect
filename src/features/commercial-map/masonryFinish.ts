@@ -1,7 +1,10 @@
 import type { MeshStandardMaterial } from "three";
 
 /** Filtered brick courses over the authored wall colour and mineral finish. */
-export function applyMasonryFinish(material: MeshStandardMaterial, painted = false) {
+export function applyMasonryFinish(
+  material: MeshStandardMaterial,
+  painted: boolean | "whitewash" = false,
+) {
   const compile = material.onBeforeCompile,
     cache = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
@@ -20,12 +23,18 @@ export function applyMasonryFinish(material: MeshStandardMaterial, painted = fal
       vec2 brickWidth = max(fwidth(brickGrid), vec2(.001));
       brickGrid.x += mod(floor(brickGrid.y), 2.0) * .5;
       vec2 brickEdge = min(fract(brickGrid), 1.0 - fract(brickGrid));
-      vec2 mortar = 1.0 - smoothstep(vec2(.025) - brickWidth * .5,
-        vec2(.025) + brickWidth * .5, brickEdge);
+      vec2 joint = ${painted === "whitewash" ? "vec2(.024,.056)" : "vec2(.025)"};
+      vec2 mortar = 1.0 - smoothstep(joint - brickWidth * .5, joint + brickWidth * .5, brickEdge);
       float brickVisible = 1.0 - smoothstep(.20, .70, max(brickWidth.x, brickWidth.y));
+      ${
+        painted === "whitewash"
+          ? `float variation = fract(sin(dot(floor(brickGrid), vec2(13.7, 73.1))) * 4321.0);
+      diffuseColor.rgb *= 1.0 + (variation - .5) * .09 * brickVisible;`
+          : ""
+      }
       diffuseColor.rgb = mix(diffuseColor.rgb,
-        ${painted ? "diffuseColor.rgb * .76" : "vec3(.29, .23, .18)"},
-        max(mortar.x, mortar.y) * brickVisible * ${painted ? ".45" : ".30"});
+        ${painted === "whitewash" ? "diffuseColor.rgb * .43" : painted ? "diffuseColor.rgb * .76" : "vec3(.29, .23, .18)"},
+        max(mortar.x, mortar.y) * brickVisible * ${painted === "whitewash" ? ".92" : painted ? ".45" : ".30"});
     `,
     );
   };
