@@ -192,3 +192,25 @@ export type ContractPricingTerms = {
 export function soldGroupKey(lot?: CommercialLot) {
   return lot?.status === "vendido" ? (lot.saleGroupKey ?? lot.deal?.id) : undefined;
 }
+
+export function formatSaleLotCodes(codes: string[]) {
+  const spans: string[] = [];
+  let start: string | undefined;
+  let end: string | undefined;
+  for (const code of codes) {
+    if (
+      start &&
+      end &&
+      /^\d+$/.test(end) &&
+      /^\d+$/.test(code) &&
+      Number(code) === Number(end) + 1
+    ) {
+      end = code;
+      continue;
+    }
+    if (start) spans.push(start === end ? start : `${start}–${end}`);
+    start = end = code;
+  }
+  if (start) spans.push(start === end ? start : `${start}–${end}`);
+  return spans.join(" / ");
+}

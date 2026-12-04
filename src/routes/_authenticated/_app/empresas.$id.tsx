@@ -3,7 +3,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Trash2, Plus, ArrowLeft, Pencil } from "lucide-react";
 import {
-  PageHeader,
   Section,
   Loading,
   ErrorBox,
@@ -19,6 +18,9 @@ import {
   EditionSelect,
   Occupations,
 } from "@/components/app/companies/CompanyDetails";
+import { AppPageHeading } from "@/components/app/AppHeaderContext";
+import { CompanyLogo } from "@/components/app/companies/CompanyLogo";
+import "@/components/app/companies/companies.css";
 import { AttachedDocuments } from "@/components/app/documents/AttachedDocuments";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +45,6 @@ import {
 } from "@/lib/api";
 import { DEAL_STATUS, CONTRACT_STATUS, ACTIVITY_STATUS, brl, area, fmtDate } from "@/lib/format";
 import {
-  editionLabel,
   occupationTotals,
   participationIdentity,
   validateCompanySearch,
@@ -129,59 +130,73 @@ function CompanyPage() {
     .flatMap((deal: any) => (deal.deal_spaces ?? []).map((space: any) => ({ ...space, deal })));
   return (
     <>
-      <PageHeader
-        title={identity.trade_name || "Empresa sem nome fantasia"}
-        subtitle={identity.legal_name}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-          <Link
-            to="/empresas"
-            search={{ ...search, edition: edition.id }}
-            className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            Empresas
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            {can.write && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="min-h-10"
-                onClick={() => setEdit(true)}
-              >
-                <Pencil className="size-4" />
-                {!detail.participation
-                  ? `Adicionar a ${edition.year}`
-                  : historical
-                    ? "Editar dados atuais"
-                    : "Editar"}
-              </Button>
-            )}
-            {commercial.write && edition.is_active && !historical && (
-              <Button size="sm" className="min-h-10" asChild>
-                <Link to="/comercializacao" search={{ company: id }}>
-                  Nova negociação
-                </Link>
-              </Button>
-            )}
+      <AppPageHeading route="/empresas" pathname={`/empresas/${id}`}>
+        <div className="directory-toolbar">
+          <div className="directory-title-row">
+            {" "}
+            <Link
+              to="/empresas"
+              search={{ ...search, edition: edition.id }}
+              className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-4" />
+              Empresas
+            </Link>
+            <EditionSelect
+              editions={editions}
+              value={edition.id}
+              onChange={(selected) => {
+                setTab("dados");
+                void navigate({ search: { ...search, edition: selected }, replace: true });
+              }}
+              id="company-detail-edition"
+            />
           </div>
+          <div className="company-profile">
+            <div className="company-profile-identity">
+              <CompanyLogo
+                identity={identity}
+                year={detail.participation ? edition.year : undefined}
+              />
+              <div>
+                <h1 className="directory-heading">
+                  {identity.trade_name || identity.legal_name || "Empresa sem nome fantasia"}
+                </h1>
+                {identity.legal_name && identity.legal_name !== identity.trade_name && (
+                  <p>{identity.legal_name}</p>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {can.write && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="min-h-10"
+                  onClick={() => setEdit(true)}
+                >
+                  <Pencil className="size-4" />
+                  {!detail.participation
+                    ? `Adicionar a ${edition.year}`
+                    : historical
+                      ? "Editar dados atuais"
+                      : "Editar"}
+                </Button>
+              )}
+              {commercial.write && edition.is_active && !historical && (
+                <Button size="sm" className="min-h-10" asChild>
+                  <Link to="/comercializacao" search={{ company: id }}>
+                    Nova negociação
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          {!detail.participation && (
+            <p className="text-xs text-muted-foreground">Ainda não participa de {edition.year}</p>
+          )}
         </div>
-      </PageHeader>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-4 py-3 md:px-6 xl:px-8">
-        <EditionSelect
-          editions={editions}
-          value={edition.id}
-          onChange={(selected) => {
-            setTab("dados");
-            void navigate({ search: { ...search, edition: selected }, replace: true });
-          }}
-          id="company-detail-edition"
-        />
-        <span className="rounded-md bg-plum-soft px-2.5 py-1 text-xs font-medium text-primary">
-          {detail.participation ? editionLabel(edition) : `Ainda não participa de ${edition.year}`}
-        </span>
-      </div>
+      </AppPageHeading>
       <dl className="grid grid-cols-3 gap-px border-b bg-border text-sm">
         {[
           ["Ocupações", detail.occupations.length],
@@ -189,14 +204,16 @@ function CompanyPage() {
           ["Área total", area(totals.area)],
         ].map(([label, value]) => (
           <div key={label} className="bg-card px-4 py-3 md:px-6">
-            <dt className="text-xs text-muted-foreground">
-              {label} · {edition.year}
-            </dt>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="tnum mt-1 font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
-      <Tabs value={tab} onValueChange={setTab} className="min-w-0 p-4 md:p-6 xl:p-8">
+      <Tabs
+        value={tab}
+        onValueChange={setTab}
+        className="company-profile-sections min-w-0 p-4 md:p-6 xl:p-8"
+      >
         <TabsList className="flex h-auto max-w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="dados">Dados da empresa</TabsTrigger>
           <TabsTrigger value="ocupacoes">Ocupações</TabsTrigger>

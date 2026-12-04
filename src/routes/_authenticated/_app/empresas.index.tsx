@@ -132,12 +132,13 @@ function EmpresasPage() {
           }
         />
       ) : (
-        <div className="grid items-start gap-3 px-4 pt-4 pb-6 sm:grid-cols-2 md:px-6 lg:grid-cols-3 xl:px-8 2xl:grid-cols-4">
+        <div className="grid items-start gap-3 px-4 pt-4 pb-6 sm:grid-cols-2 md:px-6 xl:grid-cols-3 xl:px-8 2xl:grid-cols-4">
           {rows.map((company) => (
             <CompanyCard
               key={`${edition.id}-${company.id}`}
               company={company}
               editionId={edition.id}
+              editionYear={edition.year}
               search={{ ...search, edition: edition.id }}
               expanded={expanded.has(company.id)}
               onExpandedChange={(value) => {

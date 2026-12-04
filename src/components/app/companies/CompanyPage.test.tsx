@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Minimal router and data fixtures for route integration tests. */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppHeaderProvider, useAppHeaderSlot } from "../AppHeaderContext";
 import { Route } from "@/routes/_authenticated/_app/empresas.$id";
 
 const state = vi.hoisted(() => ({
@@ -95,7 +96,18 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
-const CompanyPage = (Route as any).component;
+const Page = (Route as any).component;
+function Header() {
+  return useAppHeaderSlot("/empresas")?.commands ?? null;
+}
+function CompanyPage() {
+  return (
+    <AppHeaderProvider>
+      <Header />
+      <Page />
+    </AppHeaderProvider>
+  );
+}
 
 describe("company sheet edition navigation", () => {
   it("shows the immutable selected identity and scopes related tabs and documents to that edition", () => {

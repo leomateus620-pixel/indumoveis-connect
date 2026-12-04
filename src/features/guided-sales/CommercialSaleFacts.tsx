@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useCommercialSale } from "@/lib/api";
 import {
   commercialDocumentStates,
+  formatSaleLotCodes,
   type CommercialSale,
   type CommercialSegmentKey,
 } from "@/lib/commercial";
@@ -33,28 +34,6 @@ function priceDifference(sold: number, original: number) {
   const difference = original - sold;
   if (difference === 0) return "Sem diferença";
   return `${difference > 0 ? "Desconto" : "Acréscimo"} de ${brl(Math.abs(difference))}`;
-}
-
-function formatSaleLotCodes(codes: string[]) {
-  const spans: string[] = [];
-  let start: string | undefined;
-  let end: string | undefined;
-  for (const code of codes) {
-    if (
-      start &&
-      end &&
-      /^\d+$/.test(end) &&
-      /^\d+$/.test(code) &&
-      Number(code) === Number(end) + 1
-    ) {
-      end = code;
-      continue;
-    }
-    if (start) spans.push(start === end ? start : `${start}–${end}`);
-    start = end = code;
-  }
-  if (start) spans.push(start === end ? start : `${start}–${end}`);
-  return spans.join(" / ");
 }
 
 export function CommercialSaleFields({ sale }: { sale: CommercialSale }) {

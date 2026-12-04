@@ -62,6 +62,7 @@ function SaleSession({
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [replacement, setReplacement] = useState<CommercialLot>();
+  const [attachmentOnly, setAttachmentOnly] = useState(false);
   const [dealId, setDealId] = useState<string>();
   const [fullscreenHost, setFullscreenHost] = useState<Element | null>(null);
   const [sessionScope, setSessionScope] = useState(scope);
@@ -144,8 +145,11 @@ function SaleSession({
     selectedIds,
     toggleMode,
     toggleLot,
-    resumeSale: (id: string) => {
-      if (canUse) setDealId(id);
+    resumeSale: (id: string, intent?: "attachment") => {
+      if (canUse) {
+        setAttachmentOnly(intent === "attachment");
+        setDealId(id);
+      }
     },
   };
   const totals = saleSelectionTotals(lots);
@@ -261,6 +265,7 @@ function SaleSession({
           onClose={() => setCheckoutOpen(false)}
           onSaved={(savedDealId) => {
             clearMode();
+            setAttachmentOnly(false);
             setDealId(savedDealId);
           }}
         />
@@ -268,6 +273,7 @@ function SaleSession({
       {canUse && sameSession && dealId && (
         <GuidedSaleDetails
           key={dealId}
+          attachmentOnly={attachmentOnly}
           dealId={dealId}
           host={fullscreenHost}
           timezone={editionTimezone}

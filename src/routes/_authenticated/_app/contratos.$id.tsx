@@ -1,14 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ContractHeading } from "@/components/app/contracts/ContractHeading";
+import { ContractSpaces } from "@/components/app/contracts/ContractSpaces";
+import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
 import {
-  PageHeader,
   Section,
   Field,
   Loading,
   Restricted,
-  StatusBadge,
   Pending,
   FormRow,
   ErrorBox,
@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   useContract,
+  useEdition,
   useContractPricingTerms,
   useGuidedSale,
   useCan,
@@ -41,15 +42,7 @@ import {
   useInstallments,
   useEntityDocuments,
 } from "@/lib/api";
-import {
-  CONTRACT_STATUS,
-  CONTRACT_TRANSITIONS,
-  brl,
-  area,
-  fmtDate,
-  fmtDateTime,
-  today,
-} from "@/lib/format";
+import { CONTRACT_TRANSITIONS, brl, fmtDate, fmtDateTime, today } from "@/lib/format";
 import { snapshotDiff, snapshotOfDeal, splitInstallments } from "@/lib/journey";
 import type { ContractPricingTerms } from "@/lib/commercial";
 import { ContractPricingCard } from "@/features/commercial-pricing/ContractPricingCard";
@@ -80,8 +73,11 @@ const LABEL: Record<string, string> = {
 
 function ContractPage() {
   const { id } = Route.useParams();
+  const edition = useEdition().data;
   const can = useCan("contratos");
   const fin = useCan("financeiro");
+  const mode = useCommercialSaleMode();
+  const docs = useCan("documentos");
   const cq = useContract(id);
   const { data: c, isLoading } = cq;
   const pricing = useContractPricingTerms(id, !!c);
@@ -143,62 +139,33 @@ function ContractPage() {
 
   return (
     <>
-      <PageHeader
-        title={c.number ? `Contrato ${c.number}` : "Contrato da venda coletiva"}
-        subtitle={c.companies?.trade_name}
-        actions={
-          <>
-            <Link
-              to="/contratos"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="size-4" />
-              Contratos
-            </Link>
-            {historical && c.status === "elaboracao" ? (
-              <span className="text-sm font-medium">Venda importada · documento pendente</span>
-            ) : (
-              <StatusBadge map={CONTRACT_STATUS} value={c.status} />
-            )}
-          </>
+      <ContractHeading
+        id={id}
+        identity={c.companies}
+        year={edition?.id === c.edition_id ? edition?.year : undefined}
+        number={c.number}
+        company={c.companies?.trade_name || c.companies?.legal_name || "Contrato"}
+        total={c.total_cents}
+        status={c.status}
+        documentState={
+          historical && c.status === "elaboracao" && guided.data && docs.read
+            ? guided.data.attachments.length
+              ? "Em conferência"
+              : "Documento pendente"
+            : undefined
+        }
+        onAttach={
+          historical &&
+          c.status === "elaboracao" &&
+          guided.data &&
+          !guided.data.attachments.length &&
+          can.write &&
+          docs.read &&
+          mode?.canUse
+            ? () => mode.resumeSale(c.deal_id, "attachment")
+            : undefined
         }
       />
-      <dl className="grid gap-px border-b bg-border text-sm sm:grid-cols-2 lg:grid-cols-5">
-        {(
-          [
-            [
-              "Origem",
-              <RelatedLink key="o" type="deal" id={c.deal_id}>
-                Abrir negociação
-              </RelatedLink>,
-            ],
-            [
-              "Empresa",
-              <RelatedLink key="e" type="company" id={c.company_id}>
-                {c.companies?.trade_name}
-              </RelatedLink>,
-            ],
-            ["Espaços", c.contract_spaces?.map((x: any) => x.spaces?.code).join(", ") || "—"],
-            [
-              "Valor",
-              <span key="v" className="tnum font-semibold">
-                {brl(c.total_cents)}
-              </span>,
-            ],
-            [
-              "Versão",
-              <span key="ve" className="tnum">
-                {historical ? "Documento privado" : `v${c.current_version}`}
-              </span>,
-            ],
-          ] as [string, ReactNode][]
-        ).map(([k, v]) => (
-          <div key={k} className="min-w-0 bg-card px-4 py-2.5 md:px-6">
-            <dt className="text-xs text-muted-foreground">{k}</dt>
-            <dd className="truncate">{v}</dd>
-          </div>
-        ))}
-      </dl>
       {!historical && diff.length > 0 && (
         <div
           role="status"
@@ -223,9 +190,12 @@ function ContractPage() {
           )}
         </div>
       )}
-      <div className="grid min-w-0 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:p-8">
+      <div className="contract-profile-sections grid min-w-0 gap-6 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:p-8">
         <div className="min-w-0 space-y-5">
-          <Section title="Revisão dos dados">
+          <Section title={`Espaços do contrato · ${c.contract_spaces?.length ?? 0}`}>
+            <ContractSpaces expanded spaces={c.contract_spaces ?? []} />
+          </Section>
+          <Section title="Dados do contrato">
             <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Razão social">
                 <RelatedLink type="company" id={c.company_id}>
@@ -235,9 +205,7 @@ function ContractPage() {
               <Field label="CNPJ / CPF">
                 <span className="tnum">{c.companies?.tax_id ?? "não informado"}</span>
               </Field>
-              <Field label="Valor total">
-                <span className="tnum">{brl(c.total_cents)}</span>
-              </Field>
+              <Field label="Criado em">{fmtDate(c.created_at)}</Field>
               <Field label="Negociação">
                 <RelatedLink type="deal" id={c.deal_id}>
                   Abrir negociação
@@ -246,19 +214,6 @@ function ContractPage() {
               <Field label="Emitido em">{fmtDateTime(c.issued_at)}</Field>
               <Field label="Assinatura registrada">{fmtDateTime(c.signed_at)}</Field>
             </dl>
-            <p className="mt-4 text-xs font-medium text-muted-foreground">
-              Espaços abrangidos ({c.contract_spaces?.length})
-            </p>
-            <ul className="mt-1 flex flex-wrap gap-2">
-              {c.contract_spaces?.map((x: any) => (
-                <li key={x.space_id} className="rounded-md border px-2 py-1 text-sm">
-                  <RelatedLink type="space" id={x.space_id}>
-                    {x.spaces?.code}
-                  </RelatedLink>{" "}
-                  <span className="tnum text-muted-foreground">{area(x.spaces?.area_m2)}</span>
-                </li>
-              ))}
-            </ul>
             {c.deals?.conditions && (
               <>
                 <p className="mt-4 text-xs font-medium text-muted-foreground">

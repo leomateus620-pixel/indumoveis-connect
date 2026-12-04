@@ -35,16 +35,26 @@ export function GuidedSaleDetails({
   dealId,
   host,
   timezone,
+  attachmentOnly = false,
   onClose,
 }: {
   dealId: string;
   host?: Element | null;
   timezone?: string;
+  attachmentOnly?: boolean;
   onClose(): void;
 }) {
   const query = useGuidedSale(dealId);
   if (query.data)
-    return <LoadedDetails view={query.data} host={host} timezone={timezone} onClose={onClose} />;
+    return (
+      <LoadedDetails
+        attachmentOnly={attachmentOnly}
+        view={query.data}
+        host={host}
+        timezone={timezone}
+        onClose={onClose}
+      />
+    );
   return (
     <SaleDialog title="Comercialização" description="Dados da venda" host={host} onClose={onClose}>
       <div className="guided-dialog-scroll">
@@ -71,11 +81,13 @@ function LoadedDetails({
   view,
   host,
   timezone,
+  attachmentOnly = false,
   onClose,
 }: {
   view: GuidedSaleView;
   host?: Element | null;
   timezone?: string;
+  attachmentOnly?: boolean;
   onClose(): void;
 }) {
   const [file, setFile] = useState<File | null>(null);
@@ -180,6 +192,7 @@ function LoadedDetails({
       }
     },
     {
+      success: attachmentOnly ? "Contrato anexado para conferência" : undefined,
       onSuccess: () => {
         staged.current = null;
         preserveStaged.current = false;
@@ -192,6 +205,7 @@ function LoadedDetails({
         setFile(null);
         setNote("");
         setSignedOn("");
+        if (attachmentOnly) onClose();
       },
     },
   );
@@ -241,6 +255,41 @@ function LoadedDetails({
       pending.current = false;
     }
   }
+
+  if (attachmentOnly)
+    return (
+      <SaleDialog
+        title="Anexar contrato"
+        description={view.company?.tradeName || view.company?.legalName || "Contrato da venda"}
+        host={host}
+        busy={busy || !!verifying}
+        onClose={onClose}
+      >
+        <form onSubmit={(event) => void submit("attach", event)}>
+          <div className="guided-dialog-scroll space-y-4">
+            <p className="text-sm text-muted-foreground">
+              O PDF ficará vinculado a esta venda para conferência da assinatura.
+            </p>
+            <SaleContractFile
+              file={file}
+              onChange={changeFile}
+              progress={progress}
+              disabled={busy || !!verifying}
+            />
+            {issue && (
+              <p role="alert" className="guided-error">
+                {issue}
+              </p>
+            )}
+          </div>
+          <footer className="guided-dialog-footer">
+            <Button type="submit" disabled={busy || !validSaleFile(file)}>
+              {busy ? "Anexando…" : verifying ? "Verificar resultado" : "Anexar PDF"}
+            </Button>
+          </footer>
+        </form>
+      </SaleDialog>
+    );
 
   const statusLabel = contracted
     ? historical && !view.signature

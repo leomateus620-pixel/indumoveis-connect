@@ -365,8 +365,11 @@ function ShellHeader({
 }) {
   const entry = useAppHeaderSlot(current.to);
   const path = useMatches({ select: (matches) => matches[matches.length - 1]?.pathname ?? "" });
-  // Full page headers belong only to the list route, never to its detail pages.
-  const slot = entry?.layout === "page" && path.replace(/\/$/, "") !== current.to ? null : entry;
+  // Only the route that registered a full header can display it.
+  const slot =
+    entry?.layout === "page" && path.replace(/\/$/, "") !== (entry.pathname ?? current.to)
+      ? null
+      : entry;
   const menuControls = (
     <>
       <Button
