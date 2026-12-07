@@ -1,4 +1,5 @@
 import type { MapEntity, Point } from "./data/territory";
+import { EAST_AVENUE_LABEL_Z } from "./eastParkWalk";
 
 export const STREET_LABEL = {
   /** Fixed local font height, independent of camera distance and selection. */
@@ -130,12 +131,17 @@ function axisSpan(polygon: readonly Point[], anchor: Point, vertical: boolean) {
  * from polygon borders and perpendicular road junctions. It changes no source
  * geometry and makes no assumption that the bent Brasília road is a rectangle. */
 export function streetLabelCorridor(entity: MapEntity, roads: readonly MapEntity[] = []) {
+  // Keep the avenue's lettering on the running lane, south of the parking stripes.
+  const anchor: Point =
+    entity.id === "indumoveis:road:imigrantes"
+      ? [entity.anchor[0], EAST_AVENUE_LABEL_Z]
+      : entity.anchor;
   const b = bounds(entity.polygon);
   const vertical = b.maxY - b.minY > (b.maxX - b.minX) * 2.5;
   const axis = vertical ? 1 : 0;
   const cross = vertical ? 0 : 1;
-  let [start, end] = axisSpan(entity.polygon, entity.anchor, vertical);
-  const [crossStart, crossEnd] = axisSpan(entity.polygon, entity.anchor, !vertical);
+  let [start, end] = axisSpan(entity.polygon, anchor, vertical);
+  const [crossStart, crossEnd] = axisSpan(entity.polygon, anchor, !vertical);
   for (const other of roads) {
     if (other.id === entity.id || other.kind !== "road") continue;
     // A walkway touching a carriageway's side is a different surface, not a
@@ -150,24 +156,22 @@ export function streetLabelCorridor(entity: MapEntity, roads: readonly MapEntity
     if (otherCrossEnd < crossStart - 0.03 || otherCrossStart > crossEnd + 0.03) continue;
     const otherStart = axis === 0 ? ob.minX : ob.minY;
     const otherEnd = axis === 0 ? ob.maxX : ob.maxY;
-    if (otherEnd < entity.anchor[axis]) start = Math.max(start, otherEnd);
-    else if (otherStart > entity.anchor[axis]) end = Math.min(end, otherStart);
-    else return { vertical, length: 0, width: 0 };
+    if (otherEnd < anchor[axis]) start = Math.max(start, otherEnd);
+    else if (otherStart > anchor[axis]) end = Math.min(end, otherStart);
+    else return { anchor, vertical, length: 0, width: 0 };
   }
   const margin = STREET_LABEL.corridorMargin;
-  const length = Math.max(
-    0,
-    2 * Math.min(entity.anchor[axis] - start, end - entity.anchor[axis]) - 2 * margin,
-  );
+  const length = Math.max(0, 2 * Math.min(anchor[axis] - start, end - anchor[axis]) - 2 * margin);
   // The authored label axis stays stable even on the slightly tapered/skewed
   // source roads. Intersect their polygon at both ends as well as the anchor.
   const halfWidths = [-0.5, 0, 0.5].map((offset) => {
-    const sample: Point = [...entity.anchor];
+    const sample: Point = [...anchor];
     sample[axis] += length * offset;
     const [low, high] = axisSpan(entity.polygon, sample, !vertical);
-    return Math.min(entity.anchor[cross] - low, high - entity.anchor[cross]);
+    return Math.min(anchor[cross] - low, high - anchor[cross]);
   });
   return {
+    anchor,
     vertical,
     length,
     width: Math.max(0, 2 * Math.min(...halfWidths) - 2 * margin),

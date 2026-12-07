@@ -305,8 +305,8 @@
       "renderer": "host GPU requested; inspect renderer evidence",
       "authAndData": "Local intercepted fixtures, active edition, zero persisted commercial spaces. No production session or database mutation.",
       "physicalDevices": "Automated local host browser; no physical Android/iPhone or manual touch/trackpad validation",
-      "rendererAssets": ["/assets/MapRenderer-CsYGlvNY.js"],
-      "optionalContextAssets": ["/assets/urbanContext-BYn-l6P-.js"],
+      "rendererAssets": ["/assets/MapRenderer-B1zpJxir.js"],
+      "optionalContextAssets": ["/assets/urbanContext-D5MajAh-.js"],
       "usabilityParticipants": "None; scripted objective journeys only",
       "httpCache": "Disabled by Playwright request routing; warm means SPA/module reentry in the same document, not a cached HTTP load",
       "browser": "158.0.8127.108"
@@ -315,7 +315,7 @@
       {
         "profile": "light",
         "run": 1,
-        "readyMs": 1222.2000000029802,
+        "readyMs": 1212.3999999985099,
         "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
         "buffer": [1344, 743],
         "quality": "light",
@@ -325,121 +325,90 @@
         },
         "woodland": 222,
         "woodlandDraws": 51,
-        "arenaDraws": 212,
-        "arenaTriangles": 518685,
+        "arenaDraws": 215,
+        "arenaTriangles": 531755,
         "failures": [],
         "orbit": {
           "samples": 145,
           "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.799999999999272,
-          "drawsP50": 212,
-          "drawsMax": 212
-        },
-        "zoom": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.800000000000182,
-          "drawsP50": 212,
-          "drawsMax": 212
-        }
-      },
-      {
-        "profile": "light",
-        "run": 2,
-        "readyMs": 1186.5,
-        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
-        "buffer": [1344, 743],
-        "quality": "light",
-        "pose": {
-          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
-          "target": [53.66, 47.05]
-        },
-        "woodland": 222,
-        "woodlandDraws": 51,
-        "arenaDraws": 212,
-        "arenaTriangles": 518685,
-        "failures": [],
-        "orbit": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.799999999999272,
-          "drawsP50": 212,
-          "drawsMax": 212
-        },
-        "zoom": {
-          "samples": 144,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.799999999999272,
-          "drawsP50": 212,
-          "drawsMax": 212
-        }
-      },
-      {
-        "profile": "light",
-        "run": 3,
-        "readyMs": 1181.6999999955297,
-        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
-        "buffer": [1344, 743],
-        "quality": "light",
-        "pose": {
-          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
-          "target": [53.66, 47.05]
-        },
-        "woodland": 222,
-        "woodlandDraws": 51,
-        "arenaDraws": 212,
-        "arenaTriangles": 518685,
-        "failures": [],
-        "orbit": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000273,
-          "drawsP50": 212,
-          "drawsMax": 212
-        },
-        "zoom": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.800000000000182,
-          "drawsP50": 212,
-          "drawsMax": 212
-        }
-      },
-      {
-        "profile": "balanced",
-        "run": 1,
-        "readyMs": 1183.5,
-        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
-        "buffer": [1439, 796],
-        "quality": "balanced",
-        "pose": {
-          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
-          "target": [53.66, 47.05]
-        },
-        "woodland": 222,
-        "woodlandDraws": 51,
-        "arenaDraws": 212,
-        "arenaTriangles": 518685,
-        "failures": [],
-        "orbit": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.800000000000182,
-          "drawsP50": 212,
-          "drawsMax": 212
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 215
         },
         "zoom": {
           "samples": 145,
           "frameP50Ms": 16.699999999999818,
           "frameP95Ms": 16.700000000000728,
-          "drawsP50": 212,
-          "drawsMax": 213
+          "drawsP50": 215,
+          "drawsMax": 215
+        }
+      },
+      {
+        "profile": "light",
+        "run": 2,
+        "readyMs": 1184.3999999985099,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [1344, 743],
+        "quality": "light",
+        "pose": {
+          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
+          "target": [53.66, 47.05]
+        },
+        "woodland": 222,
+        "woodlandDraws": 51,
+        "arenaDraws": 215,
+        "arenaTriangles": 531755,
+        "failures": [],
+        "orbit": {
+          "samples": 144,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.799999999999272,
+          "drawsP50": 215,
+          "drawsMax": 215
+        },
+        "zoom": {
+          "samples": 144,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.800000000000182,
+          "drawsP50": 215,
+          "drawsMax": 215
+        }
+      },
+      {
+        "profile": "light",
+        "run": 3,
+        "readyMs": 1206.3000000044703,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [1344, 743],
+        "quality": "light",
+        "pose": {
+          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
+          "target": [53.66, 47.05]
+        },
+        "woodland": 222,
+        "woodlandDraws": 51,
+        "arenaDraws": 215,
+        "arenaTriangles": 531755,
+        "failures": [],
+        "orbit": {
+          "samples": 145,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 215
+        },
+        "zoom": {
+          "samples": 144,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 215
         }
       },
       {
         "profile": "balanced",
-        "run": 2,
-        "readyMs": 1183.4000000059605,
+        "run": 1,
+        "readyMs": 1198.2999999970198,
         "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
         "buffer": [1439, 796],
         "quality": "balanced",
@@ -449,90 +418,121 @@
         },
         "woodland": 222,
         "woodlandDraws": 51,
-        "arenaDraws": 212,
-        "arenaTriangles": 518685,
+        "arenaDraws": 215,
+        "arenaTriangles": 531755,
         "failures": [],
         "orbit": {
           "samples": 145,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.800000000000182,
+          "drawsP50": 215,
+          "drawsMax": 215
+        },
+        "zoom": {
+          "samples": 145,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 216
+        }
+      },
+      {
+        "profile": "balanced",
+        "run": 2,
+        "readyMs": 1214.8999999985099,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [1439, 796],
+        "quality": "balanced",
+        "pose": {
+          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
+          "target": [53.66, 47.05]
+        },
+        "woodland": 222,
+        "woodlandDraws": 51,
+        "arenaDraws": 215,
+        "arenaTriangles": 531755,
+        "failures": [],
+        "orbit": {
+          "samples": 144,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.800000000000182,
+          "drawsP50": 215,
+          "drawsMax": 215
+        },
+        "zoom": {
+          "samples": 145,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 216
+        }
+      },
+      {
+        "profile": "balanced",
+        "run": 3,
+        "readyMs": 1213.5,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [1439, 796],
+        "quality": "balanced",
+        "pose": {
+          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
+          "target": [53.66, 47.05]
+        },
+        "woodland": 222,
+        "woodlandDraws": 51,
+        "arenaDraws": 215,
+        "arenaTriangles": 531755,
+        "failures": [],
+        "orbit": {
+          "samples": 145,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 215
+        },
+        "zoom": {
+          "samples": 145,
+          "frameP50Ms": 16.699999999999818,
+          "frameP95Ms": 16.700000000000728,
+          "drawsP50": 215,
+          "drawsMax": 216
+        }
+      },
+      {
+        "profile": "detailed",
+        "run": 1,
+        "readyMs": 1195.1000000014901,
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "buffer": [1439, 796],
+        "quality": "detailed",
+        "pose": {
+          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
+          "target": [53.66, 47.05]
+        },
+        "woodland": 222,
+        "woodlandDraws": 51,
+        "arenaDraws": 213,
+        "arenaTriangles": 530651,
+        "failures": [],
+        "orbit": {
+          "samples": 144,
           "frameP50Ms": 16.699999999999818,
           "frameP95Ms": 16.799999999999727,
-          "drawsP50": 212,
-          "drawsMax": 212
+          "drawsP50": 213,
+          "drawsMax": 213
         },
         "zoom": {
           "samples": 145,
           "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.799999999999272,
-          "drawsP50": 212,
-          "drawsMax": 213
-        }
-      },
-      {
-        "profile": "balanced",
-        "run": 3,
-        "readyMs": 1192.9000000059605,
-        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
-        "buffer": [1439, 796],
-        "quality": "balanced",
-        "pose": {
-          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
-          "target": [53.66, 47.05]
-        },
-        "woodland": 222,
-        "woodlandDraws": 51,
-        "arenaDraws": 212,
-        "arenaTriangles": 518685,
-        "failures": [],
-        "orbit": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 212,
-          "drawsMax": 212
-        },
-        "zoom": {
-          "samples": 144,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 212,
-          "drawsMax": 213
-        }
-      },
-      {
-        "profile": "detailed",
-        "run": 1,
-        "readyMs": 1197.8000000044703,
-        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
-        "buffer": [1439, 796],
-        "quality": "detailed",
-        "pose": {
-          "position": [381.05999999999995, 66.40000000000002, -6.479999999999961],
-          "target": [53.66, 47.05]
-        },
-        "woodland": 222,
-        "woodlandDraws": 51,
-        "arenaDraws": 210,
-        "arenaTriangles": 517581,
-        "failures": [],
-        "orbit": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 210,
-          "drawsMax": 210
-        },
-        "zoom": {
-          "samples": 145,
-          "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 210,
-          "drawsMax": 213
+          "frameP95Ms": 16.800000000000182,
+          "drawsP50": 213,
+          "drawsMax": 216
         }
       },
       {
         "profile": "detailed",
         "run": 2,
-        "readyMs": 1184.6999999955297,
+        "readyMs": 1213.2000000029802,
         "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
         "buffer": [1439, 796],
         "quality": "detailed",
@@ -542,28 +542,28 @@
         },
         "woodland": 222,
         "woodlandDraws": 51,
-        "arenaDraws": 210,
-        "arenaTriangles": 517581,
+        "arenaDraws": 213,
+        "arenaTriangles": 530651,
         "failures": [],
         "orbit": {
-          "samples": 144,
+          "samples": 145,
           "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 210,
-          "drawsMax": 210
+          "frameP95Ms": 16.799999999999272,
+          "drawsP50": 213,
+          "drawsMax": 213
         },
         "zoom": {
           "samples": 145,
           "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 210,
-          "drawsMax": 213
+          "frameP95Ms": 16.799999999999272,
+          "drawsP50": 213,
+          "drawsMax": 216
         }
       },
       {
         "profile": "detailed",
         "run": 3,
-        "readyMs": 1200.2000000029802,
+        "readyMs": 1180.7999999970198,
         "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
         "buffer": [1439, 796],
         "quality": "detailed",
@@ -573,22 +573,22 @@
         },
         "woodland": 222,
         "woodlandDraws": 51,
-        "arenaDraws": 210,
-        "arenaTriangles": 517581,
+        "arenaDraws": 213,
+        "arenaTriangles": 530651,
         "failures": [],
         "orbit": {
           "samples": 145,
           "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 210,
-          "drawsMax": 210
+          "frameP95Ms": 16.800000000000182,
+          "drawsP50": 213,
+          "drawsMax": 213
         },
         "zoom": {
           "samples": 145,
           "frameP50Ms": 16.699999999999818,
-          "frameP95Ms": 16.700000000000728,
-          "drawsP50": 210,
-          "drawsMax": 213
+          "frameP95Ms": 16.800000000000182,
+          "drawsP50": 213,
+          "drawsMax": 216
         }
       }
     ]

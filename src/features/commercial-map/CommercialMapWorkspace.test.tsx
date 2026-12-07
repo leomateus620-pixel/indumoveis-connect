@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { CommercialMapWorkspace } from "./CommercialMapWorkspace";
@@ -7,7 +7,12 @@ import { saveParkReturn } from "@/features/pavilion-interior/parkReturn";
 import { SaleModeContext } from "@/features/guided-sales/sale-mode-context";
 import type { CommercialLot } from "@/lib/commercial";
 
-const commands = vi.hoisted(() => ({ rotate: vi.fn(), zoom: vi.fn(), rendererMount: vi.fn() }));
+const commands = vi.hoisted(() => ({
+  pan: vi.fn(),
+  rotate: vi.fn(),
+  zoom: vi.fn(),
+  rendererMount: vi.fn(),
+}));
 
 vi.mock("./Map2D", async () => {
   const { forwardRef, useImperativeHandle } = await import("react");
@@ -45,7 +50,7 @@ vi.mock("./MapRenderer", async () => {
         focus: () => {},
         focusLandmark: () => true,
         zoom: commands.zoom,
-        pan: () => {},
+        pan: commands.pan,
         rotate: commands.rotate,
         getTarget: () => [95, 55],
         restoreOverview: () => {},
@@ -60,6 +65,7 @@ vi.mock("./MapRenderer", async () => {
           data-testid="navigation-renderer"
           data-lighting={props.lighting}
           data-quality={props.quality}
+          data-numbers={props.showNumbers}
           data-selected={props.selectedId ?? ""}
           data-view={props.view}
           data-initial-camera={JSON.stringify(props.initialCamera ?? null)}
@@ -79,6 +85,7 @@ vi.mock("./MapRenderer", async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
+  localStorage.clear();
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -106,30 +113,41 @@ afterEach(() => {
 });
 
 describe("selection presentation session", () => {
-  it("changes lighting in place, preserves the inspected lot, and restores preferences on return", async () => {
+  it("unifies display and layers, preserves the inspected lot, and restores preferences on return", async () => {
     const first = render(<CommercialMapWorkspace />);
     fireEvent.click(await screen.findByRole("button", { name: "Select A" }));
-    fireEvent.click(screen.getByRole("button", { name: "Opções de visualização" }));
-    const lighting = screen.getByRole("combobox", { name: "Iluminação" });
+    const display = screen.getByRole("button", { name: "Visualização e camadas" });
+    fireEvent.click(display);
+    const panel = screen.getByRole("region", { name: "Visualização e camadas" });
+    expect(display).toHaveAttribute("aria-expanded", "true");
+    expect(display).toHaveAttribute("aria-controls", panel.id);
+    const lighting = within(panel).getByRole("combobox", { name: "Iluminação" });
     lighting.focus();
     expect(lighting).toHaveFocus();
     fireEvent.change(lighting, { target: { value: "warm" } });
-    fireEvent.change(screen.getByRole("combobox", { name: "Qualidade gráfica" }), {
+    fireEvent.change(within(panel).getByRole("combobox", { name: "Qualidade gráfica" }), {
       target: { value: "light" },
     });
+    const layers = within(panel).getByRole("region", { name: "Camadas" });
+    expect(within(layers).getByText("Disponível")).toBeVisible();
+    expect(within(layers).getByText("Vendido")).toBeVisible();
+    fireEvent.click(within(layers).getByRole("checkbox", { name: "Números dos lotes" }));
     const map = screen.getByTestId("navigation-renderer");
     expect(map).toHaveAttribute("data-selected", "indumoveis:external:lot:01");
     expect(map).toHaveAttribute("data-lighting", "warm");
     expect(map).toHaveAttribute("data-quality", "light");
+    expect(map).toHaveAttribute("data-numbers", "false");
     expect(commands.rendererMount).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(display).toHaveFocus();
+    expect(display).toHaveAttribute("aria-expanded", "false");
+    expect(map).toHaveAttribute("data-selected", "indumoveis:external:lot:01");
     first.unmount();
     render(<CommercialMapWorkspace />);
     expect(await screen.findByTestId("navigation-renderer")).toHaveAttribute(
       "data-lighting",
       "warm",
     );
-    localStorage.removeItem("indumoveis:map-lighting");
-    localStorage.removeItem("indumoveis:map-quality");
   });
   it("intercepts lot clicks only in the opt-in mode without replacing the pavilion inspection", async () => {
     const ids = ["indumoveis:external:lot:01", "indumoveis:external:lot:02"];
@@ -185,6 +203,11 @@ describe("selection presentation session", () => {
       "aria-pressed",
       "true",
     );
+    fireEvent.click(screen.getByRole("button", { name: "Explicar seleção para venda" }));
+    expect(
+      screen.getByText("O verde-petróleo indica os lotes incluídos na seleção para venda."),
+    ).toBeVisible();
+    fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: "Select A" }));
     fireEvent.click(screen.getByRole("button", { name: "Select C" }));
     expect(renderer).toHaveAttribute("data-selected", "");
@@ -207,6 +230,78 @@ describe("selection presentation session", () => {
     fireEvent.click(screen.getByRole("button", { name: "Aproximar" }));
     expect(commands.rotate.mock.calls).toEqual([[1], [-1]]);
     expect(commands.zoom).toHaveBeenCalledWith(1.2);
+  });
+  it("opens walking from the header and returns focus there on both ways out", async () => {
+    render(<CommercialMapWorkspace />);
+    await screen.findByTestId("navigation-renderer");
+    const walking = screen.getByRole("button", { name: "Navegar pelo parque" });
+    expect(within(screen.getByRole("banner")).getByText("Navegar pelo parque")).toBeVisible();
+    expect(
+      within(screen.getByRole("navigation", { name: "Navegação do mapa" })).queryByRole("button", {
+        name: "Navegar pelo parque",
+      }),
+    ).toBeNull();
+    fireEvent.click(walking);
+    const panel = screen.getByRole("region", { name: "Navegar pelo parque" });
+    expect(walking).toHaveAttribute("aria-expanded", "true");
+    expect(walking).toHaveAttribute("aria-controls", panel.id);
+    expect(within(panel).getByRole("heading")).toHaveFocus();
+    fireEvent.click(within(panel).getByRole("button", { name: "Sair da navegação" }));
+    await waitFor(() => expect(walking).toHaveFocus());
+    expect(walking).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(walking);
+    fireEvent.click(walking);
+    await waitFor(() => expect(walking).toHaveFocus());
+    expect(screen.queryByRole("region", { name: "Navegar pelo parque" })).toBeNull();
+  });
+  it("keeps lot inspection during help, pans on demand and returns focus before closing the lot", async () => {
+    render(<CommercialMapWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: "Select A" }));
+    const help = screen.getByRole("button", { name: "Ajuda de navegação" });
+    fireEvent.click(help);
+    const panel = screen.getByRole("region", { name: "Ajuda de navegação" });
+    expect(within(panel).getByRole("heading", { name: "Como navegar" })).toBeVisible();
+    expect(within(panel).getByRole("button", { name: "Fechar ajuda" })).toHaveFocus();
+    const direction = within(panel).getByRole("button", { name: "Mover para direita" });
+    direction.focus();
+    fireEvent.click(direction);
+    expect(commands.pan).toHaveBeenCalledWith(1, 0);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(help).toHaveFocus();
+    expect(help).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("complementary", { name: "Detalhes da área" })).toBeVisible();
+    expect(commands.rendererMount).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("complementary", { name: "Detalhes da área" })).toBeNull();
+  });
+  it("keeps display and help directly reachable when secondary camera actions are collapsed", async () => {
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue({
+      ...document.body.getBoundingClientRect(),
+      width: 390,
+      right: 390,
+    });
+    render(<CommercialMapWorkspace />);
+    await screen.findByTestId("navigation-renderer");
+    const dock = screen.getByRole("navigation", { name: "Navegação do mapa" });
+    const more = within(dock).getByRole("button", { name: "Mais ações do mapa" });
+    const display = within(dock).getByRole("button", { name: "Visualização e camadas" });
+    const help = within(dock).getByRole("button", { name: "Ajuda de navegação" });
+    fireEvent.click(more);
+    const camera = screen.getByRole("region", { name: "Mais ações do mapa" });
+    expect(within(camera).getByRole("button", { name: "Girar à esquerda" })).toBeEnabled();
+    fireEvent.click(display);
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("region", { name: "Visualização e camadas" })).toBeVisible();
+    fireEvent.click(help);
+    const search = screen.getByRole("button", { name: "Buscar lote, pavilhão, via ou estrutura" });
+    fireEvent.click(search);
+    expect(help).toHaveAttribute("aria-expanded", "false");
+    const query = screen.getByRole("textbox", { name: "Lote, pavilhão, via ou estrutura" });
+    expect(query).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(search).toHaveFocus();
+    fireEvent.click(search);
+    expect(query).toHaveFocus();
   });
   it("restores the pre-A view after A to B to Escape without changing the gesture scheme", async () => {
     render(<CommercialMapWorkspace />);
@@ -275,7 +370,11 @@ describe("return from Pavilhão 1 interior", () => {
     expect(screen.queryByTestId("navigation-renderer")).not.toBeInTheDocument();
     expect(commands.rendererMount).not.toHaveBeenCalled();
     // The user can explicitly request the heavier representation afterwards.
-    fireEvent.click(screen.getByRole("button", { name: "Opções de visualização" }));
+    expect(screen.getByRole("button", { name: "Oblíqua" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Ajuda de navegação" }));
+    const help = screen.getByRole("region", { name: "Ajuda de navegação" });
+    expect(within(help).getByText("Arraste a planta ou use as setas abaixo.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Visualização e camadas" }));
     fireEvent.click(screen.getByRole("button", { name: "Tentar visualização 3D" }));
     await screen.findByTestId("navigation-renderer");
     await waitFor(() => expect(commands.rendererMount).toHaveBeenCalledOnce());

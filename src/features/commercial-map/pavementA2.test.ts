@@ -4,7 +4,7 @@ import { derivePavement, pavementClipper } from "./pavement";
 import { polygonsOverlap } from "./parkGeometry";
 import { pointInPolygon, polygonBounds } from "./geometry";
 import {
-  EAST_AVENUE_PARKING_MARKS,
+  EAST_AVENUE_PARKING_PAINT,
   EAST_WALK_BENCH,
   EAST_WALK_BENCHES,
   EAST_WALK_GRAVEL,
@@ -98,9 +98,10 @@ describe("complete A2 park pavement preparation", () => {
   });
 
   it("puts the avenue markings entirely on asphalt and leaves the passage gap open", () => {
-    const { asphaltCells, parkingPaint } = derivePavement(PARK_RENDER_ENTITIES);
-    expect(parkingPaint).toEqual(EAST_AVENUE_PARKING_MARKS);
-    expect(pavementClipper(asphaltCells)(parkingPaint)).toEqual([]);
+    const { asphaltCells, parkingPaint, parkingAprons } = derivePavement(PARK_RENDER_ENTITIES);
+    expect(parkingPaint).toEqual(EAST_AVENUE_PARKING_PAINT);
+    expect(parkingAprons).toHaveLength(2);
+    expect(pavementClipper(asphaltCells)([...parkingPaint, ...parkingAprons])).toEqual([]);
     expect(parkingPaint.every((polygon) => polygon.every(([x]) => x < 166 || x > 172))).toBe(true);
   });
 });

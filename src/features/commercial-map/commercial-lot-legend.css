@@ -85,3 +85,36 @@
 .im-sold-members p {
   margin: 0.25rem 0 0;
 }
+
+.commercial-lot-legend-map-header {
+  flex-wrap: nowrap;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.commercial-lot-legend-map-header li {
+  gap: 7px;
+  white-space: nowrap;
+}
+.commercial-lot-legend-map-header i {
+  width: 30px;
+  height: 19px;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 1px #f8ffdf5e;
+}
+.commercial-lot-legend-map-header i:not(.is-hatched) {
+  background-image:
+    radial-gradient(#f8ffe05c 0.45px, transparent 0.9px),
+    radial-gradient(#45502a45 0.45px, transparent 0.9px);
+  background-position: 0 0, 1px 1px;
+  background-size: 3px 3px, 4px 4px;
+}
+.commercial-lot-legend-map-header i:has(svg) {
+  width: 30px;
+}
+.commercial-lot-legend-map-header .is-hatched svg {
+  width: 13px;
+  height: 13px;
+  right: -3px;
+  bottom: -3px;
+}

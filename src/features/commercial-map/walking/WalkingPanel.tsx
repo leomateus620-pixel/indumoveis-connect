@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -36,6 +36,7 @@ const status = {
 } as const;
 
 export function WalkingPanel({
+  id,
   walking,
   network,
   preview,
@@ -44,6 +45,7 @@ export function WalkingPanel({
   picked,
   clearPicked,
 }: {
+  id?: string;
   walking: Walking;
   network?: WalkingNetwork;
   preview: boolean;
@@ -54,6 +56,10 @@ export function WalkingPanel({
 }) {
   const { state, dispatch } = walking;
   const [expanded, setExpanded] = useState(true);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
   const { destination, guidance, fix, signal } = state;
   const liveProgress =
     signal === "tracking" && !!state.match && state.match.samples >= 2 && !guidance?.offRouteCount;
@@ -78,9 +84,9 @@ export function WalkingPanel({
         ? `Última posição às ${new Date(fix.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Aguardando uma nova leitura.`
         : status[signal];
   return (
-    <section className="im-walking-panel" aria-label="Navegar pelo parque">
+    <section id={id} className="im-walking-panel" aria-label="Navegar pelo parque">
       <header>
-        <h2>
+        <h2 ref={heading} tabIndex={-1}>
           <span className="im-walking-heading-icon">
             <Footprints size={17} aria-hidden="true" />
           </span>

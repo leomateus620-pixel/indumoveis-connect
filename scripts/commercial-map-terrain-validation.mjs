@@ -342,7 +342,7 @@ async function auxiliary(page, name) {
   await direct.click();
 }
 async function profile(page, tier) {
-  await auxiliary(page, "Opções de visualização");
+  await auxiliary(page, /^(Visualização e camadas|Opções de visualização)$/);
   await page.getByRole("combobox", { name: "Qualidade gráfica", exact: true }).selectOption(tier);
   await page.getByRole("button", { name: "Fechar menu", exact: true }).click();
   await page.waitForFunction((tier) => window.__indumoveisMap?.tier === tier, tier);

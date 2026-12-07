@@ -1,20 +1,11 @@
 import { useWalkingReload } from "./walking/useWalkingReload";
 import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import type { ComponentType, RefAttributes } from "react";
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
+import type { ComponentType, MouseEventHandler, RefAttributes } from "react";
 import {
   Search,
   X,
-  Plus,
-  Minus,
-  Expand,
-  Focus,
-  Shrink,
   Scan,
-  Settings2,
-  HelpCircle,
-  Layers,
-  RotateCw,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
@@ -23,11 +14,8 @@ import {
   ChevronDown,
   Box,
   Map as MapIcon,
-  MoreHorizontal,
   Check,
   BarChart3,
-  ShoppingCart,
-  Footprints,
   Route as RouteIcon,
 } from "lucide-react";
 import { ENTITIES } from "./data/territory";
@@ -41,7 +29,9 @@ import type {
   MapView,
   ReportPavilionProjections,
 } from "./types";
-import { MapViewIcon } from "./MapViewIcon";
+import { MapControlIcon, MapSaleIcon, MapViewIcon } from "./MapViewIcon";
+import { MapNavigationHelp } from "./MapNavigationHelp";
+import { MAP_CONTROL_COLORS, SALES_MAP_COLORS } from "./visualTheme";
 import { Map2D } from "./Map2D";
 import { searchEntities, searchLandmarks } from "./search";
 import { PERMANENT_PARK_LANDMARKS } from "./permanentParkLayout";
@@ -85,6 +75,13 @@ import "./walking/walking.css";
 import "./commercial-lot-legend.css";
 
 type Renderer = ComponentType<MapRendererProps & RefAttributes<MapHandle>>;
+type MapMenu = "search" | "display" | "help" | "more";
+const MENU_LABELS = {
+  search: { label: "Busca do mapa", title: "Localizar no parque" },
+  display: { label: "Visualização e camadas", title: "Visualização e camadas" },
+  help: { label: "Ajuda de navegação", title: "Como navegar" },
+  more: { label: "Mais ações do mapa", title: "Ações da câmera" },
+} as const;
 type Selection = {
   id: string | null;
   panelId: string | null;
@@ -229,11 +226,19 @@ export function CommercialMapWorkspace({
   }, []);
   const [showNumbers, setShowNumbers] = useState(reloadPose?.numbers ?? true);
   const [showProgress, setShowProgress] = useState(reloadPose?.progress ?? true);
-  const [menu, setMenu] = useState<"search" | "settings" | "help" | "legend" | "more" | null>(null);
+  const [menu, setMenu] = useState<MapMenu | null>(null);
+  const menuPrefix = useId();
+  const walkingPanelId = useId();
   const menuOrigin = useRef<HTMLButtonElement | null>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [menuRight, setMenuRight] = useState(12);
   const [retainedMenu, setRetainedMenu] = useState<typeof menu>(null);
   const displayedMenu = menu ?? retainedMenu;
+  useEffect(() => {
+    if (menu === "search") searchInput.current?.focus({ preventScroll: true });
+    else if (menu) menuClose.current?.focus({ preventScroll: true });
+  }, [menu]);
   useEffect(() => {
     if (menu) {
       setRetainedMenu(menu);
@@ -512,16 +517,15 @@ export function CommercialMapWorkspace({
     menuOrigin.current?.focus({ preventScroll: true });
     setMenu(null);
   }, []);
-  const toggleMenu = (next: NonNullable<typeof menu>) => {
+  const toggleMenu = (next: MapMenu, originButton: HTMLButtonElement) => {
     if (menu === next) {
       dismissMenu();
       return;
     }
-    if (document.activeElement instanceof HTMLButtonElement)
-      menuOrigin.current = document.activeElement;
+    menuOrigin.current = originButton;
     const bounds = stage.current?.getBoundingClientRect();
-    const trigger = menuOrigin.current?.getBoundingClientRect();
-    if (bounds && trigger) {
+    const trigger = originButton.getBoundingClientRect();
+    if (bounds) {
       const width = Math.min(360, bounds.width - 24);
       setMenuRight(Math.max(12, Math.min(bounds.right - trigger.right, bounds.width - width - 12)));
     }
@@ -577,7 +581,7 @@ export function CommercialMapWorkspace({
       // Classify the actual side sheet by its horizontal placement. A compact
       // desktop sheet still occupies the right edge, even when content is short.
       const sidePanel = !!p && p.width < s.width * 0.55 && p.left > s.left + s.width * 0.45;
-      setCompactHeader(s.width - (sidePanel && p ? p.width + 24 : 0) < 960);
+      setCompactHeader(s.width < 650);
       const trigger = menuOrigin.current?.getBoundingClientRect();
       if (trigger) {
         const width = Math.min(360, s.width - 24);
@@ -757,17 +761,29 @@ export function CommercialMapWorkspace({
   const tool = (
     label: string,
     icon: React.ReactNode,
-    action: () => void,
-    active?: boolean,
-    visibleLabel?: string,
-    salesToggle = false,
+    action: MouseEventHandler<HTMLButtonElement>,
+    {
+      pressed,
+      visibleLabel,
+      opens,
+      className,
+      salesToggle = false,
+    }: {
+      pressed?: boolean;
+      visibleLabel?: string;
+      opens?: MapMenu;
+      className?: string;
+      salesToggle?: boolean;
+    } = {},
   ) => (
     <button
       type="button"
-      className={`im-map-button ${visibleLabel ? "im-map-button-labeled" : ""}`}
+      className={`im-map-button ${visibleLabel ? "im-map-button-labeled" : ""} ${className ?? ""}`}
       aria-label={label}
       title={label}
-      aria-pressed={active}
+      aria-pressed={pressed}
+      aria-expanded={opens ? menu === opens : undefined}
+      aria-controls={opens && menu === opens ? `${menuPrefix}-${opens}` : undefined}
       data-guided-sales-toggle={salesToggle || undefined}
       onClick={action}
     >
@@ -778,6 +794,11 @@ export function CommercialMapWorkspace({
       </span>
     </button>
   );
+  const menuTool = (
+    name: MapMenu,
+    icon: React.ReactNode,
+    label: string = MENU_LABELS[name].label,
+  ) => tool(label, icon, (event) => toggleMenu(name, event.currentTarget), { opens: name });
   const status = entity ? statuses[entity.id] : undefined;
   const summaryArea = externalLot ? externalLot.areaM2 : entity?.declaredAreaM2;
   const activeView = orientationFree ? "perspective" : view;
@@ -818,20 +839,22 @@ export function CommercialMapWorkspace({
   );
   const fullscreenButton = tool(
     expanded ? "Sair da tela cheia" : "Tela cheia",
-    expanded ? <Shrink /> : <Expand />,
+    <MapControlIcon name={expanded ? "shrink" : "expand"} />,
     () => void fullscreen(),
-    expanded,
+    { pressed: expanded },
   );
   const cameraTools = (
     <>
-      {tool("Aproximar", <Plus />, () => handle()?.zoom(1.2))}
-      {tool("Afastar", <Minus />, () => handle()?.zoom(1 / 1.2))}
+      {tool("Aproximar", <MapControlIcon name="zoomIn" />, () => handle()?.zoom(1.2))}
+      {tool("Afastar", <MapControlIcon name="zoomOut" />, () => handle()?.zoom(1 / 1.2))}
       {representation === "ready" && (
         <>
-          {tool("Girar à esquerda", <RotateCw style={{ transform: "scaleX(-1)" }} />, () =>
+          {tool("Girar à esquerda", <MapControlIcon name="rotateLeft" />, () =>
             handle()?.rotate(-1),
           )}
-          {tool("Girar à direita", <RotateCw />, () => handle()?.rotate(1))}
+          {tool("Girar à direita", <MapControlIcon name="rotateRight" />, () =>
+            handle()?.rotate(1),
+          )}
         </>
       )}
     </>
@@ -839,11 +862,15 @@ export function CommercialMapWorkspace({
   const navigationControls = (
     <div className="im-map-control-group im-map-navigation" role="group" aria-label="Câmera">
       {!compactHeader && cameraTools}
-      {tool(inspectedId ? "Reenquadrar pavilhão" : "Reenquadrar área Indumóveis", <Focus />, () => {
-        pauseWalking();
-        if (inspectedId) handle()?.focus(inspectedId);
-        else handle()?.restoreCommercial();
-      })}
+      {tool(
+        inspectedId ? "Reenquadrar pavilhão" : "Reenquadrar área Indumóveis",
+        <MapControlIcon name="frame" />,
+        () => {
+          pauseWalking();
+          if (inspectedId) handle()?.focus(inspectedId);
+          else handle()?.restoreCommercial();
+        },
+      )}
       {!compactHeader && fullscreenButton}
     </div>
   );
@@ -853,28 +880,42 @@ export function CommercialMapWorkspace({
     balanced: "Equilibrada",
     detailed: "Detalhada",
   }[quality];
-  const displayText = qualityText + " · " + (lighting === "warm" ? "Quente" : "Natural");
-  const displayTools = compactHeader ? (
-    tool("Mais ações do mapa", <MoreHorizontal />, () => toggleMenu("more"), menu === "more")
-  ) : (
-    <div className="im-map-control-group">
-      {tool(
-        "Opções de visualização",
-        <Settings2 />,
-        () => toggleMenu("settings"),
-        menu === "settings",
-        displayText,
-      )}
-      {tool("Camadas e legenda", <Layers />, () => toggleMenu("legend"), menu === "legend")}
-      {tool("Ajuda de navegação", <HelpCircle />, () => toggleMenu("help"), menu === "help")}
+  const displayText =
+    representation === "ready"
+      ? qualityText + " · " + (lighting === "warm" ? "Quente" : "Natural")
+      : "Planta leve 2D";
+  const displayTools = (
+    <div className="im-map-control-group im-map-display" role="group" aria-label="Exibição e ajuda">
+      {compactHeader && menuTool("more", <MapControlIcon name="more" />)}
+      {menuTool("display", <MapControlIcon name="layers" />)}
+      {menuTool("help", <MapControlIcon name="help" />)}
     </div>
   );
   const headerActions = (
     <div className="im-map-header-actions">
+      <button
+        ref={walkingButton}
+        type="button"
+        className="im-map-button im-map-button-labeled im-walking-toggle"
+        aria-label="Navegar pelo parque"
+        title="Navegar pelo parque"
+        aria-expanded={walking.state.active}
+        aria-controls={walking.state.active ? walkingPanelId : undefined}
+        onClick={() => {
+          if (walking.state.active) endWalking();
+          else {
+            if (menu) setMenu(null);
+            walking.dispatch({ type: "open" });
+          }
+        }}
+      >
+        <MapControlIcon name="walk" />
+        <span className="im-map-button-label">Navegar pelo parque</span>
+      </button>
       {saleMode?.canUse &&
         tool(
           "Modo Comercialização",
-          <ShoppingCart aria-hidden="true" />,
+          <MapSaleIcon active={salesActive} />,
           () => {
             if (!salesActive && entity?.kind === "lot") {
               close();
@@ -886,16 +927,14 @@ export function CommercialMapWorkspace({
             setSaleNotice("");
             saleMode.toggleMode();
           },
-          salesActive,
-          compactHeader ? undefined : "Comercialização",
-          true,
+          {
+            pressed: salesActive,
+            visibleLabel: "Comercialização",
+            className: "im-map-sale-toggle",
+            salesToggle: true,
+          },
         )}
-      {tool(
-        "Buscar lote, pavilhão, via ou estrutura",
-        <Search />,
-        () => toggleMenu("search"),
-        menu === "search",
-      )}
+      {menuTool("search", <Search />, "Buscar lote, pavilhão, via ou estrutura")}
     </div>
   );
   return (
@@ -913,52 +952,55 @@ export function CommercialMapWorkspace({
           "--im-tooltip": `${MOTION.tooltip}ms`,
           "--im-expand": `${MOTION.panelExpand}ms`,
           "--im-menu-right": `${menuRight}px`,
+          "--im-detail-bottom": `${insets.bottom}px`,
+          "--im-wine": MAP_CONTROL_COLORS.wine,
+          "--im-ruby": MAP_CONTROL_COLORS.ruby,
+          "--im-ruby-deep": MAP_CONTROL_COLORS.rubyDeep,
+          "--im-ruby-rim": MAP_CONTROL_COLORS.rim,
+          "--im-glass-tint": MAP_CONTROL_COLORS.glassTint,
+          "--im-glass-shade": MAP_CONTROL_COLORS.glassShade,
+          "--im-glass-ink": MAP_CONTROL_COLORS.ink,
         } as React.CSSProperties
       }
     >
       <header className="im-map-header">
-        <h1>Mapa Comercial</h1>
-        {selection.id && (
-          <button
-            className="im-map-button im-map-return"
-            aria-label="Voltar à vista anterior"
-            title="Voltar à vista anterior"
-            onClick={close}
-          >
-            <ArrowLeft size={18} />
-            <span className="im-map-tooltip" aria-hidden="true">
-              Voltar à vista anterior
-            </span>
-          </button>
-        )}
-        <div className="im-map-stock-key">
-          <CommercialLotLegend statuses={Object.values(statuses)} salesActive={salesActive} />
+        <div className="im-map-heading">
+          <h1>Mapa Comercial</h1>
+          {selection.id &&
+            tool("Voltar à vista anterior", <ArrowLeft />, close, { className: "im-map-return" })}
         </div>
-        {headerActions}
+        <div className="im-map-header-utility">
+          <div className="im-map-stock-key">
+            <CommercialLotLegend statuses={Object.values(statuses)} variant="map-header" />
+            {salesActive && (
+              <button
+                type="button"
+                className="im-map-selection-key"
+                aria-label="Explicar seleção para venda"
+                aria-expanded={menu === "display"}
+                aria-controls={menu === "display" ? `${menuPrefix}-display` : undefined}
+                onClick={(event) => toggleMenu("display", event.currentTarget)}
+              >
+                <i aria-hidden="true" style={{ background: SALES_MAP_COLORS.selected }} />
+                <span>
+                  Seleção<span className="im-map-selection-key-detail"> para venda</span>
+                </span>
+              </button>
+            )}
+          </div>
+          {headerActions}
+        </div>
       </header>
-      <div ref={stage} className="im-map-stage" data-representation={representation}>
-        <div className="im-map-nav-area" style={{ right: insets.right }}>
+      <div
+        ref={stage}
+        className="im-map-stage"
+        data-representation={representation}
+        data-popover={menu ?? undefined}
+      >
+        <div className="im-map-nav-area">
           <nav className="im-map-dock" data-quality={quality} aria-label="Navegação do mapa">
             {viewControls}
             {navigationControls}
-            <button
-              ref={walkingButton}
-              type="button"
-              className="im-map-button im-walking-toggle"
-              aria-label="Navegar pelo parque"
-              title="Navegar pelo parque"
-              aria-expanded={walking.state.active}
-              onClick={() => {
-                if (walking.state.active) endWalking();
-                else {
-                  if (menu) setMenu(null);
-                  walking.dispatch({ type: "open" });
-                }
-              }}
-            >
-              <Footprints size={17} aria-hidden="true" />
-              <span>Navegar pelo parque</span>
-            </button>
             {displayTools}
           </nav>
         </div>
@@ -996,6 +1038,7 @@ export function CommercialMapWorkspace({
         )}
         {walking.state.active && (
           <WalkingPanel
+            id={walkingPanelId}
             walking={walking}
             network={walkingNetwork}
             preview={!!walkingPreview}
@@ -1080,59 +1123,34 @@ export function CommercialMapWorkspace({
         {displayedMenu && (
           <section
             className={`im-map-popover im-map-popover-${displayedMenu} ${!menu ? "closing" : ""}`}
+            id={`${menuPrefix}-${displayedMenu}`}
             aria-hidden={!menu}
-            aria-label={
-              displayedMenu === "search"
-                ? "Busca do mapa"
-                : displayedMenu === "settings"
-                  ? "Opções de visualização"
-                  : displayedMenu === "help"
-                    ? "Ajuda de navegação"
-                    : displayedMenu === "more"
-                      ? "Mais ações do mapa"
-                      : "Legenda"
-            }
+            aria-label={MENU_LABELS[displayedMenu].label}
           >
             <div inert={!menu}>
               <div className="im-map-popover-title">
-                <strong>
-                  {displayedMenu === "search"
-                    ? "Localizar no parque"
-                    : displayedMenu === "settings"
-                      ? "Visualização"
-                      : displayedMenu === "help"
-                        ? "Como navegar"
-                        : displayedMenu === "more"
-                          ? "Ações do mapa"
-                          : "Legenda"}
-                </strong>
-                {tool("Fechar menu", <X />, dismissMenu)}
+                <h2>{MENU_LABELS[displayedMenu].title}</h2>
+                <button
+                  ref={menuClose}
+                  type="button"
+                  className="im-map-button"
+                  aria-label={displayedMenu === "help" ? "Fechar ajuda" : "Fechar menu"}
+                  onClick={dismissMenu}
+                >
+                  <X aria-hidden="true" />
+                </button>
               </div>
               {displayedMenu === "more" ? (
-                <div className="im-map-more-actions">
-                  <div className="im-map-mobile-camera" role="group" aria-label="Câmera">
-                    {cameraTools}
-                    {fullscreenButton}
-                  </div>
-                  <button className="im-map-action" onClick={() => setMenu("settings")}>
-                    <Settings2 />
-                    Exibição · {displayText}
-                  </button>
-                  <button className="im-map-action" onClick={() => setMenu("legend")}>
-                    <Layers />
-                    Legenda
-                  </button>
-                  <button className="im-map-action" onClick={() => setMenu("help")}>
-                    <HelpCircle />
-                    Ajuda de navegação
-                  </button>
+                <div className="im-map-mobile-camera" role="group" aria-label="Câmera">
+                  {cameraTools}
+                  {fullscreenButton}
                 </div>
               ) : displayedMenu === "search" ? (
                 <>
                   <label className="im-map-search">
                     <Search size={18} />
                     <input
-                      autoFocus
+                      ref={searchInput}
                       value={query}
                       onChange={(e) => {
                         setQuery(e.target.value);
@@ -1260,116 +1278,123 @@ export function CommercialMapWorkspace({
                     )}
                   </div>
                 </>
-              ) : displayedMenu === "settings" ? (
-                <>
-                  <label>
-                    Qualidade
-                    <select
-                      aria-label="Qualidade gráfica"
-                      value={quality}
-                      onChange={(e) => {
-                        const next = e.target.value as MapQuality;
-                        setQuality(next);
-                        writeQualityPreference(next);
-                      }}
-                    >
-                      <option value="auto">Automática</option>
-                      <option value="light">Leve</option>
-                      <option value="balanced">Equilibrado</option>
-                      <option value="detailed">Detalhado</option>
-                    </select>
-                  </label>
-                  {representation !== "2d" && (
-                    <label>
-                      Iluminação
-                      <select
-                        aria-label="Iluminação"
-                        value={lighting}
-                        onChange={(e) => {
-                          const next = e.target.value as MapLightingMode;
-                          setLighting(next);
-                          writeLightingPreference(next);
-                        }}
+              ) : displayedMenu === "display" ? (
+                <div className="im-map-display-panel">
+                  <section aria-label="Visualização">
+                    <div className="im-map-display-section-heading">
+                      <h3>Visualização</h3>
+                      <span>{displayText}</span>
+                    </div>
+                    <div className="im-map-display-fields">
+                      <label>
+                        Qualidade gráfica
+                        <select
+                          value={quality}
+                          onChange={(e) => {
+                            const next = e.target.value as MapQuality;
+                            setQuality(next);
+                            writeQualityPreference(next);
+                          }}
+                        >
+                          <option value="auto">Automática</option>
+                          <option value="light">Leve</option>
+                          <option value="balanced">Equilibrada</option>
+                          <option value="detailed">Detalhada</option>
+                        </select>
+                      </label>
+                      {representation !== "2d" && (
+                        <label>
+                          Iluminação
+                          <select
+                            value={lighting}
+                            onChange={(e) => {
+                              const next = e.target.value as MapLightingMode;
+                              setLighting(next);
+                              writeLightingPreference(next);
+                            }}
+                          >
+                            <option value="natural">Natural</option>
+                            <option value="warm">Quente</option>
+                          </select>
+                        </label>
+                      )}
+                    </div>
+                    <div className="im-map-display-actions">
+                      <button
+                        className="im-map-action"
+                        onClick={() => handle()?.restoreCommercial()}
                       >
-                        <option value="natural">Natural</option>
-                        <option value="warm">Quente</option>
-                      </select>
-                    </label>
-                  )}
-                  <button className="im-map-action" onClick={() => handle()?.restoreCommercial()}>
-                    <Scan /> Enquadrar área Indumóveis
-                  </button>
-                  {representation === "ready" && (
-                    <button className="im-map-action" onClick={() => handle()?.restoreOverview()}>
-                      <Scan /> Enquadrar parque completo
-                    </button>
-                  )}
-                  <button className="im-map-action" onClick={changeRepresentation}>
-                    {representation === "2d" ? <Box /> : <MapIcon />}
-                    {representation === "2d" ? "Tentar visualização 3D" : "Usar planta leve 2D"}
-                  </button>
-                  <p>As áreas e a consulta permanecem em todos os perfis.</p>
-                </>
-              ) : displayedMenu === "help" ? (
-                <>
-                  <p>
-                    3D, Superior e Oblíqua orientam a mesma cena. Arraste com o botão esquerdo para
-                    orbitar e inclinar; com o direito ou Shift + esquerdo para mover. Uma órbita
-                    manual ativa a orientação livre; escolher um preset conserva o alvo.
-                  </p>
-                  <p>
-                    Use + / −, roda ou pinça para aproximar. Um dedo move; dois dedos combinam
-                    pinça, giro e inclinação. Na planta de compatibilidade 2D, arraste para mover; a
-                    órbita fica disponível no 3D.
-                  </p>
-                  <p>
-                    Clique ou toque sem arrastar para consultar. A busca e os controles visíveis
-                    também permitem operar pelo teclado. Esc fecha primeiro o menu ou a ficha.
-                  </p>
-                  <div className="im-map-pan">
-                    {tool("Mover para cima", <ArrowUp />, () => handle()?.pan(0, -1))}
-                    {tool("Mover para esquerda", <ArrowLeft />, () => handle()?.pan(-1, 0))}
-                    {tool("Mover para direita", <ArrowRight />, () => handle()?.pan(1, 0))}
-                    {tool("Mover para baixo", <ArrowDown />, () => handle()?.pan(0, 1))}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p>
-                    <i className="im-key im-key-lot" />
-                    Lote externo · contorno da planta
-                  </p>
-                  <p>
-                    <i className="im-key im-key-building" />
-                    Pavilhão / apoio
-                  </p>
-                  <p>
-                    <i className="im-key im-key-green" />
-                    Vegetação / área natural
-                  </p>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={showNumbers}
-                      onChange={(e) => setShowNumbers(e.target.checked)}
-                    />{" "}
-                    Números dos lotes
-                  </label>
-                  {!!pavilionProgress.length && (
-                    <label>
+                        <MapControlIcon name="frame" /> Enquadrar área Indumóveis
+                      </button>
+                      {representation === "ready" && (
+                        <button
+                          className="im-map-action"
+                          onClick={() => handle()?.restoreOverview()}
+                        >
+                          <Scan /> Enquadrar parque completo
+                        </button>
+                      )}
+                      <button className="im-map-action" onClick={changeRepresentation}>
+                        {representation === "2d" ? <Box /> : <MapIcon />}
+                        {representation === "2d" ? "Tentar visualização 3D" : "Usar planta leve 2D"}
+                      </button>
+                    </div>
+                  </section>
+                  <section aria-label="Camadas">
+                    <h3>Camadas</h3>
+                    <label className="im-map-layer-toggle">
                       <input
                         type="checkbox"
-                        checked={showProgress}
-                        onChange={(e) => setShowProgress(e.target.checked)}
-                      />{" "}
-                      Ocupação dos pavilhões
+                        checked={showNumbers}
+                        onChange={(e) => setShowNumbers(e.target.checked)}
+                      />
+                      Números dos lotes
                     </label>
-                  )}
-                  <CommercialLotLegend
-                    statuses={Object.values(statuses)}
-                    salesActive={salesActive}
-                  />
-                </>
+                    {!!pavilionProgress.length && (
+                      <label className="im-map-layer-toggle">
+                        <input
+                          type="checkbox"
+                          checked={showProgress}
+                          onChange={(e) => setShowProgress(e.target.checked)}
+                        />
+                        Ocupação dos pavilhões
+                      </label>
+                    )}
+                    <CommercialLotLegend
+                      statuses={Object.values(statuses)}
+                      salesActive={salesActive}
+                      variant="map-full"
+                    />
+                    {salesActive && (
+                      <p className="im-map-display-note">
+                        O verde-petróleo indica os lotes incluídos na seleção para venda.
+                      </p>
+                    )}
+                    <ul className="im-map-feature-key" aria-label="Símbolos do parque">
+                      <li>
+                        <i className="im-key im-key-lot" /> Contorno de lote
+                      </li>
+                      <li>
+                        <i className="im-key im-key-building" /> Pavilhão ou apoio
+                      </li>
+                      <li>
+                        <i className="im-key im-key-green" /> Área natural
+                      </li>
+                    </ul>
+                  </section>
+                </div>
+              ) : (
+                <MapNavigationHelp
+                  twoDimensional={representation !== "ready"}
+                  directions={
+                    <>
+                      {tool("Mover para cima", <ArrowUp />, () => handle()?.pan(0, -1))}
+                      {tool("Mover para esquerda", <ArrowLeft />, () => handle()?.pan(-1, 0))}
+                      {tool("Mover para direita", <ArrowRight />, () => handle()?.pan(1, 0))}
+                      {tool("Mover para baixo", <ArrowDown />, () => handle()?.pan(0, 1))}
+                    </>
+                  }
+                />
               )}
             </div>
           </section>

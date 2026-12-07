@@ -107,17 +107,20 @@ describe("one registered physical park with protected commercial cadastre", () =
     const surfaces = createSurfaceMaterials({ maps: false });
     const materialDispose = vi.spyOn(surfaces.materials.paintedSheet, "dispose");
     const context = createPermanentPark(surfaces);
-    const geometries: THREE.BufferGeometry[] = [];
+    const geometries = new Set<THREE.BufferGeometry>();
     try {
-      expect(context.metadata.drawBatches).toBeLessThanOrEqual(10);
+      const furniture = context.group.getObjectByName("indumoveis-east-walk-furniture");
+      expect(furniture?.children).toHaveLength(2);
+      expect(furniture?.children.every((mesh) => mesh instanceof THREE.InstancedMesh)).toBe(true);
+      expect(context.metadata.drawBatches - furniture!.children.length).toBeLessThanOrEqual(10);
       expect(context.metadata.labelCount).toBe(0);
-      expect(context.metadata.textureBytes).toBe(0);
+      expect(context.metadata.textureBytes).toBeLessThan(16 * 1024);
       expect(context.group.getObjectByName("portao-03-front-fascia")).toBeDefined();
       expect(context.group.getObjectByName("permanent-park-labels")).toBeUndefined();
       expect(getContext).not.toHaveBeenCalled();
       context.group.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;
-        geometries.push(object.geometry);
+        geometries.add(object.geometry);
         expect(object.userData.commercialPickable).toBe(false);
         expect(object.userData.entityId).toBeUndefined();
         expect(
@@ -131,7 +134,7 @@ describe("one registered physical park with protected commercial cadastre", () =
           new THREE.Vector3(0, -1, 0),
         ).intersectObject(context.group, true),
       ).toHaveLength(0);
-      const spies = geometries.map((geometry) => vi.spyOn(geometry, "dispose"));
+      const spies = Array.from(geometries, (geometry) => vi.spyOn(geometry, "dispose"));
       context.dispose();
       context.dispose();
       expect(spies.every((spy) => spy.mock.calls.length === 1)).toBe(true);

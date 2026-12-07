@@ -5,23 +5,6 @@
   font-display: swap;
 }
 
-.im-map-workspace .im-walking-toggle {
-  width: auto;
-  gap: 0.45rem;
-  padding-inline: 0.7rem;
-  color: #123e67;
-  font-family: "Figtree Map", var(--font-sans, system-ui), sans-serif;
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-.im-map-workspace .im-walking-toggle[aria-expanded="true"] {
-  background: #eaf4ff;
-  border-color: #9ebbdb;
-}
-.im-walking-toggle span {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
 .im-walking-panel {
   --im-nav-paper: #fcfdff;
   --im-nav-ink: #13263c;
@@ -404,18 +387,13 @@
   stroke-width: 0.5px;
   transform: scale(calc((var(--im-label-unit, 1px) / 1px) * 3));
 }
-@media (max-width: 1110px) {
-  .im-walking-toggle span {
-    display: none;
-  }
-}
 @media (max-width: 900px) {
   .im-walking-panel {
     top: auto;
     bottom: 2.15rem;
   }
   .im-map-stage:has(.im-map-detail) .im-walking-panel {
-    top: 2.5rem;
+    top: 65px;
     bottom: auto;
   }
 }

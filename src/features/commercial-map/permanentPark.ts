@@ -31,7 +31,14 @@ import { PARK_REGISTRATION, registerParkPoint } from "./parkRegistration";
 import { registerA2Polygon } from "./parkRegistration";
 import { PARK_A2_BUILDING_FOOTPRINTS } from "./parkA2Reference";
 import { footprintClipper } from "./architectureClip";
-import { EAST_WALK_BENCH, EAST_WALK_BENCHES, EAST_WALK_LAWN } from "./eastParkWalk";
+import {
+  EAST_AVENUE_CURB_STONES,
+  EAST_WALK_BENCH,
+  EAST_WALK_BENCHES,
+  EAST_WALK_LAWN,
+  EAST_WALK_STONE_EDGES,
+} from "./eastParkWalk";
+import { createEastParkFurniture } from "./eastParkFurniture";
 
 type Vertex = [number, number, number];
 type Bucket = { positions: number[]; colors: number[]; uvs: number[] };
@@ -62,6 +69,7 @@ export function createPermanentPark(
   gatePick.userData.entityId = MAIN_GATE_PORTAL.owner;
   let pickingGate: number[] | undefined;
   let disposed = false;
+  let eastFurniture: ReturnType<typeof createEastParkFurniture> | undefined;
   let mirrorX: number | undefined;
   let modelTransform: ((p: Vertex) => Vertex) | undefined;
   let clip: ReturnType<typeof footprintClipper> | undefined;
@@ -474,60 +482,33 @@ export function createPermanentPark(
         flat(fragment, -0.07, "grass", "#ffffff");
     }
     if (pavement.gravelCells.length) {
-      const { ground, width, length } = EAST_WALK_BENCH;
-      flat(EAST_WALK_LAWN, ground, "grass", "#eeeea8");
+      const { ground } = EAST_WALK_BENCH;
+      flat(EAST_WALK_LAWN, ground, "grass", "#daf7be");
+      for (const [index, stone] of EAST_WALK_STONE_EDGES.entries())
+        flat(stone, 0.007, "concrete", index % 5 === 0 ? "#a79d8f" : "#d0c5b2");
+
       for (const {
         center: [x, z],
-        facing,
-      } of EAST_WALK_BENCHES) {
-        const from = z - length / 2;
-        const to = z + length / 2;
-        const back = x - (width / 2 - 0.025) * facing;
-        for (const leg of [z - length * 0.32, z + length * 0.32]) {
-          box(
-            "concrete",
-            x - 0.13,
-            ground,
-            leg - 0.045,
-            x + 0.13,
-            ground + 0.19,
-            leg + 0.045,
-            "#aca69a",
-          );
-          box(
-            "exposedMetal",
-            back - 0.02,
-            ground + 0.16,
-            leg - 0.019,
-            back + 0.02,
-            ground + 0.4,
-            leg + 0.019,
-            "#554a41",
-          );
+      } of EAST_WALK_BENCHES)
+        flat(
+          [
+            [x - 0.29, z - 0.62],
+            [x + 0.29, z - 0.62],
+            [x + 0.29, z + 0.62],
+            [x - 0.29, z + 0.62],
+          ],
+          ground + 0.015,
+          "concrete",
+          "#d6cbbc",
+        );
+
+      if (pavement.parkingAprons.length)
+        for (const [index, polygon] of EAST_AVENUE_CURB_STONES.entries()) {
+          const { x0, z0, x1, z1 } = boundsOf(polygon);
+          box("concrete", x0, -0.16, z0, x1, 0.035, z1, index % 6 === 0 ? "#b8aea0" : "#dcd5c3");
         }
-        for (const offset of [-0.107, 0, 0.107])
-          box(
-            "warmAccent",
-            x + offset - 0.049,
-            ground + 0.19,
-            from,
-            x + offset + 0.049,
-            ground + 0.225,
-            to,
-            "#a37855",
-          );
-        for (const height of [0.28, 0.36])
-          box(
-            "warmAccent",
-            back - 0.031,
-            ground + height,
-            from,
-            back + 0.031,
-            ground + height + 0.069,
-            to,
-            "#a37855",
-          );
-      }
+      eastFurniture = createEastParkFurniture();
+      group.add(eastFurniture.group);
     }
     // Source B9 groups P6/P10/P11. Their three clear volumes are treated as
     // a single context group rather than new separately selectable spaces.
@@ -1107,6 +1088,7 @@ export function createPermanentPark(
   } catch (error) {
     fascia.dispose();
     boothMasonry.dispose();
+    eastFurniture?.dispose();
     for (const geometry of owned) geometry.dispose();
     throw error;
   }
@@ -1118,12 +1100,13 @@ export function createPermanentPark(
       sourceRevision: PARK_REFERENCE_REVISION,
       schematic: true,
       landmarks: PERMANENT_PARK_LANDMARKS.map(({ id }) => id),
-      drawBatches: group.children.length,
+      drawBatches:
+        group.children.length + (eastFurniture ? eastFurniture.group.children.length - 1 : 0),
       // Context names stay in search and the selected destination notice.
       // No above-building plates, atlas texture or label draw is allocated.
       labelCount: 0,
       get textureBytes() {
-        return fascia.textureBytes;
+        return fascia.textureBytes + (eastFurniture?.textureBytes ?? 0);
       },
     },
     // All landmarks and architectural silhouettes are essential at every tier.
@@ -1133,6 +1116,7 @@ export function createPermanentPark(
       disposed = true;
       fascia.dispose();
       boothMasonry.dispose();
+      eastFurniture?.dispose();
       for (const geometry of owned) geometry.dispose();
       group.clear();
     },

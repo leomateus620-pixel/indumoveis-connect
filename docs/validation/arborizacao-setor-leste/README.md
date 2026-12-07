@@ -19,9 +19,13 @@ A Rua Brasília acompanha a borda oeste de A e do Centro de Eventos. O eixo da R
 
 ## Passeio e vagas
 
-O passeio entre A e B tem duas passagens estreitas de brita que ligam as travessias nas pontas. O gramado central recebe cinco bancos com assento, encosto e apoios. A referência sustenta a disposição em sequência. A quantidade e as dimensões são aproximações. Na frente do canteiro sul, 16 divisórias brancas formam 14 intervalos em dois grupos sobre o asfalto. A abertura acompanha o eixo do passeio e as divisórias terminam antes da faixa de circulação. As copas são verificadas contra o pavimento A2, os caminhos, os acessos da Casa/Sede e do Palco, os lotes, as edificações, as quadras, a escada, a rampa e as clareiras da Arena.
+O passeio entre A e B tem duas passagens de brita com bordas de pedra que ligam as travessias nas pontas. O gramado central recebe cinco bancos 3D com ripas de madeira, apoios de metal e bases baixas. A referência sustenta a disposição em sequência. A quantidade, as dimensões e os materiais são aproximações de apresentação. A textura de brita usa um WebP local de 384 px, gerado com ImageGen como vista ortogonal de pedra triturada e pó mineral.
+
+Na frente do canteiro sul, 16 divisórias brancas formam 14 vagas em dois grupos sobre o asfalto. A linha de cabeceira marca o lado do meio-fio, e a abertura entre os grupos acompanha o eixo do passeio. O nome da avenida fica na faixa de circulação. As copas são verificadas contra o pavimento A2, os caminhos, os acessos da Casa/Sede e do Palco, os lotes, as edificações, as quadras, a escada, a rampa e as clareiras da Arena.
 
 ![Passeio de brita, bancos e vagas na Avenida dos Imigrantes](passeio-e-vagas.webp)
+
+![Antes e depois do acabamento dos bancos e das passagens de brita](bancos-antes-depois.webp)
 
 ## Registro das referências
 
@@ -35,7 +39,7 @@ O JPEG Esri anexado foi vinculado ao mosaico original com norte para cima median
 
 ## Verificação
 
-Os testes cobrem a geração determinística, as folgas de copa, os pavimentos renderizados, a rede de caminhada, a ocupação do canteiro, a continuidade das duas passagens e a pintura inteiramente sobre asfalto. Os 106 arquivos de teste passaram com 742 testes. A vegetação acrescentada usa as instâncias, os materiais compartilhados e as projeções de sombra da camada que é preparada em segundo plano. A posição das raízes e das projeções é avaliada sobre o terreno durante essa preparação. A cena funciona com os assets do projeto.
+Os testes cobrem a geração determinística, as folgas de copa, os pavimentos renderizados, a rede de caminhada, a ocupação do canteiro, a continuidade das duas passagens e a pintura inteiramente sobre asfalto. Os 106 arquivos de teste passaram com 746 testes. A vegetação acrescentada usa as instâncias, os materiais compartilhados e as projeções de sombra da camada que é preparada em segundo plano. A posição das raízes e das projeções é avaliada sobre o terreno durante essa preparação. A cena funciona com os assets do projeto.
 
 ## Desempenho
 
@@ -43,9 +47,9 @@ Chromium em Apple M5 com ANGLE Metal, viewport de 1439 × 860, DPR 1 e iluminaç
 
 | Qualidade   | Controles prontos | Órbita p95     | Zoom p95       | Draw calls na Arena | Draw calls na órbita | Draw calls no zoom |
 | ----------- | ----------------- | -------------- | -------------- | ------------------- | -------------------- | ------------------ |
-| Leve        | 1,168 → 1,187 s   | 16,8 → 16,8 ms | 16,7 → 16,8 ms | 191 → 212 (+21)     | 191 → 212 (+21)      | 191 → 212 (+21)    |
-| Equilibrada | 1,190 → 1,183 s   | 16,7 → 16,8 ms | 16,7 → 16,7 ms | 191 → 212 (+21)     | 191 → 212 (+21)      | 191 → 212 (+21)    |
-| Detalhada   | 1,181 → 1,198 s   | 16,8 → 16,7 ms | 16,8 → 16,7 ms | 189 → 210 (+21)     | 189 → 210 (+21)      | 189 → 210 (+21)    |
+| Leve        | 1,168 → 1,206 s   | 16,8 → 16,7 ms | 16,7 → 16,7 ms | 191 → 215 (+24)     | 191 → 215 (+24)      | 191 → 215 (+24)    |
+| Equilibrada | 1,190 → 1,214 s   | 16,7 → 16,8 ms | 16,7 → 16,7 ms | 191 → 215 (+24)     | 191 → 215 (+24)      | 191 → 215 (+24)    |
+| Detalhada   | 1,181 → 1,195 s   | 16,8 → 16,8 ms | 16,8 → 16,8 ms | 189 → 213 (+24)     | 189 → 213 (+24)      | 189 → 213 (+24)    |
 
 O intervalo ficou próximo de 16,7 ms no equipamento de teste. A captura Leve mostra as mesmas aberturas no maciço com a folhagem simplificada. [Medições por execução](performance.json)
 

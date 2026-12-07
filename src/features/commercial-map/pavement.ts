@@ -7,7 +7,13 @@ import type { RoadPhysicalClass } from "./roadGeometry";
 import { subtractConvexPolygon } from "./parkGeometry";
 import { ARVOREDO, ARVOREDO_ID } from "./arvoredoLayout";
 import { arvoredoFloor, arvoredoTileMaterial, floorTransitions } from "./arvoredoPaving";
-import { EAST_AVENUE_PARKING_MARKS, EAST_WALK_FORMER_ASPHALT, EAST_WALK_ID } from "./eastParkWalk";
+import {
+  EAST_AVENUE_PARKING_APRONS,
+  EAST_AVENUE_PARKING_PAINT,
+  EAST_WALK_FORMER_ASPHALT,
+  EAST_WALK_ID,
+} from "./eastParkWalk";
+import gravelUrl from "./assets/east-walk-gravel.webp";
 
 /** Drawing proportions only. The source coordinate system is not measured in metres. */
 export const PAVEMENT = {
@@ -101,6 +107,7 @@ export type PavementTopology = {
   walkCells: Point[][];
   gravelCells: Point[][];
   parkingPaint: Point[][];
+  parkingAprons: Point[][];
   lateralEdges: PavementEdge[];
   connectorCount: number;
 };
@@ -395,19 +402,22 @@ export function derivePavement(entities: readonly MapEntity[]): PavementTopology
   let asphaltCells = [...pavementClipper(simpleCells)(referenceCells), ...simpleCells];
   asphaltCells = clipProtected(pavementClipper(walkCells)(asphaltCells));
   let parkingPaint: Point[][] = [];
+  let parkingAprons: Point[][] = [];
   if (gravelCells.length) {
     asphaltCells = pavementClipper([EAST_WALK_FORMER_ASPHALT])(asphaltCells);
     // Suppress a marking if a future A2 revision moves any part off the asphalt.
     const removeAsphalt = pavementClipper(asphaltCells);
-    parkingPaint = EAST_AVENUE_PARKING_MARKS.filter((mark) =>
-      removeAsphalt([mark]).every((piece) => Math.abs(signedPolygonArea(piece)) < EPSILON),
-    );
+    const onAsphalt = (polygon: Point[]) =>
+      removeAsphalt([polygon]).every((piece) => Math.abs(signedPolygonArea(piece)) < EPSILON);
+    parkingPaint = EAST_AVENUE_PARKING_PAINT.filter(onAsphalt);
+    parkingAprons = EAST_AVENUE_PARKING_APRONS.filter(onAsphalt);
   }
   return {
     asphaltCells,
     walkCells,
     gravelCells,
     parkingPaint,
+    parkingAprons,
     lateralEdges,
     connectorCount: connectors.length,
   };
@@ -418,6 +428,7 @@ function surfaceGeometry(
   elevation: number | ((x: number, z: number) => number),
   textured = false,
   tile = PAVEMENT.grainTile as number,
+  tint?: string,
 ) {
   const positions: number[] = [],
     uvs: number[] = [];
@@ -441,10 +452,16 @@ function surfaceGeometry(
   // The semantic material is also shared with vertex-coloured architecture.
   // Built-in Standard materials have no defaultAttributeValues fallback: an
   // absent colour attribute would read GL's zero and turn asphalt/paint black.
-  geometry.setAttribute(
-    "color",
-    new THREE.Float32BufferAttribute(new Float32Array(positions.length).fill(1), 3),
-  );
+  const colors = new Float32Array(positions.length);
+  if (tint) {
+    const { r, g, b } = new THREE.Color(tint);
+    for (let i = 0; i < colors.length; i += 3) {
+      colors[i] = r;
+      colors[i + 1] = g;
+      colors[i + 2] = b;
+    }
+  } else colors.fill(1);
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   if (textured) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
   return geometry;
@@ -455,7 +472,7 @@ function surfaceGeometry(
 export function createPavement(
   entities: readonly MapEntity[],
   sharedSurfaces?: SurfaceMaterials,
-  options: { openSouthEdgesOf?: ReadonlySet<string> } = {},
+  options: { openSouthEdgesOf?: ReadonlySet<string>; onMaterialReady?: () => void } = {},
 ) {
   const surfaces = sharedSurfaces ?? createSurfaceMaterials();
   const topology = derivePavement(entities);
@@ -509,7 +526,7 @@ export function createPavement(
   );
   const batches = [
     {
-      polygons: topology.asphaltCells,
+      polygons: pavementClipper(topology.parkingAprons)(topology.asphaltCells),
       elevation: PAVEMENT.asphaltElevation,
       material: surfaces.materials.asphalt,
       textured: true,
@@ -534,35 +551,41 @@ export function createPavement(
     mesh.receiveShadow = true;
     group.add(mesh);
   }
+  if (topology.parkingAprons.length) {
+    const geometry = surfaceGeometry(
+      topology.parkingAprons,
+      PAVEMENT.asphaltElevation,
+      true,
+      1.5,
+      "#d9dcdb",
+    );
+    const mesh = new THREE.Mesh(geometry, surfaces.materials.asphalt);
+    mesh.name = "indumoveis-east-parking-aprons";
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    resources.push(geometry);
+  }
   let localTextureBytes = 0;
   if (topology.gravelCells.length) {
-    const size = 64;
-    const pixels = new Uint8Array(size * size * 4);
-    const grain = (x: number, y: number) => {
-      const hash = Math.imul(x + 31, 73856093) ^ Math.imul(y + 17, 19349663);
-      return ((hash ^ (hash >>> 13)) >>> 0) % 31;
-    };
-    for (let y = 0; y < size; y++)
-      for (let x = 0; x < size; x++) {
-        const light = 146 + grain(x >> 1, y >> 1) * 2 + grain(x, y) * 0.5;
-        pixels.set([light, light - 9, light - 23, 255], (y * size + x) * 4);
-      }
-    const texture = new THREE.DataTexture(pixels, size, size, THREE.RGBAFormat);
+    const texture = new THREE.TextureLoader().load(gravelUrl, options.onMaterialReady);
     texture.name = "indumoveis-east-walk-gravel";
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.generateMipmaps = true;
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.needsUpdate = true;
-    const material = new THREE.MeshLambertMaterial({ map: texture });
-    const geometry = surfaceGeometry(topology.gravelCells, PAVEMENT.walkElevation, true, 0.85);
+    texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
+    texture.anisotropy = 4;
+    const material = new THREE.MeshStandardMaterial({
+      color: "#d9dfe9",
+      map: texture,
+      bumpMap: texture,
+      bumpScale: 0.018,
+      roughness: 0.96,
+    });
+    const geometry = surfaceGeometry(topology.gravelCells, PAVEMENT.walkElevation, true, 1.13);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = "indumoveis-east-walk-gravel";
     mesh.receiveShadow = true;
     group.add(mesh);
     resources.push(texture, material, geometry);
-    localTextureBytes += Math.ceil((pixels.byteLength * 4) / 3);
+    localTextureBytes += (384 * 384 * 4 * 4) / 3;
   }
   let curbShoulder: Point[][] = [];
   if (arvoredoCells.length) {

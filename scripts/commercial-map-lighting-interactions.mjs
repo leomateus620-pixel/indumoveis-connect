@@ -43,9 +43,9 @@ async function exercise(mobile) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const activate = (target) => (mobile ? target.tap() : target.click());
   const settings = async () => {
-    if (!(await button("Opções de visualização").isVisible()))
+    if (!(await button(/^(Visualização e camadas|Opções de visualização)$/).isVisible()))
       await activate(button("Mais ações do mapa"));
-    await activate(button("Opções de visualização"));
+    await activate(button(/^(Visualização e camadas|Opções de visualização)$/));
   };
   const lighting = page.getByRole("combobox", { name: "Iluminação" });
   const quality = page.getByRole("combobox", { name: "Qualidade gráfica" });
