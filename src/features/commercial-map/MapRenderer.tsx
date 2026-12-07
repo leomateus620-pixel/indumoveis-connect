@@ -104,6 +104,7 @@ import type {
 } from "./types";
 import { pavilionMarkerScale } from "./pavilionSalesProgress";
 import { createPavement } from "./pavement";
+import { createArvoredo } from "./arvoredo";
 import {
   buildArchitecture,
   getArchitectureDefinition,
@@ -852,6 +853,11 @@ function initializeMapRuntime(
   });
   commercialGroup.add(pavement.group);
   pavement.resources.forEach(track);
+  const arvoredo = createArvoredo();
+  commercialGroup.add(arvoredo.group);
+  diag.textureBytes += arvoredo.textureBytes;
+  solarShadows.includeCasters(arvoredo.group);
+  rollback.push(() => arvoredo.dispose());
   let walkingLayer: ReturnType<typeof createWalkingLayer> | null = null;
   const heightRay = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0), 0, 16);
   const groundMeshes = [...pavement.group.children, ...terrain.group.children];
@@ -1718,6 +1724,7 @@ function initializeMapRuntime(
       vegetation = createVegetation({
         quality: tier,
         additionalPlanting: true,
+        replaceArvoredo: true,
         photoPavilionTree: true,
         parkLotTrees: selectParkLotTrees(
           pavement.topology,
@@ -2417,6 +2424,7 @@ function initializeMapRuntime(
     const lodDistance = camera.position.distanceTo(controls.target);
     architecture.updateLod(lodDistance);
     const lodTarget: Point = [controls.target.x, controls.target.z];
+    arvoredo.updateLod(lodDistance, lodTarget, tier);
     vegetation?.updateLod(lodDistance, lodTarget);
     contextVegetation?.updateLod(lodDistance, lodTarget);
     contextVegetation?.animate(
@@ -3379,6 +3387,7 @@ function initializeMapRuntime(
       surfaces.dispose();
       for (const resource of resources) resource.dispose();
       architecture.dispose();
+      arvoredo.dispose();
       scene.clear();
       renderer.dispose();
       renderer.forceContextLoss();

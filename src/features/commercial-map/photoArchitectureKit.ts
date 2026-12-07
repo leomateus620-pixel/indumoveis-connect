@@ -82,8 +82,16 @@ export interface PhotoBuilder {
  * documented facade. Coordinates are registered drawing units, never metres.
  * Material colours are compensated in linear space against the shared palette;
  * this avoids tinting the photographed grey structure green a second time. */
-export function createPhotoBuilder(entity: MapEntity, h: number, rise: number) {
-  const presentation = getPavilionPresentation(entity)!;
+export function createPhotoBuilder(
+  entity: MapEntity,
+  h: number,
+  rise: number,
+  frontage: Pick<
+    NonNullable<ReturnType<typeof getPavilionPresentation>>,
+    "frontEdge" | "frontNormal"
+  > = getPavilionPresentation(entity)!,
+) {
+  const presentation = frontage;
   const [p, q] = presentation.frontEdge;
   const n = presentation.frontNormal;
   const right: Point = [n[1], -n[0]];

@@ -293,10 +293,13 @@ describe("renderer-owned semantic surface materials", () => {
       (child) => child.name === "floors-contact",
     ) as THREE.Mesh;
     expect(floor.material).toBe((pavement.group.children[1] as THREE.Mesh).material);
-    expect(model.textureBytes + pavement.textureBytes).toBe(0);
-    expect(pavement.resources.every((resource) => resource instanceof THREE.BufferGeometry)).toBe(
-      true,
-    );
+    const localFloor = pavement.group.getObjectByName("indumoveis-arvoredo-pavement") as THREE.Mesh;
+    const localMaterial = localFloor.material as THREE.MeshStandardMaterial;
+    expect(pavement.textureBytes).toBe(87382);
+    expect(model.textureBytes).toBe(0);
+    expect(
+      pavement.resources.filter((resource) => !(resource instanceof THREE.BufferGeometry)),
+    ).toEqual([localMaterial.map, localMaterial]);
     model.dispose();
     pavement.resources.forEach((resource) => resource.dispose());
     expect(materialDisposed).not.toHaveBeenCalled();

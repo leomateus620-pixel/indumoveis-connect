@@ -1,5 +1,6 @@
 import { ENTITIES, type MapEntity, type Point } from "./data/territory";
 import { pointInPolygon, polygonBounds, signedPolygonArea } from "./geometry";
+import { ARVOREDO_ID } from "./arvoredoLayout";
 import { PHOTO_P1_COURTYARD } from "./photoPavilionSetting";
 import { deriveRoadRibbon } from "./roadGeometry";
 import { subtractPolygons } from "./parkGeometry";
@@ -280,7 +281,7 @@ const avenueExtension = roadEntity("imigrantes-frontage", avenue.label, [
   [ab.maxX, ab.maxY],
 ]);
 export const PARK_RENDER_ENTITIES: MapEntity[] = [
-  ...PARK_CORE_ENTITIES.filter((e) => e.kind !== "road"),
+  ...PARK_CORE_ENTITIES.filter((e) => e.kind !== "road" || e.id === ARVOREDO_ID),
   ...PARK_CONTEXT_ROADS,
   ...PARK_CONTEXT_WALKS,
   avenueExtension,

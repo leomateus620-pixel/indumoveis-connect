@@ -6,6 +6,8 @@ import { createPhotoBuilder } from "./photoArchitectureKit";
 import { buildPhotoP3Facade } from "./photoP3Facade";
 import { buildPhotoHallFacade } from "./photoHallFacades";
 import { buildPhotoFrameFacade } from "./photoFrameFacades";
+import { ARVOREDO_FOOD_IDS as FOOD_HALL_IDS } from "./arvoredoLayout";
+import { buildArvoredoFacade } from "./arvoredoFacade";
 import {
   ADMINISTRATIVE_ANNEX_IDS,
   ADMINISTRATIVE_ARTWORK,
@@ -56,12 +58,6 @@ const SUPPORT_PROFILES: Record<string, RoofProfile> = {
   "indumoveis:support:restaurant": "support-gable",
   "indumoveis:support:events": "event-center-hip-lantern",
 };
-const FOOD_HALL_IDS = new Set([
-  "indumoveis:support:cafe",
-  "indumoveis:support:bar",
-  "indumoveis:support:restaurant",
-]);
-
 type Vertex = [number, number, number];
 type RoofSegment = { start: number; end: number; from: number; to: number };
 type Frame = {
@@ -172,8 +168,10 @@ export function getArchitectureDefinition(entity: MapEntity): ArchitectureDefini
               ? 0.035
               : entity.kind === "pavilion"
                 ? 0.11
-                : 0.085);
-  const roofThickness = span * 0.013;
+                : FOOD_HALL_IDS.has(entity.id)
+                  ? 0.057
+                  : 0.085);
+  const roofThickness = FOOD_HALL_IDS.has(entity.id) ? 0.066 : span * 0.013;
   return {
     profile,
     estimated: true,
@@ -522,10 +520,11 @@ export function buildArchitecture(
     const panelOuter = insetPolygon(polygon, definition.wallThickness * 0.12);
     const structuralInner = insetPolygon(polygon, definition.wallThickness * 1.8);
     const photographed = entity.kind === "pavilion";
+    const foodHall = FOOD_HALL_IDS.has(entity.id);
     const administrative = entity.id === ADMINISTRATIVE_CENTRE_ID,
       eventCentre = entity.id === EVENT_CENTRE_ID,
       brickAnnex = ADMINISTRATIVE_ANNEX_IDS.has(entity.id);
-    const foundationTop = photographed ? 0.06 : definition.eaveHeight * 0.095;
+    const foundationTop = photographed || foodHall ? 0.06 : definition.eaveHeight * 0.095;
     const openingTop = definition.eaveHeight * 0.72;
     // The roof fascia occupies this last thickness band. Walls end exactly at
     // its underside instead of competing with it on the same facade plane.
@@ -627,6 +626,7 @@ export function buildArchitecture(
         continue;
       // C1 owns its complete glazed entrance and deep portico on this edge.
       if (eventCentre && Math.max(a[0], b[0]) < frame.width * 0.05) continue;
+      if (foodHall && i === 1) continue;
       const doorHalf = Math.min((span * 0.075) / length, 0.14);
       const entries = localAccesses
         .filter((access) => access.edge === i)
@@ -666,7 +666,6 @@ export function buildArchitecture(
             ["indumoveis:pavilion:8", "indumoveis:pavilion:13"].includes(entity.id) && front;
           // Lateral glazing between piers is described in the C1 reference.
           const eventSide = eventCentre && Math.abs(b[0] - a[0]) > length * 0.94;
-          const foodFront = FOOD_HALL_IDS.has(entity.id) && i === 1;
           const p12Front = entity.id === "indumoveis:pavilion:12" && front;
           const p3Front = entity.id === "indumoveis:pavilion:3" && front;
           const p14Front = entity.id === "indumoveis:pavilion:14" && front;
@@ -677,13 +676,11 @@ export function buildArchitecture(
             Math.abs(worldB[1] - worldA[1]) < Math.abs(worldB[0] - worldA[0]) * 0.1;
           const panel = p12Front || brickAnnex ? localBrick : localWalls;
           const shade = bay % 2 ? "#f0f3f2" : "#ffffff";
-          if (frontRibbon || eventSide || foodFront || p12Front || p3Front || p14Front || p1Side) {
+          if (frontRibbon || eventSide || p12Front || p3Front || p14Front || p1Side) {
             const sill =
-              foundationTop +
-              (wallTop - foundationTop) * (eventSide || foodFront || p3Front ? 0.24 : 0.64);
+              foundationTop + (wallTop - foundationTop) * (eventSide || p3Front ? 0.24 : 0.64);
             const head =
-              foundationTop +
-              (wallTop - foundationTop) * (eventSide || foodFront || p3Front ? 0.78 : 0.82);
+              foundationTop + (wallTop - foundationTop) * (eventSide || p3Front ? 0.78 : 0.82);
             wallPrism(panel, panelP, panelQ, ip, iq, foundationTop, sill, shade);
             wallPrism(panel, panelP, panelQ, ip, iq, head, wallTop, shade);
             const gp = interpolate(panelP, ip, 0.35),
@@ -859,7 +856,12 @@ export function buildArchitecture(
       );
       if (clipped.length < 3) continue;
       const height = (p: Point) => roofHeight(segment, p);
-      polygonSurface(roof, clipped, height, index % 2 ? "#edf2f5" : "#ffffff");
+      polygonSurface(
+        roof,
+        clipped,
+        height,
+        foodHall ? "#e1e0db" : index % 2 ? "#edf2f5" : "#ffffff",
+      );
       polygonSurface(roof, clipped, (p) => height(p) - definition.roofThickness, "#aab2b9", false);
       if (entity.kind === "pavilion") {
         const halfWidth = Math.min(span * 0.012, definition.roofThickness * 0.8),
@@ -1105,10 +1107,29 @@ export function buildArchitecture(
     if (roofGlass.positions.length) roofGroup.add(mesh(roofGlass, "glass", frame));
     roofs.set(entity.id, roofGroup);
     group.add(roofGroup);
-    if (photographed) {
-      const photo = createPhotoBuilder(entity, definition.eaveHeight, definition.roofRise);
+    if (photographed || foodHall) {
+      const frontX = frame.origin[0] + frame.width;
+      const north = frame.origin[1];
+      const south = north + frame.depth;
+      const frontage = foodHall
+        ? {
+            frontEdge: [
+              [frontX, north],
+              [frontX, south],
+            ] as [Point, Point],
+            frontNormal: [1, 0] as Point,
+          }
+        : undefined;
+      const photo = createPhotoBuilder(
+        entity,
+        foodHall ? wallTop : definition.eaveHeight,
+        definition.roofRise,
+        frontage,
+      );
+
       const pavilion = Number(entity.id.split(":").at(-1));
-      if (pavilion === 3) buildPhotoP3Facade(photo.builder);
+      if (foodHall) buildArvoredoFacade(photo.builder, north, south);
+      else if (pavilion === 3) buildPhotoP3Facade(photo.builder);
       else if (pavilion === 1 || pavilion === 14) buildPhotoFrameFacade(photo.builder, pavilion);
       else if (pavilion === 8 || pavilion === 13 || pavilion === 12)
         buildPhotoHallFacade(photo.builder, pavilion);

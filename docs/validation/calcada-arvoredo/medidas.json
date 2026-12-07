@@ -1,0 +1,960 @@
+{
+  "antes": {
+    "conditions": {
+      "os": "darwin 25.6.0",
+      "cpu": "Apple M5",
+      "logicalCores": 10,
+      "systemMemoryGiB": 16,
+      "renderer": "host GPU requested; inspect renderer evidence",
+      "authAndData": "Local intercepted fixtures, active edition, zero persisted commercial spaces. No production session or database mutation.",
+      "physicalDevices": "Automated local host browser; no physical Android/iPhone or manual touch/trackpad validation",
+      "usabilityParticipants": "None; scripted objective journeys only",
+      "httpCache": "Disabled by Playwright request routing; warm means SPA/module reentry in the same document, not a cached HTTP load",
+      "browser": "158.0.8127.108"
+    },
+    "views": {
+      "superior": [
+        [
+          75,
+          34,
+          25
+        ],
+        [
+          61,
+          38
+        ]
+      ],
+      "brasil": [
+        [
+          69,
+          13,
+          11.5
+        ],
+        [
+          62,
+          36
+        ]
+      ],
+      "aerea": [
+        [
+          75,
+          24,
+          24
+        ],
+        [
+          62,
+          38
+        ]
+      ]
+    },
+    "street": {
+      "portico": [
+        [
+          70.6,
+          1.78,
+          44.3
+        ],
+        [
+          62,
+          1.85,
+          43.2
+        ]
+      ],
+      "arvore": [
+        [
+          70.45,
+          1.65,
+          34.9
+        ],
+        [
+          62,
+          1.68,
+          37.5
+        ]
+      ],
+      "bancos": [
+        [
+          70.2,
+          1.7,
+          32.5
+        ],
+        [
+          59.5,
+          1.68,
+          30.2
+        ]
+      ],
+      "retorno": [
+        [
+          66.9,
+          2.22,
+          51.9
+        ],
+        [
+          60.2,
+          2.11,
+          37.9
+        ]
+      ]
+    },
+    "output": [
+      {
+        "key": "desktop-detailed-aerea",
+        "position": [
+          75,
+          34,
+          25
+        ],
+        "target": [
+          61,
+          38
+        ],
+        "calls": 83,
+        "triangles": 390274,
+        "textures": 28,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1165,
+        "tier": "detailed"
+      },
+      {
+        "key": "cruzamento",
+        "position": [
+          69,
+          13,
+          11.500000000000007
+        ],
+        "target": [
+          62,
+          36
+        ],
+        "calls": 130,
+        "triangles": 440774,
+        "textures": 28,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1165,
+        "tier": "detailed"
+      },
+      {
+        "key": "desktop-detailed",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "desktop-balanced-aerea",
+        "position": [
+          75,
+          34,
+          25
+        ],
+        "target": [
+          61,
+          38
+        ],
+        "calls": 85,
+        "triangles": 378934,
+        "textures": 25,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1134,
+        "tier": "balanced"
+      },
+      {
+        "key": "desktop-balanced",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999727
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "desktop-light-aerea",
+        "position": [
+          75,
+          34,
+          25
+        ],
+        "target": [
+          61,
+          38
+        ],
+        "calls": 85,
+        "triangles": 360430,
+        "textures": 25,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1148.5,
+        "tier": "light"
+      },
+      {
+        "key": "desktop-light",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "celular-detailed-aerea",
+        "position": [
+          75,
+          24,
+          24
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 60,
+        "triangles": 340532,
+        "textures": 28,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1150.2999999970198,
+        "tier": "detailed"
+      },
+      {
+        "key": "celular-detailed",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.800000000000182
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "celular-balanced-aerea",
+        "position": [
+          75,
+          24,
+          24
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 62,
+        "triangles": 339716,
+        "textures": 25,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1150.7000000029802,
+        "tier": "balanced"
+      },
+      {
+        "key": "celular-balanced",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999727
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "celular-light-aerea",
+        "position": [
+          75,
+          24,
+          24
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 62,
+        "triangles": 337988,
+        "textures": 25,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1156,
+        "tier": "light"
+      },
+      {
+        "key": "celular-light",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000273
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.800000000000182
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "vertical",
+        "position": [
+          62.200000000000024,
+          34.5,
+          36.199999999999754
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 68,
+        "triangles": 358324,
+        "textures": 28,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1168.5,
+        "tier": "detailed"
+      }
+    ],
+    "errors": []
+  },
+  "depois": {
+    "conditions": {
+      "os": "darwin 25.6.0",
+      "cpu": "Apple M5",
+      "logicalCores": 10,
+      "systemMemoryGiB": 16,
+      "renderer": "host GPU requested; inspect renderer evidence",
+      "authAndData": "Local intercepted fixtures, active edition, zero persisted commercial spaces. No production session or database mutation.",
+      "physicalDevices": "Automated local host browser; no physical Android/iPhone or manual touch/trackpad validation",
+      "usabilityParticipants": "None; scripted objective journeys only",
+      "httpCache": "Disabled by Playwright request routing; warm means SPA/module reentry in the same document, not a cached HTTP load",
+      "browser": "158.0.8127.108"
+    },
+    "views": {
+      "superior": [
+        [
+          75,
+          34,
+          25
+        ],
+        [
+          61,
+          38
+        ]
+      ],
+      "brasil": [
+        [
+          69,
+          13,
+          11.5
+        ],
+        [
+          62,
+          36
+        ]
+      ],
+      "aerea": [
+        [
+          75,
+          24,
+          24
+        ],
+        [
+          62,
+          38
+        ]
+      ]
+    },
+    "street": {
+      "portico": [
+        [
+          70.6,
+          1.78,
+          44.3
+        ],
+        [
+          62,
+          1.85,
+          43.2
+        ]
+      ],
+      "arvore": [
+        [
+          70.45,
+          1.65,
+          34.9
+        ],
+        [
+          62,
+          1.68,
+          37.5
+        ]
+      ],
+      "bancos": [
+        [
+          70.2,
+          1.7,
+          32.5
+        ],
+        [
+          59.5,
+          1.68,
+          30.2
+        ]
+      ],
+      "retorno": [
+        [
+          66.9,
+          2.22,
+          51.9
+        ],
+        [
+          60.2,
+          2.11,
+          37.9
+        ]
+      ]
+    },
+    "output": [
+      {
+        "key": "desktop-detailed-aerea",
+        "position": [
+          75,
+          34,
+          25
+        ],
+        "target": [
+          61,
+          38
+        ],
+        "calls": 95,
+        "triangles": 409866,
+        "textures": 33,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 2302.5,
+        "tier": "detailed"
+      },
+      {
+        "key": "cruzamento",
+        "position": [
+          69,
+          13,
+          11.500000000000007
+        ],
+        "target": [
+          62,
+          36
+        ],
+        "calls": 142,
+        "triangles": 460366,
+        "textures": 33,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 2302.5,
+        "tier": "detailed"
+      },
+      {
+        "key": "vertical",
+        "position": [
+          62.200000000000024,
+          34.5,
+          36.199999999999754
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 80,
+        "triangles": 377916,
+        "textures": 33,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 2302.5,
+        "tier": "detailed"
+      },
+      {
+        "key": "desktop-detailed",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "desktop-balanced-aerea",
+        "position": [
+          75,
+          34,
+          25
+        ],
+        "target": [
+          61,
+          38
+        ],
+        "calls": 95,
+        "triangles": 395964,
+        "textures": 29,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1323.5,
+        "tier": "balanced"
+      },
+      {
+        "key": "desktop-balanced",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.799999999999272
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "desktop-light-aerea",
+        "position": [
+          75,
+          34,
+          25
+        ],
+        "target": [
+          61,
+          38
+        ],
+        "calls": 95,
+        "triangles": 377460,
+        "textures": 29,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1183.6000000014901,
+        "tier": "light"
+      },
+      {
+        "key": "desktop-light",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "celular-detailed-aerea",
+        "position": [
+          75,
+          24,
+          24
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 71,
+        "triangles": 358444,
+        "textures": 33,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1184.8999999985099,
+        "tier": "detailed"
+      },
+      {
+        "key": "celular-detailed",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.700000000000728
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "celular-balanced-aerea",
+        "position": [
+          75,
+          24,
+          24
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 73,
+        "triangles": 357604,
+        "textures": 29,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1168.7000000029802,
+        "tier": "balanced"
+      },
+      {
+        "key": "celular-balanced",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999727
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.700000000000728
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      },
+      {
+        "key": "celular-light-aerea",
+        "position": [
+          75,
+          24,
+          24
+        ],
+        "target": [
+          62,
+          38
+        ],
+        "calls": 71,
+        "triangles": 353338,
+        "textures": 29,
+        "dpr": 1,
+        "failures": [],
+        "readyAt": 1165.9000000059605,
+        "tier": "light"
+      },
+      {
+        "key": "celular-light",
+        "timings": [
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999727
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.800000000000182
+          },
+          {
+            "median": 16.699999999999818,
+            "p95": 16.799999999999272
+          },
+          {
+            "median": 16.69999999999891,
+            "p95": 16.800000000000182
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        }
+      }
+    ],
+    "errors": []
+  },
+  "build": {
+    "antes": {
+      "clientJavaScriptGzip": 855684,
+      "rendererJavaScriptGzip": 40926
+    },
+    "depois": {
+      "clientJavaScriptGzip": 864099,
+      "rendererJavaScriptGzip": 46232
+    },
+    "newBitmapDownloads": 0,
+    "newEstimatedMippedTextureBytes": 786433
+  },
+  "selecao": [
+    {
+      "key": "desktop-detailed",
+      "picked": "indumoveis:road:arvoredo"
+    },
+    {
+      "key": "desktop-detailed",
+      "picked": "indumoveis:support:cafe"
+    },
+    {
+      "key": "desktop-detailed",
+      "picked": "indumoveis:support:bar"
+    },
+    {
+      "key": "desktop-detailed",
+      "picked": "indumoveis:support:restaurant"
+    },
+    {
+      "key": "desktop-detailed",
+      "picked": "indumoveis:external:lot:43"
+    },
+    {
+      "key": "celular-detailed",
+      "picked": "indumoveis:road:arvoredo"
+    },
+    {
+      "key": "celular-detailed",
+      "picked": "indumoveis:support:cafe"
+    },
+    {
+      "key": "celular-detailed",
+      "picked": "indumoveis:support:bar"
+    },
+    {
+      "key": "celular-detailed",
+      "picked": "indumoveis:support:restaurant"
+    },
+    {
+      "key": "celular-detailed",
+      "picked": "indumoveis:external:lot:43"
+    }
+  ],
+  "aberturaAlternada": {
+    "antes": [
+      {
+        "readyAt": 1183,
+        "essentialProgramsPreparationMs": 41.600000001490116,
+        "contextCount": 1
+      },
+      {
+        "readyAt": 1168.1000000014901,
+        "essentialProgramsPreparationMs": 35,
+        "contextCount": 1
+      },
+      {
+        "readyAt": 1178.8000000044703,
+        "essentialProgramsPreparationMs": 34,
+        "contextCount": 1
+      }
+    ],
+    "depois": [
+      {
+        "readyAt": 1199.6000000014901,
+        "essentialProgramsPreparationMs": 44.79999999701977,
+        "contextCount": 1
+      },
+      {
+        "readyAt": 1218.3999999985099,
+        "essentialProgramsPreparationMs": 44,
+        "contextCount": 1
+      },
+      {
+        "readyAt": 1202,
+        "essentialProgramsPreparationMs": 46,
+        "contextCount": 1
+      }
+    ]
+  }
+}

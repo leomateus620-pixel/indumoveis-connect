@@ -8,6 +8,7 @@ import { DAYLIGHT } from "./daylight";
 import type { ParkLotTree } from "./parkLotPlanting";
 import { TERRAIN } from "./terrain";
 import { PARK_VEGETATION } from "./visualTheme";
+import { isWithinArvoredo } from "./arvoredoLayout";
 
 export { CONTEXT_WOODLAND } from "./contextPlanting";
 
@@ -157,7 +158,7 @@ function createLeafAtlasPixels(size: number) {
   return pixels;
 }
 
-function leafAtlas() {
+export function createLeafAtlas() {
   const size = VEGETATION.leafAtlasSize;
   leafAtlasPixels ??= createLeafAtlasPixels(size);
   const texture = new THREE.DataTexture(leafAtlasPixels, size, size, THREE.RGBAFormat);
@@ -184,6 +185,7 @@ export function createVegetation(
     photoPavilionTree?: boolean;
     /** Registered positions with validated footprint clearance. */
     parkLotTrees?: readonly ParkLotTree[];
+    replaceArvoredo?: boolean;
     /** Defined (including []) replaces internal planting for a separate context
      * instance. It never appends trees to the commercial audit or inventory. */
     contextPlanting?: readonly ContextPlanting[];
@@ -243,10 +245,10 @@ export function createVegetation(
           ...auditPlanting(undefined, options.additionalPlanting !== false),
           ...photographicTrees,
           ...parkLotTrees,
-        ];
+        ].filter(({ world }) => !options.replaceArvoredo || !isWithinArvoredo(world));
     const additional = plantingAudit.filter((record) => record.origin === "satellite-crown"),
       points = plantingAudit.map((record) => record.world);
-    const texture = own(leafAtlas());
+    const texture = own(createLeafAtlas());
     const leavesMaterial = own(
       new THREE.MeshLambertMaterial({
         map: texture,
