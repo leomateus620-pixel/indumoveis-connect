@@ -496,7 +496,10 @@ const roads: MapEntity[] = [
     "Calçada do Arvoredo",
     rect(555.8, 262.2, 661.08, 514.3),
     "Café / Mostra · passeio",
-    { notes: "Passeio, não área comercial; jardim esquemático simplificado." },
+    {
+      notes:
+        "Passeio do parque com arborização, bancos cobertos e pórtico de madeira. Referência de circulação.",
+    },
   ),
   entity(
     "road:east-walk-upper",

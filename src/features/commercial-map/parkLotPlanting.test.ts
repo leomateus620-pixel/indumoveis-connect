@@ -11,16 +11,18 @@ import {
   PARK_CONTEXT_WALKS,
   PARK_RENDER_ENTITIES,
 } from "./permanentParkLayout";
+import { isWithinArvoredo } from "./arvoredoLayout";
 import { auditPlanting } from "./planting";
 
 describe("aerial-reference planting in and around the commercial blocks", () => {
   const topology = derivePavement(PARK_RENDER_ENTITIES);
+  const remainingTrees = PARK_LOT_TREES.filter(({ world }) => !isWithinArvoredo(world));
   const ground = derivePavilionGround(PARK_RENDER_ENTITIES);
   const { concrete } = deriveParkDetails(PARK_RENDER_ENTITIES, ground);
 
   it("fits every authored centre and crown on the same geometry as the 3D renderer", () => {
     const trees = selectParkLotTrees(topology, ground, concrete);
-    expect(trees).toEqual(PARK_LOT_TREES);
+    expect(trees).toEqual(remainingTrees);
     expect(new Set(trees.map(({ id }) => id)).size).toBe(trees.length);
     expect(new Set(trees.map(({ form }) => form))).toEqual(
       new Set(["broadleaf", "upright", "spreading"]),
@@ -95,7 +97,7 @@ describe("aerial-reference planting in and around the commercial blocks", () => 
       [edge, z + 0.2],
     ];
     expect(boundaryDistance(tree.world, patch)).toBeLessThan(0);
-    const expected = PARK_LOT_TREES.filter(({ id }) => id !== tree.id);
+    const expected = remainingTrees.filter(({ id }) => id !== tree.id);
     expect(
       selectParkLotTrees(
         { ...topology, asphaltCells: [...topology.asphaltCells, patch] },

@@ -1,9 +1,12 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { MapEntity, Point } from "./data/territory";
 import { pointInPolygon, polygonBounds, signedPolygonArea } from "./geometry";
 import { createSurfaceMaterials, type SurfaceMaterials } from "./surfaceMaterials";
 import type { RoadPhysicalClass } from "./roadGeometry";
 import { subtractConvexPolygon } from "./parkGeometry";
+import { ARVOREDO, ARVOREDO_ID } from "./arvoredoLayout";
+import { arvoredoFloor, arvoredoTileMaterial, floorTransitions } from "./arvoredoPaving";
 
 /** Drawing proportions only. The source coordinate system is not measured in metres. */
 export const PAVEMENT = {
@@ -392,7 +395,12 @@ export function derivePavement(entities: readonly MapEntity[]): PavementTopology
   };
 }
 
-function surfaceGeometry(polygons: readonly Point[][], elevation: number, textured = false) {
+function surfaceGeometry(
+  polygons: readonly Point[][],
+  elevation: number | ((x: number, z: number) => number),
+  textured = false,
+  tile = PAVEMENT.grainTile as number,
+) {
   const positions: number[] = [],
     uvs: number[] = [];
   for (const polygon of polygons) {
@@ -405,8 +413,8 @@ function surfaceGeometry(polygons: readonly Point[][], elevation: number, textur
       const crossY = -cross(subtract(points[1], points[0]), subtract(points[2], points[0]));
       if (crossY < 0) [points[1], points[2]] = [points[2], points[1]];
       for (const [x, y] of points) {
-        positions.push(x, elevation, y);
-        if (textured) uvs.push(x / PAVEMENT.grainTile, y / PAVEMENT.grainTile);
+        positions.push(x, typeof elevation === "number" ? elevation : elevation(x, y), y);
+        if (textured) uvs.push(x / tile, y / tile);
       }
     }
   }
@@ -424,7 +432,7 @@ function surfaceGeometry(polygons: readonly Point[][], elevation: number, textur
   return geometry;
 }
 
-/** Exactly three visible batches. Source-road selection/picking remains with the
+/** Visible batches own disjoint surfaces. Source-road selection/picking remains with the
  * renderer and its original entities; these derived meshes never own an ID. */
 export function createPavement(
   entities: readonly MapEntity[],
@@ -457,6 +465,30 @@ export function createPavement(
       [b[0] + inward[0] * width, b[1] + inward[1] * width],
       [a[0] + inward[0] * width, a[1] + inward[1] * width],
     ]);
+  const walk = entities.find((entity) => entity.id === ARVOREDO_ID);
+  const splitAt = (axis: 0 | 1, cut: number, keepAbove: boolean) => (polygon: Point[]) =>
+    polygon.flatMap((a, i) => {
+      const b = polygon[(i + 1) % polygon.length];
+      const inside = keepAbove ? a[axis] >= cut : a[axis] <= cut;
+      const nextInside = keepAbove ? b[axis] >= cut : b[axis] <= cut;
+      return [
+        ...(inside ? [a] : []),
+        ...(inside !== nextInside
+          ? [interpolate(a, b, (cut - a[axis]) / (b[axis] - a[axis]))]
+          : []),
+      ];
+    });
+  const arvoredoCells = walk
+    ? topology.walkCells
+        .map(splitAt(0, ARVOREDO.back, true))
+        .map(splitAt(0, ARVOREDO.front, false))
+        .map(splitAt(1, ARVOREDO.brasil, true))
+        .map(splitAt(1, ARVOREDO.end, false))
+        .filter((cell) => cell.length >= 3 && Math.abs(signedPolygonArea(cell)) > EPSILON)
+    : [];
+  const regularWalk = walk
+    ? pavementClipper([walk.polygon])(topology.walkCells)
+    : topology.walkCells;
   const batches = [
     {
       polygons: topology.asphaltCells,
@@ -465,7 +497,7 @@ export function createPavement(
       textured: true,
     },
     {
-      polygons: topology.walkCells,
+      polygons: regularWalk,
       elevation: PAVEMENT.walkElevation,
       material: surfaces.materials.concrete,
       textured: true,
@@ -484,10 +516,61 @@ export function createPavement(
     mesh.receiveShadow = true;
     group.add(mesh);
   }
+  let localTextureBytes = 0;
+  let curbShoulder: Point[][] = [];
+  if (arvoredoCells.length) {
+    // A2 leaves a narrow unclassified strip at the V1 curb. Fill it up to
+    // the existing asphalt edge, without extending any road or source polygon.
+    const { front, brasil, back, end } = ARVOREDO;
+    const shoulderCandidates: Point[][] = [
+      [
+        [back, brasil - 0.59],
+        [front, brasil - 0.59],
+        [front, brasil],
+        [back, brasil],
+      ],
+      [
+        [front, brasil],
+        [front + 0.45, brasil],
+        [front + 0.45, end],
+        [front, end],
+      ],
+    ];
+    const occupied = [
+      ...topology.asphaltCells,
+      ...topology.walkCells,
+      ...entities
+        .filter(
+          (entity) =>
+            entity.kind === "lot" || entity.kind === "support" || entity.kind === "pavilion",
+        )
+        .flatMap(triangulateSurface),
+    ];
+    curbShoulder = pavementClipper(occupied)(shoulderCandidates);
+    let slabs = arvoredoCells;
+    for (const axis of [0, 1] as const)
+      for (const cut of axis === 0 ? floorTransitions.x : floorTransitions.z)
+        slabs = slabs
+          .flatMap((cell) => [splitAt(axis, cut, false)(cell), splitAt(axis, cut, true)(cell)])
+          .filter((cell) => cell.length >= 3 && Math.abs(signedPolygonArea(cell)) > EPSILON);
+    const { texture, material, textureBytes } = arvoredoTileMaterial();
+    const deck = surfaceGeometry(slabs, arvoredoFloor, true, 0.7);
+    const shoulder = surfaceGeometry(curbShoulder, -0.023, true, 0.7);
+    const geometry = mergeGeometries([deck, shoulder]);
+    deck.dispose();
+    shoulder.dispose();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = "indumoveis-arvoredo-pavement";
+    mesh.receiveShadow = true;
+    geometry.computeBoundingBox();
+    group.add(mesh);
+    resources.push(geometry, texture, material);
+    localTextureBytes = textureBytes;
+  }
   return {
     group,
     resources,
-    topology,
-    textureBytes: sharedSurfaces ? 0 : surfaces.textureBytes,
+    topology: { ...topology, walkCells: [...topology.walkCells, ...curbShoulder] },
+    textureBytes: (sharedSurfaces ? 0 : surfaces.textureBytes) + localTextureBytes,
   };
 }
