@@ -97,3 +97,13 @@ export const SALES_MAP_COLORS = {
   sold: SOLD_MARKER.plate,
   check: "#fffdf9",
 } as const;
+
+export const MAP_CONTROL_COLORS = {
+  wine: "#481a2a",
+  ruby: "#9b2d44",
+  rubyDeep: "#6d1d35",
+  rim: "#d5a0a9",
+  glassTint: "#64304a92",
+  glassShade: "#451e36a8",
+  ink: "#fff7f3",
+} as const;

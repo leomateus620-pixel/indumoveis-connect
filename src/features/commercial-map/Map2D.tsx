@@ -140,10 +140,8 @@ function sceneLabel(entity: MapEntity) {
   return entity.label;
 }
 function labelRotation(entity: MapEntity) {
-  if (entity.kind !== "road") return undefined;
-  return roadCorridors.get(entity.id)?.vertical
-    ? `rotate(-90 ${entity.anchor[0]} ${entity.anchor[1]})`
-    : undefined;
+  const corridor = roadCorridors.get(entity.id);
+  return corridor?.vertical ? `rotate(-90 ${corridor.anchor[0]} ${corridor.anchor[1]})` : undefined;
 }
 
 function physicalSurfacePath(surface: MapEntity & { holes?: Point[][] }) {
@@ -946,8 +944,16 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
             className={`im-map-entity im-map-${entity.kind} ${props.selectedId === entity.id ? "is-selected" : ""}`}
           >
             <text
-              x={(lotAnchors.get(entity.id) ?? entity.anchor)[0]}
-              y={(lotAnchors.get(entity.id) ?? entity.anchor)[1]}
+              x={
+                (lotAnchors.get(entity.id) ??
+                  roadCorridors.get(entity.id)?.anchor ??
+                  entity.anchor)[0]
+              }
+              y={
+                (lotAnchors.get(entity.id) ??
+                  roadCorridors.get(entity.id)?.anchor ??
+                  entity.anchor)[1]
+              }
               textAnchor="middle"
               dominantBaseline="central"
               className={entity.kind === "lot" ? "im-lot-number" : ""}

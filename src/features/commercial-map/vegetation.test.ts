@@ -6,6 +6,7 @@ import { pointInPolygon } from "./geometry";
 import { createVegetation, VEGETATION, CONTEXT_WOODLAND } from "./vegetation";
 import { auditPlanting, derivePresentationPlanting, distanceToPolygon, PLANTING } from "./planting";
 import { selectParkLotTrees } from "./parkLotPlanting";
+import { getRegisteredParkWoodland } from "./parkPlanting";
 import { PARK_RENDER_ENTITIES } from "./permanentParkLayout";
 import { derivePavement } from "./pavement";
 import { derivePavilionGround } from "./pavilionGround";
@@ -310,6 +311,45 @@ describe("organic instanced planting", () => {
     });
     expect(() => createVegetation()).toThrow(failure);
     expect(lifecycle.created.every((record) => record.disposals === 1)).toBe(true);
+  });
+
+  it("grounds the east crowns and their shadows once and retains every crown in light quality", () => {
+    const east = getRegisteredParkWoodland().filter(
+      ({ canopyHeight }) => canopyHeight !== undefined,
+    );
+    const elevationAt = vi.fn(([x]: readonly [number, number]) => (x < 185 ? -0.15 : -0.18));
+    const model = createVegetation({ contextPlanting: east, contextGroundHeight: elevationAt });
+    try {
+      expect(model.metadata.maximumHeight).toBeCloseTo(
+        Math.max(...east.map(({ canopyHeight }) => canopyHeight!)),
+      );
+      for (const family of ["tree-wood", "tree-near", "tree-far"])
+        expect(centres(model, family)).toHaveLength(east.length);
+
+      const shadows = meshes(model).find((mesh) => mesh.name === "tree-contact")!;
+      const matrix = new THREE.Matrix4();
+      east.forEach(({ world }, index) => {
+        shadows.getMatrixAt(index, matrix);
+        expect(matrix.elements[13]).toBeCloseTo((world[0] < 185 ? -0.15 : -0.18) + 0.004);
+        shadows.getMatrixAt(index + east.length, matrix);
+        expect(matrix.elements[13]).toBeCloseTo(
+          (matrix.elements[12] < 185 ? -0.15 : -0.18) + 0.004,
+        );
+      });
+      expect(elevationAt).toHaveBeenCalledTimes(east.length * 2);
+
+      model.setQuality("light");
+      model.updateLod(360, [200, 61]);
+      const foliage = meshes(model).filter(
+        (mesh) => mesh.name.startsWith("tree-far") && mesh.visible,
+      );
+      expect(foliage.reduce((trees, mesh) => trees + mesh.count, 0)).toBe(east.length);
+      expect(shadows.count).toBe(east.length * 2);
+      expect(elevationAt).toHaveBeenCalledTimes(east.length * 2);
+      expect(model.metadata.textureMaps).toBe(2);
+    } finally {
+      model.dispose();
+    }
   });
 
   it("creates an isolated external instance while preserving thirty internal audited trees and independently owned resources", () => {

@@ -1,5 +1,6 @@
 import { ENTITIES, type MapEntity, type Point } from "./data/territory";
 import { pointInPolygon, polygonBounds, signedPolygonArea } from "./geometry";
+import { EAST_WALK_GRAVEL, EAST_WALK_ID } from "./eastParkWalk";
 import { ARVOREDO_ID } from "./arvoredoLayout";
 import { PHOTO_P1_COURTYARD } from "./photoPavilionSetting";
 import { deriveRoadRibbon } from "./roadGeometry";
@@ -264,9 +265,14 @@ export const PARK_CONTEXT_ROADS: MapEntity[] = [
     notes: repair.condition,
   })),
 ];
-export const PARK_CONTEXT_WALKS: MapEntity[] = [...sourceRoads, ...accessRoads].filter((e) =>
-  e.id.includes(":walk:"),
-);
+export const PARK_CONTEXT_WALKS: MapEntity[] = [
+  ...[...sourceRoads, ...accessRoads].filter((e) => e.id.includes(":walk:")),
+  ...EAST_WALK_GRAVEL.map(({ side, polygon }) => ({
+    ...roadEntity(`${EAST_WALK_ID}:${side}`, "Passeio Setor Leste · brita", polygon, true),
+    source: "Topologia A2 e vista aérea do Passeio Setor Leste",
+    notes: "Passagem lateral em brita ao lado do canteiro com bancos.",
+  })),
+];
 // The public Imigrantes frontage has the same physical owner as the existing
 // avenue: extend that surface east to the documented Nations mouth. It is not
 // another independently drawn avenue or an excluded parking lot.

@@ -484,7 +484,7 @@ async function auxiliary(page, name) {
   await direct.click();
 }
 async function profile(page, tier) {
-  await auxiliary(page, "Opções de visualização");
+  await auxiliary(page, /^(Visualização e camadas|Opções de visualização)$/);
   await page.getByRole("combobox", { name: "Qualidade gráfica", exact: true }).selectOption(tier);
   await page.getByRole("button", { name: "Fechar menu", exact: true }).click();
   await page.waitForFunction((tier) => window.__indumoveisMap?.tier === tier, tier);
@@ -922,7 +922,7 @@ async function automaticStress() {
       null,
       { timeout: 30000 },
     );
-  await auxiliary(page, "Opções de visualização");
+  await auxiliary(page, /^(Visualização e camadas|Opções de visualização)$/);
   await page.getByRole("combobox", { name: "Qualidade gráfica", exact: true }).selectOption("auto");
   await page.getByRole("button", { name: "Fechar menu", exact: true }).click();
   await idle(page);
@@ -1469,7 +1469,7 @@ async function softwareProfileRestoration() {
     await select(page, "70", "Lote 70");
     const before = await idle(page);
     assert.equal(before.realism.softwareRasterizer, true);
-    await auxiliary(page, "Opções de visualização");
+    await auxiliary(page, /^(Visualização e camadas|Opções de visualização)$/);
     await page
       .getByRole("combobox", { name: "Qualidade gráfica", exact: true })
       .selectOption("light");
@@ -1480,7 +1480,7 @@ async function softwareProfileRestoration() {
     assert.equal(manual.instance, before.instance);
     assert.equal(manual.lastSelectedId, "indumoveis:external:lot:70");
     assert(manual.bufferPixels > before.bufferPixels, "Manual profile did not restore full buffer");
-    await auxiliary(page, "Opções de visualização");
+    await auxiliary(page, /^(Visualização e camadas|Opções de visualização)$/);
     await page
       .getByRole("combobox", { name: "Qualidade gráfica", exact: true })
       .selectOption("auto");

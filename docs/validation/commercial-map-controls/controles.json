@@ -1,0 +1,209 @@
+{
+  "conditions": {
+    "os": "darwin 25.6.0",
+    "cpu": "Apple M5",
+    "logicalCores": 10,
+    "systemMemoryGiB": 16,
+    "renderer": "host GPU requested; inspect renderer evidence",
+    "authAndData": "Local intercepted fixtures, active edition, zero persisted commercial spaces. No production session or database mutation.",
+    "physicalDevices": "Automated local host browser; no physical Android/iPhone or manual touch/trackpad validation",
+    "rendererAssets": ["/assets/MapRenderer-Lo7vqd8y.js"],
+    "optionalContextAssets": ["/assets/urbanContext-Dx13d_U1.js"],
+    "usabilityParticipants": "None; scripted objective journeys only",
+    "httpCache": "Disabled by Playwright request routing; warm means SPA/module reentry in the same document, not a cached HTTP load",
+    "browser": "158.0.8127.108",
+    "gpu": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "gpuTimerQueryAvailable": true,
+      "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+    },
+    "cpuThrottling": 4
+  },
+  "checks": [
+    "Modo de venda, largura do carrinho, explicação, caminhada e foco",
+    "Vistas, câmera, seção de camadas, opções e posição preservada",
+    "Ajuda com ficha, setas, Escape, tela cheia e canvas preservado",
+    "Toque emulado, pinça, ficha expandida, 320 px e planta 2D"
+  ],
+  "layouts": [
+    {
+      "scenario": "desktop-menu-recolhido",
+      "width": 1440,
+      "headerWidth": 1368,
+      "headerScrollWidth": 1368,
+      "pageScrollWidth": 1440,
+      "dockWidth": 636.3125,
+      "offset": 0,
+      "dockStyle": "blur(6px) saturate(1.16) brightness(0.76)",
+      "actionWidths": [172, 146, 44]
+    },
+    {
+      "scenario": "desktop-menu-aberto",
+      "width": 1440,
+      "headerWidth": 1184,
+      "headerScrollWidth": 1184,
+      "pageScrollWidth": 1440,
+      "dockWidth": 636.3125,
+      "offset": 0,
+      "dockStyle": "blur(6px) saturate(1.16) brightness(0.76)",
+      "actionWidths": [172, 146, 44]
+    },
+    {
+      "scenario": "desktop-ficha",
+      "width": 1440,
+      "headerWidth": 1368,
+      "headerScrollWidth": 1368,
+      "pageScrollWidth": 1440,
+      "dockWidth": 636.3125,
+      "offset": 0,
+      "dockStyle": "blur(6px) saturate(1.16) brightness(0.76)",
+      "actionWidths": [172, 146, 44]
+    },
+    {
+      "scenario": "tela-cheia",
+      "width": 1440,
+      "headerWidth": 1440,
+      "headerScrollWidth": 1440,
+      "pageScrollWidth": 1440,
+      "dockWidth": 636.3125,
+      "offset": 0,
+      "dockStyle": "blur(6px) saturate(1.16) brightness(0.76)",
+      "actionWidths": [172, 146, 44]
+    },
+    {
+      "scenario": "toque-390",
+      "width": 390,
+      "headerWidth": 390,
+      "headerScrollWidth": 390,
+      "pageScrollWidth": 390,
+      "dockWidth": 289,
+      "offset": 0,
+      "dockStyle": "blur(6px) saturate(1.16) brightness(0.76)",
+      "actionWidths": [44, 133, 44]
+    },
+    {
+      "scenario": "toque-390-com-ficha",
+      "width": 390,
+      "headerWidth": 390,
+      "headerScrollWidth": 390,
+      "pageScrollWidth": 390,
+      "dockWidth": 289,
+      "offset": 0,
+      "dockStyle": "blur(6px) saturate(1.16) brightness(0.76)",
+      "actionWidths": [44, 133, 44]
+    },
+    {
+      "scenario": "toque-320",
+      "width": 320,
+      "headerWidth": 320,
+      "headerScrollWidth": 320,
+      "pageScrollWidth": 320,
+      "dockWidth": 295,
+      "offset": 0,
+      "dockStyle": "none",
+      "actionWidths": [44, 44, 44]
+    }
+  ],
+  "measurements": [
+    {
+      "run": 1,
+      "finish": "glass",
+      "orbit": {
+        "frames": 145,
+        "p50Ms": 16.699999999999818,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 217
+      },
+      "zoom": {
+        "frames": 145,
+        "p50Ms": 16.699999999999818,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 205
+      }
+    },
+    {
+      "run": 2,
+      "finish": "opaque",
+      "orbit": {
+        "frames": 144,
+        "p50Ms": 16.69999999999891,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 217
+      },
+      "zoom": {
+        "frames": 145,
+        "p50Ms": 16.69999999999891,
+        "p95Ms": 16.799999999999272,
+        "drawCalls": 205
+      }
+    },
+    {
+      "run": 3,
+      "finish": "opaque",
+      "orbit": {
+        "frames": 145,
+        "p50Ms": 16.69999999999891,
+        "p95Ms": 16.799999999999272,
+        "drawCalls": 217
+      },
+      "zoom": {
+        "frames": 145,
+        "p50Ms": 16.69999999999891,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 205
+      }
+    },
+    {
+      "run": 4,
+      "finish": "glass",
+      "orbit": {
+        "frames": 145,
+        "p50Ms": 16.700000000000728,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 217
+      },
+      "zoom": {
+        "frames": 145,
+        "p50Ms": 16.700000000000728,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 205
+      }
+    },
+    {
+      "run": 5,
+      "finish": "glass",
+      "orbit": {
+        "frames": 145,
+        "p50Ms": 16.700000000000728,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 217
+      },
+      "zoom": {
+        "frames": 145,
+        "p50Ms": 16.700000000000728,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 205
+      }
+    },
+    {
+      "run": 6,
+      "finish": "opaque",
+      "orbit": {
+        "frames": 145,
+        "p50Ms": 16.69999999999709,
+        "p95Ms": 16.700000000000728,
+        "drawCalls": 217
+      },
+      "zoom": {
+        "frames": 145,
+        "p50Ms": 16.700000000000728,
+        "p95Ms": 16.799999999999272,
+        "drawCalls": 205
+      }
+    }
+  ]
+}

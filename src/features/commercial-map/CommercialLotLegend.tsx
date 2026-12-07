@@ -6,18 +6,26 @@ export function CommercialLotLegend({
   statuses,
   salesActive,
   pavilion,
+  variant,
 }: {
   statuses: Iterable<string>;
   salesActive?: boolean;
   pavilion?: number;
+  variant?: "map-header" | "map-full";
 }) {
   const present = new Set(statuses);
   const dense = pavilion === 3 || pavilion === 12;
-  const known = Object.entries(SPACE_STATUS).filter(([key]) => present.has(key));
+  const known = Object.entries(SPACE_STATUS).filter(([key]) => {
+    if (variant === "map-header") return key === "disponivel" || key === "vendido";
+    return variant === "map-full" || present.has(key);
+  });
   if (!known.length && !salesActive) return null;
   return (
-    <ul className="commercial-lot-legend" aria-label="Legenda comercial">
-      {salesActive && (
+    <ul
+      className={`commercial-lot-legend${variant ? ` commercial-lot-legend-${variant}` : ""}`}
+      aria-label="Legenda comercial"
+    >
+      {salesActive && variant !== "map-header" && (
         <li>
           <i style={{ backgroundColor: SALES_MAP_COLORS.selected }} aria-hidden="true" />
           Selecionado para venda

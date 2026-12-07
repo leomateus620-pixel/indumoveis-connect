@@ -850,6 +850,9 @@ function initializeMapRuntime(
   let lotBaseMesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material> | null = null;
   const pavement = createPavement(PARK_RENDER_ENTITIES, surfaces, {
     openSouthEdgesOf: new Set(["indumoveis:road:benvenuto", "indumoveis:road:imigrantes"]),
+    onMaterialReady: () => {
+      if (!disposed && !failed) invalidate();
+    },
   });
   commercialGroup.add(pavement.group);
   pavement.resources.forEach(track);
@@ -1268,7 +1271,9 @@ function initializeMapRuntime(
     const vertical = entity.kind === "road" && entityBounds.depth > entityBounds.width * 2.5;
     const labelWidth = (size * cellWidth) / cellHeight;
     const y = getArchitectureDefinition(entity) ? architectureVisualHeight(entity) + 0.6 : 0.23;
-    const anchor = lot ? interiorLotAnchor(entity.polygon, entity.anchor) : entity.anchor;
+    const anchor = lot
+      ? interiorLotAnchor(entity.polygon, entity.anchor)
+      : (STREET_CORRIDORS.get(entity.id)?.anchor ?? entity.anchor);
     const axis: Point = lot ? lotLabelAxis(entity.polygon) : [1, 0];
     const extent = lot ? lotLabelExtent(entity.polygon, anchor, axis) : { along: 0, across: 0 };
     const [x, z] = anchor;
@@ -1892,6 +1897,7 @@ function initializeMapRuntime(
       contextVegetation = createVegetation({
         quality: tier,
         contextPlanting: [...CONTEXT_WOODLAND, ...getRegisteredParkWoodland()],
+        contextGroundHeight: terrain.elevationAt,
       });
       contextVegetation.group.visible = false;
       scene.add(contextVegetation.group);

@@ -4,11 +4,19 @@ import { distanceToPolygon, type PlantingAuditRecord } from "./planting";
 import { EXPLORATION_POLYGONS } from "./urbanReference";
 import { TERRAIN } from "./terrain";
 import { parkRegisteredPlantingAllowed, PARK_PLANTING } from "./parkPlanting";
+import { PARK_EAST_WOODLAND_REFERENCE } from "./parkEastWoodland";
 
-export type ContextPlanting = { id: string; world: Point; scale: number };
+export type ContextPlanting = {
+  id: string;
+  world: Point;
+  scale: number;
+  /** Statically authored height in scene units for the east woodland. */
+  canopyHeight?: number;
+};
 export type ContextPlantingAuditRecord = Omit<PlantingAuditRecord, "origin" | "confidence"> & {
   origin: "satellite-mass";
   confidence: "approximate-woodland-mass";
+  canopyHeight?: number;
 };
 
 export const CONTEXT_PLANTING = {
@@ -76,20 +84,30 @@ export function auditContextPlanting(
       id: record.id,
       world: [...record.world],
       scale: record.scale,
+      ...(record.canopyHeight !== undefined && { canopyHeight: record.canopyHeight }),
       origin: "satellite-mass",
       confidence: "approximate-woodland-mass",
-      zone: record.id.startsWith("park-registered:")
-        ? "registered-park-woodland"
-        : "external-woodland-before-P14",
+      zone:
+        record.canopyHeight !== undefined
+          ? record.id.split(":")[1]
+          : record.id.startsWith("park-registered:")
+            ? "registered-park-woodland"
+            : "external-woodland-before-P14",
       ownerEntityId: null,
       sourceEntityIds: [],
-      referenceImage: record.id.startsWith("park-registered:")
-        ? PARK_PLANTING.reference
-        : CONTEXT_PLANTING.reference,
+      referenceImage:
+        record.canopyHeight !== undefined
+          ? PARK_EAST_WOODLAND_REFERENCE
+          : record.id.startsWith("park-registered:")
+            ? PARK_PLANTING.reference
+            : CONTEXT_PLANTING.reference,
       referencePixel: null,
-      localRegistration: record.id.startsWith("park-registered:")
-        ? "Maciço documentado na planta, registrado no referencial comum A2; centros determinísticos de apresentação, sem levantamento individual de troncos."
-        : "Massa arbórea visível no lado do parque antes do P14, alinhada aproximadamente à avenida; centros individuais não identificados na fotografia.",
+      localRegistration:
+        record.canopyHeight !== undefined
+          ? "Manchas e copas da Esri alinhadas pelas coberturas e pelas vias, dentro dos gramados da topologia A2."
+          : record.id.startsWith("park-registered:")
+            ? "Maciço documentado na planta, registrado no referencial comum A2; centros determinísticos de apresentação, sem levantamento individual de troncos."
+            : "Massa arbórea visível no lado do parque antes do P14, alinhada aproximadamente à avenida; centros individuais não identificados na fotografia.",
       decision:
         "Ambientação externa aproximada, fora dos polígonos comerciais e corredores viários. Não é uma árvore auditada da planta nem confirmação de tronco individual.",
     }));

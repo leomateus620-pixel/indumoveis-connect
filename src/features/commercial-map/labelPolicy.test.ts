@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { ENTITIES, type MapEntity } from "./data/territory";
 import { pointInPolygon } from "./geometry";
+import { EAST_AVENUE_PARKING_PAINT } from "./eastParkWalk";
 import {
   projectedTextMetrics,
   STREET_LABEL,
@@ -150,23 +151,24 @@ describe("street presentation corridor", () => {
     const before = JSON.stringify(roads);
     for (const entity of roads) {
       const corridor = streetLabelCorridor(entity, roads);
+      const [x, y] = corridor.anchor;
       expect(corridor.width, entity.id).toBeGreaterThan(0);
       expect(corridor.length, entity.id).toBeGreaterThan(0);
       for (const longitudinal of [-0.5, 0.5])
         for (const transverse of [-0.5, 0.5]) {
           const point: [number, number] = corridor.vertical
-            ? [
-                entity.anchor[0] + transverse * corridor.width,
-                entity.anchor[1] + longitudinal * corridor.length,
-              ]
-            : [
-                entity.anchor[0] + longitudinal * corridor.length,
-                entity.anchor[1] + transverse * corridor.width,
-              ];
+            ? [x + transverse * corridor.width, y + longitudinal * corridor.length]
+            : [x + longitudinal * corridor.length, y + transverse * corridor.width];
           expect(pointInPolygon(point, entity.polygon), entity.id).toBe(true);
         }
     }
     expect(JSON.stringify(roads)).toBe(before);
+  });
+  it("keeps the avenue's surface lettering clear of the bay markings", () => {
+    const avenue = ENTITIES.find((entity) => entity.id === "indumoveis:road:imigrantes")!;
+    const { anchor, width } = streetLabelCorridor(avenue, ENTITIES);
+    const paintEnd = Math.max(...EAST_AVENUE_PARKING_PAINT.flat().map((point) => point[1]));
+    expect(anchor[1] - width / 2).toBeGreaterThan(paintEnd);
   });
   it("sets a margin before a perpendicular junction rather than placing a name across it", () => {
     const street: MapEntity = {

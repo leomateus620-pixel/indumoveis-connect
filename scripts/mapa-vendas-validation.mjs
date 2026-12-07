@@ -138,11 +138,9 @@ try {
   }
   if (phase === "after") {
     assert.equal(new URL(p.url()).searchParams.get("status"), "vendido");
-    await p.getByRole("button", { name: "Opções de visualização" }).click();
-    await p.getByLabel("Qualidade gráfica").selectOption("balanced");
-    await p.getByLabel("Iluminação", { exact: true }).selectOption("warm");
-    await p.keyboard.press("Escape");
-    await p.getByRole("button", { name: "Camadas e legenda" }).click();
+    await p.getByRole("button", { name: "Visualização e camadas" }).click();
+    await p.getByRole("combobox", { name: "Qualidade gráfica" }).selectOption("balanced");
+    await p.getByRole("combobox", { name: "Iluminação", exact: true }).selectOption("warm");
     await p.getByLabel("Números dos lotes").uncheck();
     await p.keyboard.press("Escape");
     await p.getByRole("button", { name: "Tela cheia", exact: true }).click();
@@ -157,11 +155,15 @@ try {
     await p.getByRole("button", { name: "Voltar ao parque", exact: true }).click();
     await p.locator(ready).waitFor();
     assert((await stats(p)).sameCanvas);
-    await p.getByRole("button", { name: "Opções de visualização" }).click();
-    assert.equal(await p.getByLabel("Qualidade gráfica").inputValue(), "balanced");
-    assert.equal(await p.getByLabel("Iluminação", { exact: true }).inputValue(), "warm");
-    await p.keyboard.press("Escape");
-    await p.getByRole("button", { name: "Camadas e legenda" }).click();
+    await p.getByRole("button", { name: "Visualização e camadas" }).click();
+    assert.equal(
+      await p.getByRole("combobox", { name: "Qualidade gráfica" }).inputValue(),
+      "balanced",
+    );
+    assert.equal(
+      await p.getByRole("combobox", { name: "Iluminação", exact: true }).inputValue(),
+      "warm",
+    );
     assert.equal(await p.getByLabel("Números dos lotes").isChecked(), false);
     await p.keyboard.press("Escape");
     records.preservedFilterLayersAndPreferences = true;
@@ -213,8 +215,8 @@ try {
       await q.evaluate(() => window.__indumoveisMap.setReferencePose([100, 39, 74], [93, 36]));
       await q.waitForTimeout(120);
     }
-    await q.getByRole("button", { name: "Opções de visualização" }).click();
-    await q.getByLabel("Iluminação", { exact: true }).selectOption("warm");
+    await q.getByRole("button", { name: "Visualização e camadas" }).click();
+    await q.getByRole("combobox", { name: "Iluminação", exact: true }).selectOption("warm");
     await q.keyboard.press("Escape");
     await q.evaluate(() => window.__indumoveisMap.setReferencePose([97, 9, 85], [93, 36]));
     await q.waitForTimeout(400);

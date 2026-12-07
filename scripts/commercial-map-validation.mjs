@@ -424,8 +424,10 @@ async function runStage2Checks() {
         poseError(toolbarWheel.position, before.position) < 0.05,
         "Header wheel leaked to camera",
       );
-      await openAuxiliary(page, "Legenda");
-      await page.locator(".im-map-popover p").first().click();
+      await openAuxiliary(page, /^(Legenda|Camadas e legenda|Visualização e camadas)$/);
+      const key = page.getByRole("list", { name: "Símbolos do parque" });
+      if (await key.isVisible()) await key.getByText("Contorno de lote").click();
+      else await page.locator(".im-map-popover p").first().click();
       assert.equal(
         await page.locator(".im-map-detail").count(),
         0,
@@ -440,7 +442,9 @@ async function runStage2Checks() {
       await page.keyboard.press("Escape");
       const focus = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
       assert(
-        ["Legenda", "Mais ações do mapa"].includes(focus),
+        ["Legenda", "Camadas e legenda", "Visualização e camadas", "Mais ações do mapa"].includes(
+          focus,
+        ),
         "Escape lost the upper trigger focus",
       );
       return { before, toolbarWheel, dragged, focus, layout: await geometryState(page) };
@@ -1568,7 +1572,7 @@ async function projectedPoint(page, id, heightFraction) {
 }
 
 async function setProfile(page, quality) {
-  await openAuxiliary(page, "Opções de visualização");
+  await openAuxiliary(page, /^(Visualização e camadas|Opções de visualização)$/);
   await page
     .getByRole("combobox", { name: "Qualidade gráfica", exact: true })
     .selectOption(quality);

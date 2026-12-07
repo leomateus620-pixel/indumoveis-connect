@@ -89,9 +89,9 @@ async function setPose(page, pose) {
 }
 async function setLighting(page, value) {
   const button = (name) => page.getByRole("button", { name, exact: true });
-  if (!(await button("Opções de visualização").isVisible()))
+  if (!(await button(/^(Visualização e camadas|Opções de visualização)$/).isVisible()))
     await button("Mais ações do mapa").click();
-  await button("Opções de visualização").click();
+  await button(/^(Visualização e camadas|Opções de visualização)$/).click();
   await page.getByRole("combobox", { name: "Iluminação" }).selectOption(value);
   await page.keyboard.press("Escape");
   await page.mouse.move(0, 0);
@@ -277,7 +277,7 @@ async function checkExterior(page) {
   }
   const end = await readPose(page);
   assert(Math.hypot(...end.position.map((x, i) => x - start.position[i])) < 0.01);
-  await button("Opções de visualização").click();
+  await button(/^(Visualização e camadas|Opções de visualização)$/).click();
   await button("Enquadrar parque completo").click();
   await page.keyboard.press("Escape");
   await pause(page);

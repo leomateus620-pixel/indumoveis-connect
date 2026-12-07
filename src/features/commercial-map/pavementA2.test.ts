@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { PARK_RENDER_ENTITIES } from "./permanentParkLayout";
-import { derivePavement } from "./pavement";
+import { derivePavement, pavementClipper } from "./pavement";
 import { polygonsOverlap } from "./parkGeometry";
-import { polygonBounds } from "./geometry";
+import { pointInPolygon, polygonBounds } from "./geometry";
+import {
+  EAST_AVENUE_PARKING_PAINT,
+  EAST_WALK_BENCH,
+  EAST_WALK_BENCHES,
+  EAST_WALK_GRAVEL,
+  EAST_WALK_LAWN,
+} from "./eastParkWalk";
+import { sampleSurfacePath } from "./parkConnectivity";
 
 describe("complete A2 park pavement preparation", () => {
   it("preserves the full trace with bounded geometry and excludes protected commercial/building footprints", () => {
@@ -54,4 +62,46 @@ describe("complete A2 park pavement preparation", () => {
       }),
     );
   }, 30000);
+
+  it("connects both gravel lanes to the transverse walks while keeping the bench island free of pavement", () => {
+    const { asphaltCells, walkCells, gravelCells } = derivePavement(PARK_RENDER_ENTITIES);
+    expect(gravelCells.length).toBeGreaterThan(0);
+    const paved = [...asphaltCells, ...walkCells];
+    for (const { axis } of EAST_WALK_GRAVEL) {
+      const [head, tail] = axis;
+      expect(
+        sampleSurfacePath([[head[0], 66.45], ...axis, [tail[0], 88.55]], paved).supported,
+      ).toBe(true);
+      expect(
+        sampleSurfacePath(
+          [
+            [head[0], head[1] + 0.15],
+            [tail[0], tail[1] - 0.15],
+          ],
+          gravelCells,
+        ).supported,
+      ).toBe(true);
+    }
+    expect(asphaltCells.some((cell) => polygonsOverlap(cell, EAST_WALK_LAWN))).toBe(false);
+    expect(EAST_WALK_BENCHES).toHaveLength(5);
+    const { width, length } = EAST_WALK_BENCH;
+    for (const {
+      center: [x, z],
+    } of EAST_WALK_BENCHES) {
+      const corners = [-1, 1].flatMap((a) =>
+        [-1, 1].map((b) =>
+          pointInPolygon([x + (a * width) / 2, z + (b * length) / 2], EAST_WALK_LAWN),
+        ),
+      );
+      expect(corners).toEqual([true, true, true, true]);
+    }
+  });
+
+  it("puts the avenue markings entirely on asphalt and leaves the passage gap open", () => {
+    const { asphaltCells, parkingPaint, parkingAprons } = derivePavement(PARK_RENDER_ENTITIES);
+    expect(parkingPaint).toEqual(EAST_AVENUE_PARKING_PAINT);
+    expect(parkingAprons).toHaveLength(2);
+    expect(pavementClipper(asphaltCells)([...parkingPaint, ...parkingAprons])).toEqual([]);
+    expect(parkingPaint.every((polygon) => polygon.every(([x]) => x < 166 || x > 172))).toBe(true);
+  });
 });
