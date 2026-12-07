@@ -31,6 +31,7 @@ import { PARK_REGISTRATION, registerParkPoint } from "./parkRegistration";
 import { registerA2Polygon } from "./parkRegistration";
 import { PARK_A2_BUILDING_FOOTPRINTS } from "./parkA2Reference";
 import { footprintClipper } from "./architectureClip";
+import { EAST_WALK_BENCH, EAST_WALK_BENCHES, EAST_WALK_LAWN } from "./eastParkWalk";
 
 type Vertex = [number, number, number];
 type Bucket = { positions: number[]; colors: number[]; uvs: number[] };
@@ -471,6 +472,62 @@ export function createPermanentPark(
       );
       for (const fragment of subtractPolygons(triangles, [...roadCells, ...obstacleTriangles]))
         flat(fragment, -0.07, "grass", "#ffffff");
+    }
+    if (pavement.gravelCells.length) {
+      const { ground, width, length } = EAST_WALK_BENCH;
+      flat(EAST_WALK_LAWN, ground, "grass", "#eeeea8");
+      for (const {
+        center: [x, z],
+        facing,
+      } of EAST_WALK_BENCHES) {
+        const from = z - length / 2;
+        const to = z + length / 2;
+        const back = x - (width / 2 - 0.025) * facing;
+        for (const leg of [z - length * 0.32, z + length * 0.32]) {
+          box(
+            "concrete",
+            x - 0.13,
+            ground,
+            leg - 0.045,
+            x + 0.13,
+            ground + 0.19,
+            leg + 0.045,
+            "#aca69a",
+          );
+          box(
+            "exposedMetal",
+            back - 0.02,
+            ground + 0.16,
+            leg - 0.019,
+            back + 0.02,
+            ground + 0.4,
+            leg + 0.019,
+            "#554a41",
+          );
+        }
+        for (const offset of [-0.107, 0, 0.107])
+          box(
+            "warmAccent",
+            x + offset - 0.049,
+            ground + 0.19,
+            from,
+            x + offset + 0.049,
+            ground + 0.225,
+            to,
+            "#a37855",
+          );
+        for (const height of [0.28, 0.36])
+          box(
+            "warmAccent",
+            back - 0.031,
+            ground + height,
+            from,
+            back + 0.031,
+            ground + height + 0.069,
+            to,
+            "#a37855",
+          );
+      }
     }
     // Source B9 groups P6/P10/P11. Their three clear volumes are treated as
     // a single context group rather than new separately selectable spaces.

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { aerialShader, type LandscapeUniforms } from "./regionalLandscape";
 import type { MapEntity, Point } from "./data/territory";
-import { polygonBounds, type Bounds } from "./geometry";
+import { pointInPolygon, polygonBounds, type Bounds } from "./geometry";
 import { pavementUnionCells } from "./pavement";
 import { SURFACE_PALETTE, type SurfaceQuality } from "./surfaceMaterials";
 import { patchGroundCoordinates } from "./groundVariation";
@@ -403,9 +403,8 @@ export function createTerrain(
       );
     const ground = new THREE.Mesh(own(baseGeometry(topology.extent)), material);
     ground.name = "external-soil";
-    const floorGeometry = own(
-      surfaceGeometry(subtractPolygons(protectedCells, options.foundationExclusions ?? [])),
-    );
+    const foundationCells = subtractPolygons(protectedCells, options.foundationExclusions ?? []);
+    const floorGeometry = own(surfaceGeometry(foundationCells));
     floorGeometry.setAttribute(
       "color",
       new THREE.Float32BufferAttribute(
@@ -488,6 +487,11 @@ export function createTerrain(
       },
       get topology() {
         return topology;
+      },
+      elevationAt(point: Point) {
+        return foundationCells.some((polygon) => pointInPolygon(point, polygon))
+          ? TERRAIN.elevation
+          : TERRAIN.baseElevation;
       },
       setExtent(extent: Bounds) {
         if (disposed) return;

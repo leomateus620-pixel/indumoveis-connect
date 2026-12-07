@@ -1892,6 +1892,7 @@ function initializeMapRuntime(
       contextVegetation = createVegetation({
         quality: tier,
         contextPlanting: [...CONTEXT_WOODLAND, ...getRegisteredParkWoodland()],
+        contextGroundHeight: terrain.elevationAt,
       });
       contextVegetation.group.visible = false;
       scene.add(contextVegetation.group);

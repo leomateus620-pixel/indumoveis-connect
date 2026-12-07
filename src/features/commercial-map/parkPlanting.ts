@@ -9,8 +9,13 @@ import {
   PERMANENT_PARK_LANDMARKS,
 } from "./permanentParkLayout";
 import { PARK_REFERENCE_REVISION, parkSourceRect, type ParkSourcePolygon } from "./parkReference";
-import { registerParkPoint, registerParkPolygon } from "./parkRegistration";
-import { registerA2Polygon } from "./parkRegistration";
+import {
+  PARK_EAST_WOODLAND,
+  PARK_EAST_WOODLAND_CLEARINGS,
+  PARK_EAST_WOODLAND_REFERENCE,
+} from "./parkEastWoodland";
+import { PARK_LOT_TREES } from "./parkLotPlanting";
+import { registerA2Polygon, registerParkPoint, registerParkPolygon } from "./parkRegistration";
 import { PARK_A2_BUILDING_FOOTPRINTS, PARK_A2_ROAD_SURFACES } from "./parkA2Reference";
 import { PAVILION_GROVE_A2 } from "./pavilionGround";
 
@@ -19,6 +24,8 @@ export const PARK_PLANTING = {
   reference: "Planta geral A3 e referências de maciços do parque; registro físico pelas quadras",
   confidence: "approximate-woodland-mass",
   crownRadiusScale: 3.2,
+  eastCanopySpacing: 0.67,
+  existingCanopySpacing: 0.78,
   accessMargin: 0.8,
   maximumAttemptsPerTree: 90,
 } as const;
@@ -132,12 +139,23 @@ const massInputs: readonly WoodlandMassInput[] = [
   },
 ];
 
-export const PARK_WOODLAND_MASSES = massInputs.map((mass) => ({
+const originalMasses = massInputs.map((mass) => ({
   ...mass,
   polygon: mass.a2Polygon
     ? registerA2Polygon(mass.a2Polygon)
     : registerParkPolygon(mass.sourcePolygon),
 }));
+
+// An interior point identifies each island in the registered A2 road surface.
+// The large island is a paved-topology remainder without a landscape entity.
+const a2GreenIslands = PARK_A2_ROAD_SURFACES.flatMap((road) =>
+  road.holes.map((a2Polygon) => ({ a2Polygon, polygon: registerA2Polygon(a2Polygon) })),
+);
+const eastMasses = PARK_EAST_WOODLAND.flatMap((zone) => {
+  const island = a2GreenIslands.find(({ polygon }) => pointInPolygon(zone.interior, polygon));
+  return island ? [{ ...zone, ...island, source: PARK_EAST_WOODLAND_REFERENCE }] : [];
+});
+export const PARK_WOODLAND_MASSES = [...originalMasses, ...eastMasses];
 
 /** Evidence-defined clearings and surfaces not all represented as cadastral
  * entities. They are deliberately exclusions even while architectural detail
@@ -218,6 +236,7 @@ export const PARK_PLANTING_CLEARINGS = [
     ...clearing,
     polygon: registerParkPolygon(clearing.polygon),
   })),
+  ...PARK_EAST_WOODLAND_CLEARINGS,
   ...Object.entries(ARENA_APPROACH).map(([id, bounds]) => ({
     id: `arena-${id}`,
     polygon: parkSourceRect(bounds),
@@ -225,12 +244,15 @@ export const PARK_PLANTING_CLEARINGS = [
   })),
 ];
 
-export const PARK_PLANTING_BARRIERS: readonly { id: string; polygon: readonly Point[] }[] = [
+type PlantingSurface = { polygon: readonly Point[]; holes?: readonly (readonly Point[])[] };
+
+export const PARK_PLANTING_BARRIERS: readonly (PlantingSurface & { id: string })[] = [
   // Landscape polygons are plantable terrain. Commercial parcels and every
   // rendered circulation/building owner remain physical exclusions.
   ...PARK_RENDER_ENTITIES.filter((entity) => entity.kind !== "landscape").map((entity) => ({
     id: entity.id,
     polygon: entity.polygon,
+    holes: entity.holes,
   })),
   ...PERMANENT_PARK_LANDMARKS.map((landmark) => ({
     id: `landmark:${landmark.id}`,
@@ -256,38 +278,41 @@ export const PARK_PLANTING_ROAD_SURFACES = PARK_A2_ROAD_SURFACES.map((road) => (
   polygon: registerA2Polygon(road.polygon),
   holes: road.holes.map(registerA2Polygon),
 }));
-const indexedRoadSurfaces = PARK_PLANTING_ROAD_SURFACES.map((road) => ({
-  ...road,
-  bounds: polygonBounds(road.polygon),
-  indexedHoles: road.holes.map((polygon) => ({ polygon, bounds: polygonBounds(polygon) })),
-}));
-const indexedBarriers = PARK_PLANTING_BARRIERS.map((barrier) => ({
-  ...barrier,
-  bounds: polygonBounds(barrier.polygon),
-}));
+const indexSurface = ({ polygon, holes }: PlantingSurface) => ({
+  polygon,
+  bounds: polygonBounds(polygon),
+  holes: holes?.map((ring) => ({ polygon: ring, bounds: polygonBounds(ring) })),
+});
+const indexedRoadSurfaces = PARK_PLANTING_ROAD_SURFACES.map(indexSurface);
+const indexedBarriers = PARK_PLANTING_BARRIERS.map(indexSurface);
 const nearBounds = (point: Point, bounds: ReturnType<typeof polygonBounds>, margin = 0) =>
   point[0] >= bounds.minX - margin &&
   point[0] <= bounds.maxX + margin &&
   point[1] >= bounds.minY - margin &&
   point[1] <= bounds.maxY + margin;
-/** A physical green hole remains plantable, while its surrounding white street
- * and every inside/outside edge retain full crown clearance. */
+function clearsSurface(
+  world: Point,
+  clearance: number,
+  { polygon, bounds, holes }: ReturnType<typeof indexSurface>,
+  allowHoles: boolean,
+) {
+  if (!nearBounds(world, bounds, clearance)) return true;
+  const hole = allowHoles
+    ? holes?.find(
+        ({ polygon, bounds }) => nearBounds(world, bounds) && pointInPolygon(world, polygon),
+      )
+    : undefined;
+  // From inside a hole, its own boundary is the nearest possible pavement.
+  if (hole) return distanceToPolygon(world, hole.polygon) >= clearance;
+  return !pointInPolygon(world, polygon) && distanceToPolygon(world, polygon) >= clearance;
+}
+
 export function parkPlantingCrownClearsRoads(world: Point, radius: number): boolean {
   const clearance = radius + PARK_PLANTING.accessMargin;
-  return indexedRoadSurfaces.every((road) => {
-    if (!nearBounds(world, road.bounds, clearance)) return true;
-    const containingHole = road.indexedHoles.find(
-      (hole) => nearBounds(world, hole.bounds) && pointInPolygon(world, hole.polygon),
-    );
-    // A segment from a point inside a hole to ANY other road boundary must
-    // cross its own hole edge first. That exact edge distance is sufficient;
-    // iterating every distant road/other-hole edge adds no protection.
-    if (containingHole) return distanceToPolygon(world, containingHole.polygon) >= clearance;
-    if (nearBounds(world, road.bounds) && pointInPolygon(world, road.polygon)) return false;
-    return distanceToPolygon(world, road.polygon) >= clearance;
-  });
+  return indexedRoadSurfaces.every((road) => clearsSurface(world, clearance, road, true));
 }
 const sourceEntrances = ENTITIES.flatMap((entity) => entity.accesses ?? []);
+const renderedEntrances = PARK_RENDER_ENTITIES.flatMap((entity) => entity.accesses ?? []);
 
 export function parkRegisteredCrownRadius(record: ContextPlanting): number {
   return PARK_PLANTING.crownRadiusScale * record.scale;
@@ -314,14 +339,15 @@ export function parkRegisteredPlantingAllowed(record: ContextPlanting): boolean 
     distanceToPolygon(record.world, zone.polygon) < radius
   )
     return false;
-  if (
-    indexedBarriers.some(
-      ({ polygon, bounds }) =>
-        nearBounds(record.world, bounds, radius + PARK_PLANTING.accessMargin) &&
-        (pointInPolygon(record.world, polygon) ||
-          distanceToPolygon(record.world, polygon) < radius + PARK_PLANTING.accessMargin),
-    )
-  )
+  const east = "groves" in zone;
+  const clearance = radius + PARK_PLANTING.accessMargin;
+  const { canopyHeight } = record;
+  if (east && (canopyHeight === undefined || !Number.isFinite(canopyHeight) || canopyHeight <= 0))
+    return false;
+  // East is registered to the grass islands. Check both the raw A2 pavement
+  // and the simplified rendered rings there. Keep the original exclusion for
+  // all other masses so this localized change does not repopulate the park.
+  if (indexedBarriers.some((surface) => !clearsSurface(record.world, clearance, surface, east)))
     return false;
   if (
     PARK_GATES.some(
@@ -332,14 +358,76 @@ export function parkRegisteredPlantingAllowed(record: ContextPlanting): boolean 
   )
     return false;
   if (
-    sourceEntrances.some(
-      (point) =>
-        Math.hypot(record.world[0] - point[0], record.world[1] - point[1]) <
-        radius + PARK_PLANTING.accessMargin,
-    )
+    sourceEntrances.some((point) => distance(record.world, point) < clearance) ||
+    (east && renderedEntrances.some((point) => distance(record.world, point) < clearance))
   )
     return false;
   return true;
+}
+
+const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const seededRandom = (seed: number) => () =>
+  (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+const inRange = (min: number, max: number, sample: number) => min + (max - min) * sample;
+
+function appendEastWoodland(planted: ContextPlanting[]) {
+  // Recorded neighbouring crowns can overlap in a grove. Use more clearance
+  // around the older symbols, whose centres were estimated independently.
+  const add = (id: string, world: Point, radius: number, canopyHeight: number) => {
+    const record = {
+      id: `park-registered:${id}`,
+      world,
+      scale: radius / PARK_PLANTING.crownRadiusScale,
+      canopyHeight,
+    };
+    if (!parkRegisteredPlantingAllowed(record)) return false;
+    if (
+      TREES.some((point) => distance(world, point) < radius + 1.8) ||
+      PARK_LOT_TREES.some(
+        (tree) =>
+          distance(world, tree.world) <
+          (radius + tree.crownRadius) * PARK_PLANTING.existingCanopySpacing,
+      ) ||
+      planted.some(
+        (tree) =>
+          distance(world, tree.world) <
+          (radius + parkRegisteredCrownRadius(tree)) *
+            (tree.canopyHeight === undefined
+              ? PARK_PLANTING.existingCanopySpacing
+              : PARK_PLANTING.eastCanopySpacing),
+      )
+    )
+      return false;
+    planted.push(record);
+    return true;
+  };
+
+  for (const zone of eastMasses) {
+    // Put the distinguished crowns first so the seeded fill yields to them.
+    for (const crown of zone.crowns)
+      add(`${zone.id}:${crown.id}`, crown.world, crown.radius, crown.height);
+
+    for (const grove of zone.groves) {
+      const random = seededRandom(grove.seed);
+      const bounds = polygonBounds(grove.polygon);
+      let count = 0;
+      for (
+        let attempt = 0;
+        attempt < grove.targetCount * PARK_PLANTING.maximumAttemptsPerTree &&
+        count < grove.targetCount;
+        attempt++
+      ) {
+        const world: Point = [
+          inRange(bounds.minX, bounds.maxX, random()),
+          inRange(bounds.minY, bounds.maxY, random()),
+        ];
+        if (!pointInPolygon(world, grove.polygon)) continue;
+        const radius = inRange(...grove.radius, random());
+        const height = inRange(...grove.height, random());
+        if (add(`${zone.id}:${grove.id}:${count + 1}`, world, radius, height)) count++;
+      }
+    }
+  }
 }
 
 /** Poisson-like bounded rejection sampling gives a stable irregular mass.
@@ -347,9 +435,8 @@ export function parkRegisteredPlantingAllowed(record: ContextPlanting): boolean 
 export function buildRegisteredParkWoodland(): ContextPlanting[] {
   const planted: ContextPlanting[] = [];
   const legacyTrees = TREES;
-  for (const mass of PARK_WOODLAND_MASSES) {
-    let seed = mass.seed;
-    const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+  for (const mass of originalMasses) {
+    const random = seededRandom(mass.seed);
     const b = polygonBounds(mass.polygon);
     let count = 0;
     for (
@@ -384,6 +471,7 @@ export function buildRegisteredParkWoodland(): ContextPlanting[] {
       count++;
     }
   }
+  appendEastWoodland(planted);
   return planted;
 }
 
@@ -399,11 +487,14 @@ export const PARK_PLANTING_AUDIT = PARK_WOODLAND_MASSES.map((mass) => ({
   referenceRevision: PARK_REFERENCE_REVISION,
   confidence: PARK_PLANTING.confidence,
   note: mass.note,
-  sourcePolygon: mass.sourcePolygon,
+  sourcePolygon: "sourcePolygon" in mass ? mass.sourcePolygon : undefined,
   a2Polygon: mass.a2Polygon,
-  frame: mass.a2Polygon
-    ? "a2-normalized mass boundary; source code is provenance only"
-    : "reference-code-converted-to-a2",
+  frame:
+    "groves" in mass
+      ? "scene canopy patches over the A2 road island"
+      : mass.a2Polygon
+        ? "a2-normalized mass boundary; source code is provenance only"
+        : "reference-code-converted-to-a2",
   polygon: mass.polygon,
   get count() {
     return getRegisteredParkWoodland().filter((record) =>

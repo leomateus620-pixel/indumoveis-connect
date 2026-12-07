@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { TREES, type Point } from "./data/territory";
 import { auditPlanting } from "./planting";
 import { auditContextPlanting, CONTEXT_PLANTING, type ContextPlanting } from "./contextPlanting";
+import { parkRegisteredCrownRadius } from "./parkPlanting";
 import type { SurfaceQuality } from "./surfaceMaterials";
 import { P1_PHOTO_PLANTER, P1_PHOTO_TREE } from "./photoPavilionSetting";
 import { DAYLIGHT } from "./daylight";
@@ -189,6 +190,7 @@ export function createVegetation(
     /** Defined (including []) replaces internal planting for a separate context
      * instance. It never appends trees to the commercial audit or inventory. */
     contextPlanting?: readonly ContextPlanting[];
+    contextGroundHeight?: (point: Point) => number;
   } = {},
 ) {
   const group = new THREE.Group();
@@ -473,24 +475,29 @@ export function createVegetation(
     });
     const instances = plantingAudit.map((record, index) => {
       const registered = "crownRadius" in record ? record : undefined;
+      const canopyHeight = "canopyHeight" in record ? record.canopyHeight : undefined;
       const variant = registered
         ? VEGETATION.species.indexOf(registered.form)
         : index % variants.length;
       const { modelHeight, modelRadius } = variants[variant];
       const requested = registered ? record.scale : (0.91 + random(index, 17) * 0.2) * record.scale;
-      const vertical = approximateContext
-        ? Math.min(requested, CONTEXT_PLANTING.maximumHeight / modelHeight)
-        : requested;
+      const vertical = canopyHeight
+        ? canopyHeight / modelHeight
+        : approximateContext
+          ? Math.min(requested, CONTEXT_PLANTING.maximumHeight / modelHeight)
+          : requested;
       // The same horizontal scale applies to all three meshes. A small margin
       // covers the Float32 transform and the actual root/crown position stays fixed.
-      const horizontal = registered
-        ? Math.min(vertical, (registered.crownRadius * 0.999) / modelRadius)
-        : vertical;
-      const elevation = registered
-        ? registered.ownerEntityId
+      const horizontal = canopyHeight
+        ? (parkRegisteredCrownRadius(record) * 0.999) / modelRadius
+        : registered
+          ? Math.min(vertical, (registered.crownRadius * 0.999) / modelRadius)
+          : vertical;
+      const elevation = canopyHeight
+        ? (options.contextGroundHeight?.(record.world) ?? groundElevation)
+        : registered?.ownerEntityId
           ? 0.05
-          : TERRAIN.elevation
-        : groundElevation;
+          : groundElevation;
       return { variant, vertical, horizontal, elevation };
     });
     const cells = new Map<string, { centre: Point; points: { point: Point; index: number }[] }>();
@@ -600,13 +607,17 @@ export function createVegetation(
       const { variant, vertical, horizontal, elevation } = instances[i];
       const { modelHeight, width } = variants[variant];
       const crownHeight = modelHeight * 0.56 * vertical;
-      const contactY = "crownRadius" in record ? elevation + 0.004 : shadowY;
+      const authoredHeight = "canopyHeight" in record && record.canopyHeight !== undefined;
+      const contactY = "crownRadius" in record || authoredHeight ? elevation + 0.004 : shadowY;
+      const projectedCentre: Point = [
+        point[0] - (sunX * crownHeight) / sunY,
+        point[1] - (sunZ * crownHeight) / sunY,
+      ];
+      const projectedY = authoredHeight
+        ? (options.contextGroundHeight?.(projectedCentre) ?? elevation) + 0.004
+        : contactY;
       matrix.compose(
-        centre.set(
-          point[0] - (sunX * crownHeight) / sunY,
-          contactY,
-          point[1] - (sunZ * crownHeight) / sunY,
-        ),
+        centre.set(projectedCentre[0], projectedY, projectedCentre[1]),
         shadowRotation,
         sizeOnGround.set((width * 2.35 + 1.5) * horizontal, 1, width * 2.45 * horizontal),
       );
