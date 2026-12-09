@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { NotificationsDialog } from "@/components/app/NotificationsPanel";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useRef, useMemo, useState } from "react";
 import {
@@ -13,6 +14,7 @@ import {
   ChevronRight,
   MapPin,
   Plus,
+  Bell,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -205,6 +207,14 @@ function AgendaPage() {
           month={month}
           timeZone={timeZone}
           onChange={(value) => setSearch({ month: value, day: undefined })}
+        />
+        <NotificationsDialog
+          trigger={
+            <Button size="sm" variant="outline" aria-label="Notificações da Agenda">
+              <Bell className="size-4" />
+              <span className="hidden sm:inline">Notificações</span>
+            </Button>
+          }
         />
         {can.write && (
           <Button size="sm" className="agenda-create" onClick={() => setCreateOpen(true)}>

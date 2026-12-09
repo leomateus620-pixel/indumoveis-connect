@@ -1,0 +1,13 @@
+{
+  "name": "Indumóveis Connect",
+  "short_name": "Indumóveis",
+  "start_url": "/agenda",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5b3d4e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

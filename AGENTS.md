@@ -29,5 +29,8 @@
 - Every edition-scoped table carries `edition_id`; the active edition comes from `editions.is_active`, never hardcoded dates.
 - `ensure_profile()` creates only the caller's profile; `provision_initial_admin(uuid)` accepts only the service role and an explicitly selected existing account when no admin exists — prevents automatic privilege escalation from sign-in.
 - The last admin role is protected by a transaction-level database guard — simultaneous demotions cannot leave the system without administration.
-- No Edge Functions yet: no external integrations exist; add server routes/server functions only when a secret-bearing integration is required.
+- Secret-bearing integrations run in TanStack server code (`*.server.ts` + server functions/routes), never Supabase Edge Functions; external callers use `/api/public/*` with their own verification (OAuth state hash, cron auth).
+- Agenda notifications are trigger-fed outboxes (`notification_events`, `google_sync_outbox`) drained by one managed cron route; the Google worker decides upsert vs delete from live eligibility — `save_activity` recreating assignees cannot drop or duplicate work (txid marks detect real inclusions).
+- Google OAuth tokens live only AES-GCM encrypted in `google_calendar_connections` (service-role only); clients read status via `get_my_google_calendar_status()` — tokens never reach `authenticated`.
+- Push device registration goes through `register_push_device`/`revoke_push_device` RPCs so a shared device token moves to the current user safely.
 - Internal menus share presentation primitives in `src/components/app/ui.tsx` and semantic surface tokens in `src/styles.css` — keeps desktop tables, mobile lists, and accessible controls consistent without changing data flows.

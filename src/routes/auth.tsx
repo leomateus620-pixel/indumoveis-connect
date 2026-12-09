@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -423,6 +423,10 @@ function AuthForm() {
               {mode === "in" ? "Criar conta" : "Entrar"}
             </Button>
           </p>
+          <nav aria-label="Informações legais" className="mt-6 flex justify-center gap-4 text-xs text-muted-foreground">
+            <Link to="/privacidade" className="hover:underline">Privacidade</Link>
+            <Link to="/termos" className="hover:underline">Termos de uso</Link>
+          </nav>
         </div>
       </main>
     </div>

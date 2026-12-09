@@ -105,8 +105,9 @@ export type Database = {
           title: string
           updated_at: string
           version: number
+          activity_notify_snapshot: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "activity_notify_snapshot"
         Insert: {
           all_day?: boolean
           assignee_id?: string | null
@@ -167,6 +168,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      activity_assignee_tx_marks: {
+        Row: {
+          activity_id: string
+          created_at: string
+          profile_id: string
+          txid: number
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          created_at?: string
+          profile_id: string
+          txid: number
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          profile_id?: string
+          txid?: number
+        }
+        Relationships: []
       }
       activity_assignees: {
         Row: {
@@ -283,6 +306,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      activity_reminder_deliveries: {
+        Row: {
+          activity_id: string
+          created_at: string
+          profile_id: string
+          start_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          created_at?: string
+          profile_id: string
+          start_at: string
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          profile_id?: string
+          start_at?: string
+        }
+        Relationships: []
       }
       activity_versions: {
         Row: {
@@ -2039,6 +2084,225 @@ export type Database = {
           },
         ]
       }
+      google_calendar_connections: {
+        Row: {
+          access_token_ciphertext: string | null
+          access_token_iv: string | null
+          access_token_tag: string | null
+          backfill_done: number
+          backfill_total: number
+          connected_at: string | null
+          connection_generation: number
+          created_at: string
+          error_code: string | null
+          google_email: string | null
+          google_subject: string | null
+          last_sync_at: string | null
+          profile_id: string
+          refresh_token_ciphertext: string | null
+          refresh_token_iv: string | null
+          refresh_token_tag: string | null
+          scopes_granted: string[] | null
+          secondary_calendar_id: string | null
+          status: string
+          token_expires_at: string | null
+          updated_at: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          access_token_ciphertext?: string | null
+          access_token_iv?: string | null
+          access_token_tag?: string | null
+          backfill_done?: number
+          backfill_total?: number
+          connected_at?: string | null
+          connection_generation?: number
+          created_at?: string
+          error_code?: string | null
+          google_email?: string | null
+          google_subject?: string | null
+          last_sync_at?: string | null
+          profile_id: string
+          refresh_token_ciphertext?: string | null
+          refresh_token_iv?: string | null
+          refresh_token_tag?: string | null
+          scopes_granted?: string[] | null
+          secondary_calendar_id?: string | null
+          status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          access_token_ciphertext?: string | null
+          access_token_iv?: string | null
+          access_token_tag?: string | null
+          backfill_done?: number
+          backfill_total?: number
+          connected_at?: string | null
+          connection_generation?: number
+          created_at?: string
+          error_code?: string | null
+          google_email?: string | null
+          google_subject?: string | null
+          last_sync_at?: string | null
+          profile_id?: string
+          refresh_token_ciphertext?: string | null
+          refresh_token_iv?: string | null
+          refresh_token_tag?: string | null
+          scopes_granted?: string[] | null
+          secondary_calendar_id?: string | null
+          status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_calendar_connections_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_calendar_event_map: {
+        Row: {
+          activity_id: string
+          content_hash: string | null
+          deleted_at: string | null
+          google_calendar_id: string
+          google_event_id: string
+          last_synced_at: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          content_hash?: string | null
+          deleted_at?: string | null
+          google_calendar_id: string
+          google_event_id: string
+          last_synced_at?: string
+          profile_id: string
+        }
+        Update: {
+          activity_id?: string
+          content_hash?: string | null
+          deleted_at?: string | null
+          google_calendar_id?: string
+          google_event_id?: string
+          last_synced_at?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_calendar_event_map_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_calendar_oauth_attempts: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          profile_id: string
+          return_origin: string | null
+          state_hash: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          profile_id: string
+          return_origin?: string | null
+          state_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          profile_id?: string
+          return_origin?: string | null
+          state_hash?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_calendar_oauth_attempts_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_sync_outbox: {
+        Row: {
+          activity_id: string
+          attempts: number
+          claimed_at: string | null
+          connection_generation: number
+          created_at: string
+          id: string
+          is_initial_backfill: boolean
+          last_error: string | null
+          next_attempt_at: string
+          operation: string
+          profile_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          attempts?: number
+          claimed_at?: string | null
+          connection_generation: number
+          created_at?: string
+          id?: string
+          is_initial_backfill?: boolean
+          last_error?: string | null
+          next_attempt_at?: string
+          operation?: string
+          profile_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          activity_id?: string
+          attempts?: number
+          claimed_at?: string | null
+          connection_generation?: number
+          created_at?: string
+          id?: string
+          is_initial_backfill?: boolean
+          last_error?: string | null
+          next_attempt_at?: string
+          operation?: string
+          profile_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_sync_outbox_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guided_private_document_roots: {
         Row: {
           root_id: string
@@ -2738,6 +3002,85 @@ export type Database = {
           },
         ]
       }
+      notification_deliveries: {
+        Row: {
+          channel: string
+          created_at: string
+          event_id: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          created_at?: string
+          event_id: string
+          profile_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          event_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_deliveries_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "notification_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_events: {
+        Row: {
+          activity_id: string
+          actor_id: string | null
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          last_error: string | null
+          processed_at: string | null
+          recipients: string[] | null
+          snapshot: NonNullable<Json>
+          status: string
+          target_profile_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          actor_id?: string | null
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          processed_at?: string | null
+          recipients?: string[] | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          target_profile_id?: string | null
+        }
+        Update: {
+          activity_id?: string
+          actor_id?: string | null
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          processed_at?: string | null
+          recipients?: string[] | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          target_profile_id?: string | null
+        }
+        Relationships: []
+      }
       pavilion_architecture_elements: {
         Row: {
           display_order: number
@@ -3068,6 +3411,88 @@ export type Database = {
         }
         Relationships: []
       }
+      push_devices: {
+        Row: {
+          created_at: string
+          fcm_token: string
+          id: string
+          last_seen_at: string
+          platform: string | null
+          profile_id: string
+          revoked_at: string | null
+          updated_at: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fcm_token: string
+          id?: string
+          last_seen_at?: string
+          platform?: string | null
+          profile_id: string
+          revoked_at?: string | null
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          fcm_token?: string
+          id?: string
+          last_seen_at?: string
+          platform?: string | null
+          profile_id?: string
+          revoked_at?: string | null
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_send_log: {
+        Row: {
+          activity_id: string | null
+          created_at: string
+          device_id: string | null
+          error_message: string | null
+          id: string
+          kind: string
+          profile_id: string | null
+          status: string
+          title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id?: string | null
+          created_at?: string
+          device_id?: string | null
+          error_message?: string | null
+          id?: string
+          kind: string
+          profile_id?: string | null
+          status: string
+          title?: string | null
+        }
+        Update: {
+          activity_id?: string | null
+          created_at?: string
+          device_id?: string | null
+          error_message?: string | null
+          id?: string
+          kind?: string
+          profile_id?: string | null
+          status?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
       role_permissions: {
         Row: {
           can_read: boolean
@@ -3386,6 +3811,15 @@ export type Database = {
       }
     }
     Functions: {
+      activity_notify_snapshot: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["activities"]["Row"],
+            Database["public"]["Tables"]["activities"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       activity_snapshot: { Args: { p_activity_id: string }; Returns: Json }
       apply_company_import: {
         Args: { p_batch_id: string; p_edition_year?: number }
@@ -3448,6 +3882,66 @@ export type Database = {
       cancel_guided_sale_attachment: {
         Args: { p_attachment_id: string }
         Returns: undefined
+      }
+      claim_due_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity_id: string
+          all_day: boolean
+          location: string
+          profile_id: string
+          start_at: string
+          timezone: string
+          title: string
+        }[]
+      }
+      claim_google_sync_batch: {
+        Args: { p_limit?: number }
+        Returns: {
+          activity_id: string
+          attempts: number
+          claimed_at: string | null
+          connection_generation: number
+          created_at: string
+          id: string
+          is_initial_backfill: boolean
+          last_error: string | null
+          next_attempt_at: string
+          operation: string
+          profile_id: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "google_sync_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_notification_events: {
+        Args: { p_limit?: number }
+        Returns: {
+          activity_id: string
+          actor_id: string | null
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          last_error: string | null
+          processed_at: string | null
+          recipients: string[] | null
+          snapshot: NonNullable<Json>
+          status: string
+          target_profile_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "notification_events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       commercial_contract_stock: {
         Args: { p_contract_id: string; p_edition_id: string }
@@ -3515,6 +4009,15 @@ export type Database = {
         Args: { _name: string; _size: number }
         Returns: undefined
       }
+      enqueue_google_sync: {
+        Args: {
+          p_activity: string
+          p_backfill?: boolean
+          p_operation?: string
+          p_profile: string
+        }
+        Returns: undefined
+      }
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: Json }
       finalize_document_upload: { Args: { p_id: string }; Returns: Json }
       generate_installments: {
@@ -3561,6 +4064,19 @@ export type Database = {
         Args: { p_edition_id: string; p_segment?: string }
         Returns: Json
       }
+      get_my_google_calendar_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          backfill_done: number
+          backfill_total: number
+          connected_at: string
+          error_code: string
+          google_email: string
+          last_sync_at: string
+          secondary_calendar_id: string
+          status: string
+        }[]
+      }
       get_pavilion_interior: {
         Args: {
           p_edition_id: string
@@ -3584,6 +4100,10 @@ export type Database = {
           active_deal_id: string
           commercial_status: string
         }[]
+      }
+      google_eligible_activity_ids: {
+        Args: { p_profile: string }
+        Returns: string[]
       }
       guided_sale_payment: {
         Args: {
@@ -3669,6 +4189,10 @@ export type Database = {
         }
         Returns: string
       }
+      register_push_device: {
+        Args: { p_platform: string; p_token: string; p_user_agent: string }
+        Returns: string
+      }
       report_historical_sales: { Args: { p_batch_id: string }; Returns: Json }
       require_commercial_scope: {
         Args: { p_edition_id: string; p_segment: string }
@@ -3701,6 +4225,7 @@ export type Database = {
         }
         Returns: Json
       }
+      revoke_push_device: { Args: { p_token: string }; Returns: undefined }
       save_activity: {
         Args: {
           p_activity_id: string

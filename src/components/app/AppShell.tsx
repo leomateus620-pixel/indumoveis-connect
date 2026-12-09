@@ -1,8 +1,10 @@
+import { NotificationsDialog } from "./NotificationsPanel";
 import { Link, Outlet, useMatches, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
   LogOut,
+  Bell,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -196,6 +198,13 @@ function SidebarBody({
             </p>
           </div>
         )}
+        <NotificationsDialog
+          trigger={
+            <Button type="button" variant="ghost" size="icon" aria-label="Notificações" className="hover:bg-sidebar-accent">
+              <Bell className="size-5" />
+            </Button>
+          }
+        />
         <Button
           type="button"
           variant="ghost"

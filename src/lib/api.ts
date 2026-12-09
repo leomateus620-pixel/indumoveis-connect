@@ -1331,3 +1331,33 @@ export async function signedUrl(path: string, seconds = 300, download?: string) 
   if (error) throw error;
   return data.signedUrl;
 }
+
+// ===== Notificações da Agenda (push + Google Agenda) =====
+export function useGoogleCalendarStatus(enabled = true) {
+  return useQuery({
+    queryKey: ["db", "google-calendar-status"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_google_calendar_status");
+      if (error) throw error;
+      return (data as any[])?.[0] ?? null;
+    },
+    refetchInterval: (q) => {
+      const s = (q.state.data as any)?.status;
+      return s === "synchronizing" || s === "preparing_calendar" || s === "waiting_authorization" ? 3000 : false;
+    },
+  });
+}
+
+export const notificationsApi = {
+  registerPushDevice: async (token: string, platform: string) => {
+    const { error } = await supabase.rpc("register_push_device", {
+      p_token: token, p_platform: platform, p_user_agent: navigator.userAgent,
+    });
+    if (error) throw error;
+  },
+  revokePushDevice: async (token: string) => {
+    const { error } = await supabase.rpc("revoke_push_device", { p_token: token });
+    if (error) throw error;
+  },
+};

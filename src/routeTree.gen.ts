@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
 import { Route as AuthenticatedMapaRouteImport } from './routes/_authenticated/mapa'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
+import { Route as GoogleCalendarCallbackRouteImport } from './routes/google-calendar.callback'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
 import { Route as AuthenticatedAppAgendaRouteImport } from './routes/_authenticated/_app/agenda'
 import { Route as AuthenticatedAppComercializacaoRouteImport } from './routes/_authenticated/_app/comercializacao'
@@ -31,6 +34,8 @@ import { Route as AuthenticatedAppEmpresasIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedAppEmpresasIdRouteImport } from './routes/_authenticated/_app/empresas.$id'
 import { Route as AuthenticatedAppVistoriasIndexRouteImport } from './routes/_authenticated/_app/vistorias.index'
 import { Route as AuthenticatedAppVistoriasIdRouteImport } from './routes/_authenticated/_app/vistorias.$id'
+import { Route as ApiPublicGoogleCalendarCallbackRouteImport } from './routes/api/public/google-calendar/callback'
+import { Route as ApiPublicJobsNotificationsRouteImport } from './routes/api/public/jobs/notifications'
 import { Route as AuthenticatedMapaPavilhoes1InteriorRouteImport } from './routes/_authenticated/mapa.pavilhoes.1.interior'
 import { Route as AuthenticatedMapaPavilhoes12InteriorRouteImport } from './routes/_authenticated/mapa.pavilhoes.12.interior'
 import { Route as AuthenticatedMapaPavilhoes13InteriorRouteImport } from './routes/_authenticated/mapa.pavilhoes.13.interior'
@@ -51,6 +56,16 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
   id: '/_app',
   getParentRoute: () => AuthenticatedRouteRoute,
@@ -64,6 +79,11 @@ const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
   id: '/portal',
   path: '/portal',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const GoogleCalendarCallbackRoute = GoogleCalendarCallbackRouteImport.update({
+  id: '/google-calendar/callback',
+  path: '/google-calendar/callback',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppAdminRoute = AuthenticatedAppAdminRouteImport.update({
   id: '/admin',
@@ -163,6 +183,18 @@ const AuthenticatedAppVistoriasIdRoute =
     path: '/$id',
     getParentRoute: () => AuthenticatedAppVistoriasRoute,
   } as any)
+const ApiPublicGoogleCalendarCallbackRoute =
+  ApiPublicGoogleCalendarCallbackRouteImport.update({
+    id: '/api/public/google-calendar/callback',
+    path: '/api/public/google-calendar/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsNotificationsRoute =
+  ApiPublicJobsNotificationsRouteImport.update({
+    id: '/api/public/jobs/notifications',
+    path: '/api/public/jobs/notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedMapaPavilhoes1InteriorRoute =
   AuthenticatedMapaPavilhoes1InteriorRouteImport.update({
     id: '/pavilhoes/1/interior',
@@ -197,8 +229,11 @@ const AuthenticatedMapaPavilhoes8InteriorRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/portal': typeof AuthenticatedPortalRoute
+  '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/agenda': typeof AuthenticatedAppAgendaRoute
   '/comercializacao': typeof AuthenticatedAppComercializacaoRoute
@@ -212,6 +247,8 @@ export interface FileRoutesByFullPath {
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
   '/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
+  '/api/public/google-calendar/callback': typeof ApiPublicGoogleCalendarCallbackRoute
+  '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
   '/contratos/': typeof AuthenticatedAppContratosIndexRoute
   '/empresas/': typeof AuthenticatedAppEmpresasIndexRoute
   '/vistorias/': typeof AuthenticatedAppVistoriasIndexRoute
@@ -224,8 +261,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/portal': typeof AuthenticatedPortalRoute
+  '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/agenda': typeof AuthenticatedAppAgendaRoute
   '/comercializacao': typeof AuthenticatedAppComercializacaoRoute
@@ -236,6 +276,8 @@ export interface FileRoutesByTo {
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
   '/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
+  '/api/public/google-calendar/callback': typeof ApiPublicGoogleCalendarCallbackRoute
+  '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
   '/contratos': typeof AuthenticatedAppContratosIndexRoute
   '/empresas': typeof AuthenticatedAppEmpresasIndexRoute
   '/vistorias': typeof AuthenticatedAppVistoriasIndexRoute
@@ -250,9 +292,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
   '/_authenticated/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
+  '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
   '/_authenticated/_app/agenda': typeof AuthenticatedAppAgendaRoute
   '/_authenticated/_app/comercializacao': typeof AuthenticatedAppComercializacaoRoute
@@ -266,6 +311,8 @@ export interface FileRoutesById {
   '/_authenticated/_app/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/_authenticated/_app/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
   '/_authenticated/_app/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
+  '/api/public/google-calendar/callback': typeof ApiPublicGoogleCalendarCallbackRoute
+  '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
   '/_authenticated/_app/contratos/': typeof AuthenticatedAppContratosIndexRoute
   '/_authenticated/_app/empresas/': typeof AuthenticatedAppEmpresasIndexRoute
   '/_authenticated/_app/vistorias/': typeof AuthenticatedAppVistoriasIndexRoute
@@ -280,8 +327,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/privacidade'
+    | '/termos'
     | '/mapa'
     | '/portal'
+    | '/google-calendar/callback'
     | '/admin'
     | '/agenda'
     | '/comercializacao'
@@ -295,6 +345,8 @@ export interface FileRouteTypes {
     | '/contratos/$id'
     | '/empresas/$id'
     | '/vistorias/$id'
+    | '/api/public/google-calendar/callback'
+    | '/api/public/jobs/notifications'
     | '/contratos/'
     | '/empresas/'
     | '/vistorias/'
@@ -307,8 +359,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/privacidade'
+    | '/termos'
     | '/mapa'
     | '/portal'
+    | '/google-calendar/callback'
     | '/admin'
     | '/agenda'
     | '/comercializacao'
@@ -319,6 +374,8 @@ export interface FileRouteTypes {
     | '/contratos/$id'
     | '/empresas/$id'
     | '/vistorias/$id'
+    | '/api/public/google-calendar/callback'
+    | '/api/public/jobs/notifications'
     | '/contratos'
     | '/empresas'
     | '/vistorias'
@@ -332,9 +389,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/privacidade'
+    | '/termos'
     | '/_authenticated/_app'
     | '/_authenticated/mapa'
     | '/_authenticated/portal'
+    | '/google-calendar/callback'
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/agenda'
     | '/_authenticated/_app/comercializacao'
@@ -348,6 +408,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/contratos/$id'
     | '/_authenticated/_app/empresas/$id'
     | '/_authenticated/_app/vistorias/$id'
+    | '/api/public/google-calendar/callback'
+    | '/api/public/jobs/notifications'
     | '/_authenticated/_app/contratos/'
     | '/_authenticated/_app/empresas/'
     | '/_authenticated/_app/vistorias/'
@@ -362,6 +424,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  TermosRoute: typeof TermosRoute
+  GoogleCalendarCallbackRoute: typeof GoogleCalendarCallbackRoute
+  ApiPublicGoogleCalendarCallbackRoute: typeof ApiPublicGoogleCalendarCallbackRoute
+  ApiPublicJobsNotificationsRoute: typeof ApiPublicJobsNotificationsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -387,6 +454,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/_app': {
       id: '/_authenticated/_app'
       path: ''
@@ -407,6 +488,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal'
       preLoaderRoute: typeof AuthenticatedPortalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/google-calendar/callback': {
+      id: '/google-calendar/callback'
+      path: '/google-calendar/callback'
+      fullPath: '/google-calendar/callback'
+      preLoaderRoute: typeof GoogleCalendarCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_app/admin': {
       id: '/_authenticated/_app/admin'
@@ -519,6 +607,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/vistorias/$id'
       preLoaderRoute: typeof AuthenticatedAppVistoriasIdRouteImport
       parentRoute: typeof AuthenticatedAppVistoriasRoute
+    }
+    '/api/public/google-calendar/callback': {
+      id: '/api/public/google-calendar/callback'
+      path: '/api/public/google-calendar/callback'
+      fullPath: '/api/public/google-calendar/callback'
+      preLoaderRoute: typeof ApiPublicGoogleCalendarCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/notifications': {
+      id: '/api/public/jobs/notifications'
+      path: '/api/public/jobs/notifications'
+      fullPath: '/api/public/jobs/notifications'
+      preLoaderRoute: typeof ApiPublicJobsNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/mapa/pavilhoes/1/interior': {
       id: '/_authenticated/mapa/pavilhoes/1/interior'
@@ -681,6 +783,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  TermosRoute: TermosRoute,
+  GoogleCalendarCallbackRoute: GoogleCalendarCallbackRoute,
+  ApiPublicGoogleCalendarCallbackRoute: ApiPublicGoogleCalendarCallbackRoute,
+  ApiPublicJobsNotificationsRoute: ApiPublicJobsNotificationsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
