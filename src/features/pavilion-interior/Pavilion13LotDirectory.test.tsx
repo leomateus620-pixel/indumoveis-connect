@@ -10,7 +10,7 @@ describe("Salão de Imóveis lot directory", () => {
     render(
       <Pavilion13LotDirectory environments={PAVILION_13_PLAN.environments} onSelect={vi.fn()} />,
     );
-    const directory = within(screen.getByRole("navigation", { name: "Lotes por setor" }));
+    const directory = within(screen.getByRole("navigation", { name: "Módulos por setor" }));
     expect(directory.queryByRole("group")).not.toBeInTheDocument();
 
     for (const [label, start, count] of [

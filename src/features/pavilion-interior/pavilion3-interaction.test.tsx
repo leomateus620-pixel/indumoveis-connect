@@ -126,7 +126,7 @@ describe("P3 immersive explorer", () => {
     }));
     render(<Harness />);
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Explorar lotes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Explorar módulos" }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Buscar módulo" }), {
       target: { value: "1" },
     });
@@ -144,10 +144,10 @@ describe("P3 immersive explorer", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /C Ilha central/ }));
     const directory = within(screen.getByRole("navigation", { name: "Módulos por setor" }));
-    expect(directory.getAllByRole("button", { name: /^Localizar lote/ })).toHaveLength(33);
-    fireEvent.click(directory.getByRole("button", { name: "Localizar lote 104" }));
+    expect(directory.getAllByRole("button", { name: /^Localizar módulo/ })).toHaveLength(33);
+    fireEvent.click(directory.getByRole("button", { name: "Localizar módulo 104" }));
     expect(screen.getByRole("heading", { name: "Módulo 104" })).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "Próximo lote" }));
+    fireEvent.click(screen.getByRole("button", { name: "Próximo módulo" }));
     expect(screen.getByRole("heading", { name: "Módulo 105" })).toHaveTextContent("105");
     expect(screen.getByRole("complementary")).toHaveTextContent("5,00 m²");
     fireEvent.click(screen.getByRole("button", { name: "Todos os setores" }));
@@ -183,7 +183,7 @@ describe("P3 immersive explorer", () => {
     expect(panel).toHaveTextContent("5,00 m²");
     expect(panel).not.toHaveTextContent("Disponível");
     expect(panel).not.toHaveTextContent("1.325");
-    expect(screen.getByRole("button", { name: "Lote anterior" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Módulo anterior" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(retry).toHaveBeenCalledOnce();
   });

@@ -34,3 +34,5 @@
 - Google OAuth tokens live only AES-GCM encrypted in `google_calendar_connections` (service-role only); clients read status via `get_my_google_calendar_status()` — tokens never reach `authenticated`.
 - Push device registration goes through `register_push_device`/`revoke_push_device` RPCs so a shared device token moves to the current user safely.
 - Internal menus share presentation primitives in `src/components/app/ui.tsx` and semantic surface tokens in `src/styles.css` — keeps desktop tables, mobile lists, and accessible controls consistent without changing data flows.
+- Commercial unit names (Módulo/Lote) come from `unit_terminology` per edition via `UnitTermsProvider`/`useUnitTerms` and `src/lib/terminology.ts` (segment via `space_segment_key`); never hardcode them — the admin can rename per segment without code changes.
+- Companies show acquired units from `get_company_units`/`get_company_unit_totals` (SECURITY DEFINER, masks prices without comercial and contracts without contratos, includes P8 collective occupants) — `company_participation_occupations` stays historical only.
