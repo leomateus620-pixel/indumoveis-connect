@@ -48,6 +48,7 @@ export type Me = {
   id: string;
   email: string | null;
   name: string | null;
+  avatarUrl: string | null;
   roles: string[];
   perms: Record<string, { read: boolean; write: boolean }>;
 };
@@ -95,6 +96,7 @@ export function useMe(userId?: string) {
         id: u.user.id,
         email: u.user.email ?? null,
         name: prof?.full_name ?? (u.user.user_metadata?.full_name as string) ?? null,
+        avatarUrl: (prof?.avatar_url as string | null) ?? null,
         roles,
         perms,
       };
@@ -832,7 +834,7 @@ export const useActivities = () => {
       db
         .from("activities")
         .select(
-          "*, activity_categories(id,name), activity_assignees(profile_id,is_primary,profiles(id,full_name,email)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at,actor)",
+          "*, activity_categories(id,name), activity_assignees(profile_id,is_primary,profiles(id,full_name,email,avatar_url)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at,actor)",
         )
         .eq("edition_id", ed)
         .order("start_at", { ascending: true, nullsFirst: false }),
@@ -869,7 +871,7 @@ export function useAgendaPeople() {
       const ids = [...new Set(roles.map((row) => row.user_id))];
       if (!ids.length) return [];
       const profiles = await run<any[]>(
-        db.from("profiles").select("id,full_name,email").in("id", ids),
+        db.from("profiles").select("id,full_name,email,avatar_url").in("id", ids),
       );
       return profiles
         .map((profile) => ({

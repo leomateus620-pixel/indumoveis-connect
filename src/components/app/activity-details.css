@@ -241,6 +241,12 @@
   color: var(--primary);
   font-size: 0.6875rem;
   font-weight: 700;
+  overflow: hidden;
+}
+.activity-details__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .activity-details__person[data-primary] .activity-details__avatar {

@@ -18,7 +18,7 @@ export function PortalTopBar({ me, onSignOut }: { me: Me; onSignOut: () => void 
       <div className="portal-topbar__row">
         <div className="portal-account" role="group" aria-label="Conta conectada">
           <span className="portal-account__avatar" aria-hidden="true">
-            {initials(display)}
+            {me.avatarUrl ? <img src={me.avatarUrl} alt="" /> : initials(display)}
           </span>
           <span className="portal-account__copy">
             <span className="portal-account__name" title={display}>

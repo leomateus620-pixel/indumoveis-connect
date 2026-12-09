@@ -177,7 +177,15 @@ function SidebarBody({
           compact && "flex-col",
         )}
       >
-        <UserCircle2 className="size-9 shrink-0 text-sidebar-foreground/80" />
+        {me.avatarUrl ? (
+          <img
+            src={me.avatarUrl}
+            alt=""
+            className="size-9 shrink-0 rounded-full object-cover ring-1 ring-sidebar-border"
+          />
+        ) : (
+          <UserCircle2 className="size-9 shrink-0 text-sidebar-foreground/80" />
+        )}
         {!compact && (
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{me.name || me.email || "—"}</p>

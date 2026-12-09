@@ -118,8 +118,15 @@ function Users() {
             {profiles.map((p: any) => (
               <tr key={p.id} className="border-t">
                 <td className="max-w-56 break-words px-3 py-3">
-                  <p className="font-semibold">{p.full_name || "—"}</p>
-                  <p className="text-xs text-muted-foreground">{p.email}</p>
+                  <div className="flex items-center gap-3">
+                    {p.avatar_url && (
+                      <img src={p.avatar_url} alt="" className="size-9 shrink-0 rounded-full object-cover" />
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-semibold">{p.full_name || "—"}</p>
+                      <p className="text-xs text-muted-foreground">{p.email}</p>
+                    </div>
+                  </div>
                 </td>
                 {ROLES.map((r) => {
                   const on = roles.some((x: any) => x.user_id === p.id && x.role === r);

@@ -36,7 +36,7 @@ type ActivityStatus = "aberta" | "concluida" | "cancelada";
 type Assignee = {
   profile_id: string;
   is_primary?: boolean;
-  profiles?: { id?: string; full_name?: string | null; email?: string | null } | null;
+  profiles?: { id?: string; full_name?: string | null; email?: string | null; avatar_url?: string | null } | null;
 };
 
 /** Presentation fields already returned by useActivities; no additional data access. */
@@ -319,7 +319,7 @@ function Person({ person, primary = false }: { person: Assignee; primary?: boole
   return (
     <div className="activity-details__person" data-primary={primary || undefined}>
       <span className="activity-details__avatar" aria-hidden="true">
-        {initials}
+        {person.profiles?.avatar_url ? <img src={person.profiles.avatar_url} alt="" /> : initials}
       </span>
       <span className="activity-details__person-name">{name}</span>
       {primary && (
