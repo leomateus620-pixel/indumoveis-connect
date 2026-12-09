@@ -125,11 +125,11 @@ describe("Pavilhão 8 lot inspection", () => {
       .closest("header")!;
     expect(within(header).getByText("937,32 m²")).toBeInTheDocument();
     expect(within(header).getByText("Pavilhão 8")).toBeInTheDocument();
-    const sidebar = screen.getByRole("complementary", { name: "Informações do lote" });
-    expect(within(sidebar).getByRole("heading", { name: "Lote 07" })).toBeInTheDocument();
+    const sidebar = screen.getByRole("complementary", { name: "Informações do módulo" });
+    expect(within(sidebar).getByRole("heading", { name: "Módulo 07" })).toBeInTheDocument();
     expect(sidebar).toHaveTextContent("46,00 m²");
     expect(sidebar).toHaveTextContent("R$ 13.340,00");
-    expect(within(sidebar).queryByRole("button", { name: "Lote 02" })).not.toBeInTheDocument();
+    expect(within(sidebar).queryByRole("button", { name: "Módulo 02" })).not.toBeInTheDocument();
     const drawing = screen.getByRole("group", { name: "Planta interativa do Pavilhão 8" });
     expect(within(drawing).getByRole("link", { name: "Acesso ao Pavilhão 13" })).toHaveAttribute(
       "href",
@@ -149,7 +149,7 @@ describe("Pavilhão 8 lot inspection", () => {
       "/brand/fornecedores-construcao/saida.svg",
     );
     const lot = plan.environments.find((environment) => environment.code === "07")!;
-    expect(within(drawing).getByRole("button", { name: "07 · Lote 07" })).toHaveAttribute(
+    expect(within(drawing).getByRole("button", { name: "07 · Módulo 07" })).toHaveAttribute(
       "d",
       lot.parts[0].path,
     );
@@ -253,10 +253,10 @@ describe("Pavilhão 13 lot inspection", () => {
       container.querySelectorAll(".arq-environment.is-commercial .arq-plan-label"),
     ).toHaveLength(80);
     expect(container.querySelector(".arq-p13-structure")).toHaveAttribute("pointer-events", "none");
-    const panel = screen.getByRole("complementary", { name: "Informações do lote" });
+    const panel = screen.getByRole("complementary", { name: "Informações do módulo" });
     expect(within(panel).getByText("80", { selector: "strong" })).toBeInTheDocument();
-    expect(within(panel).getByRole("searchbox", { name: "Buscar lote" })).toBeInTheDocument();
-    const directory = within(panel).getByRole("navigation", { name: "Lotes por setor" });
+    expect(within(panel).getByRole("searchbox", { name: "Buscar módulo" })).toBeInTheDocument();
+    const directory = within(panel).getByRole("navigation", { name: "Módulos por setor" });
     const sectors = within(directory).getAllByRole("button");
     expect(sectors).toHaveLength(3);
     for (const sector of sectors) expect(sector).toHaveAttribute("aria-expanded", "false");
@@ -268,10 +268,10 @@ describe("Pavilhão 13 lot inspection", () => {
     expect(container.innerHTML).not.toMatch(/arq-design|ARQ &|Salão de Design|Recepção|Banheiros/);
 
     fireEvent.click(within(directory).getByRole("button", { name: "Ilha central 30–51" }));
-    fireEvent.click(within(directory).getByRole("button", { name: "Lote 35" }));
+    fireEvent.click(within(directory).getByRole("button", { name: "Módulo 35" }));
     expect(onSelect).toHaveBeenLastCalledWith("35");
     expect(lotPath(container, "35")).toHaveAttribute("aria-pressed", "true");
-    expect(within(panel).getByRole("heading", { name: "Lote 35" })).toHaveFocus();
+    expect(within(panel).getByRole("heading", { name: "Módulo 35" })).toHaveFocus();
   });
 
   it("uses the shared wayfinding pair and keeps access plaques within the left side of each passage", () => {
@@ -313,21 +313,21 @@ describe("Pavilhão 13 lot inspection", () => {
         "data-environment",
         code,
       );
-      const panel = screen.getByRole("complementary", { name: "Informações do lote" });
+      const panel = screen.getByRole("complementary", { name: "Informações do módulo" });
       expect(
-        within(panel).getByRole("heading", { level: 2, name: `Lote ${code}` }),
+        within(panel).getByRole("heading", { level: 2, name: `Módulo ${code}` }),
       ).toBeInTheDocument();
       expect(within(panel).getByText("Pavilhão 13")).toBeInTheDocument();
       expect(screen.getAllByRole("complementary")).toHaveLength(1);
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(`Lote ${code}`);
+      expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(`Módulo ${code}`);
     }
   });
 
   it("locates the first and last lots and reports an invalid number without changing selection", () => {
     const { container } = render(<Harness />);
-    const input = screen.getByRole("searchbox", { name: "Buscar lote" });
-    const submit = () => fireEvent.click(screen.getByRole("button", { name: "Localizar lote" }));
+    const input = screen.getByRole("searchbox", { name: "Buscar módulo" });
+    const submit = () => fireEvent.click(screen.getByRole("button", { name: "Localizar módulo" }));
     for (const [query, code] of [
       ["1", "01"],
       ["80", "80"],
@@ -379,7 +379,7 @@ describe("Pavilhão 13 lot inspection", () => {
         lotsByEnvironment={new Map(records.map((lot) => [lot.environmentId!, lot]))}
       />,
     );
-    const panel = screen.getByRole("complementary", { name: "Informações do lote" });
+    const panel = screen.getByRole("complementary", { name: "Informações do módulo" });
     expect(within(panel).getByText("6,00 m²")).toBeInTheDocument();
     expect(within(panel).queryByText("Valor bruto de tabela")).not.toBeInTheDocument();
     fireEvent.click(lotPath(container, "36"));
@@ -387,7 +387,7 @@ describe("Pavilhão 13 lot inspection", () => {
     expect(within(panel).getByText("—")).toBeInTheDocument();
     expect(within(panel).getByText("Área em validação")).toBeInTheDocument();
     expect(container.querySelector(".arq-plan-detail")).not.toBeInTheDocument();
-    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent("Lote 36");
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent("Módulo 36");
   });
 
   it("does not infer reserved status or occupants from documentary source metadata", () => {
@@ -424,17 +424,17 @@ describe("Pavilhão 13 lot inspection", () => {
   it("lets mobile users collapse and reopen the same selected lot without growing the side list", () => {
     mobile = true;
     render(<Harness initial="70" />);
-    expect(screen.getByRole("heading", { level: 2, name: "Lote 70" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Módulo 70" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ver na planta" }));
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     expect(onSelect).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Lote 70" }));
+    fireEvent.click(screen.getByRole("button", { name: "Módulo 70" }));
     expect(screen.getByRole("complementary")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Lote 70" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Módulo 70" })).toBeInTheDocument();
     const panel = within(screen.getByRole("complementary"));
     expect(panel.getByRole("button", { name: "Ver na planta" })).toBeInTheDocument();
-    expect(panel.getByRole("button", { name: "Localizar lote" })).toBeInTheDocument();
-    const sectors = panel.getByRole("navigation", { name: "Lotes por setor" });
+    expect(panel.getByRole("button", { name: "Localizar módulo" })).toBeInTheDocument();
+    const sectors = panel.getByRole("navigation", { name: "Módulos por setor" });
     expect(within(sectors).getAllByRole("button")).toHaveLength(3);
     fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
     expect(onSelect).toHaveBeenLastCalledWith(undefined);

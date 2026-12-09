@@ -18,6 +18,8 @@ import type {
   HistoricalSalePending,
 } from "./commercial";
 
+import type { UnitTerminologyRow } from "./terminology";
+import type { CompanyUnit, CompanyUnitTotals } from "./company-units";
 import { GuidedSaleAttachmentRetry } from "./guided-sales";
 import type {
   CompleteGuidedSaleInput,
@@ -312,6 +314,46 @@ export function useEditionCompanies(editionId?: string, enabled = true) {
       );
       return rows.map((row) => ({ ...row, company_id: row.id }));
     },
+  });
+}
+export function useUnitTerminology(editionId?: string) {
+  const visibility = useDataVisibilityKey();
+  return useQuery<UnitTerminologyRow[]>({
+    queryKey: qk.list("unit-terminology", editionId ?? "all", ...visibility),
+    staleTime: 5 * 60_000,
+    queryFn: ({ signal }) => {
+      let q = db.from("unit_terminology").select("*").order("segment_key");
+      if (editionId) q = q.eq("edition_id", editionId);
+      return run<UnitTerminologyRow[]>(q.abortSignal(signal));
+    },
+  });
+}
+export function useCompanyUnits(editionId?: string, companyId?: string, enabled = true) {
+  const visibility = useDataVisibilityKey();
+  const can = useCan("empresas");
+  return useQuery<CompanyUnit[]>({
+    queryKey: qk.list("company-units", editionId, companyId ?? "all", ...visibility),
+    enabled: enabled && !!editionId && can.read,
+    staleTime: 60_000,
+    queryFn: ({ signal }) =>
+      run<CompanyUnit[]>(
+        db
+          .rpc("get_company_units", { p_edition_id: editionId, p_company_id: companyId ?? null })
+          .abortSignal(signal),
+      ),
+  });
+}
+export function useCompanyUnitTotals(editionId?: string) {
+  const visibility = useDataVisibilityKey();
+  const can = useCan("empresas");
+  return useQuery<CompanyUnitTotals[]>({
+    queryKey: qk.list("company-unit-totals", editionId, ...visibility),
+    enabled: !!editionId && can.read,
+    staleTime: 60_000,
+    queryFn: ({ signal }) =>
+      run<CompanyUnitTotals[]>(
+        db.rpc("get_company_unit_totals", { p_edition_id: editionId }).abortSignal(signal),
+      ),
   });
 }
 export function useCompanyParticipation(companyId?: string, editionId?: string, enabled = true) {
@@ -1077,6 +1119,22 @@ export function useDbMutation<V, R = unknown>(
 }
 
 export const api = {
+  saveUnitTerminology: async (rows: UnitTerminologyRow[]) =>
+    run(
+      db
+        .from("unit_terminology")
+        .upsert(
+          rows.map((r) => ({
+            edition_id: r.edition_id,
+            segment_key: r.segment_key,
+            singular: r.singular.trim(),
+            plural: r.plural.trim(),
+            article: r.article,
+            updated_at: new Date().toISOString(),
+          })),
+          { onConflict: "edition_id,segment_key" },
+        ),
+    ),
   previewGuidedSale: (input: GuidedSaleQuoteInput) =>
     run<GuidedSaleQuote>(db.rpc("preview_guided_sale", quoteArguments(input))),
   saveGuidedSale: (input: SaveGuidedSaleInput) =>

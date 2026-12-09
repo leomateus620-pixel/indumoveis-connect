@@ -1,3 +1,5 @@
+import { useUnitTerms } from "@/lib/use-unit-terms";
+import { relabelPlanUnits } from "./unit-labels";
 import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
 import {
   lazy,
@@ -59,7 +61,7 @@ const area = (value?: number | null) =>
     : `${value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²`;
 
 export function Pavilion3Experience({
-  plan,
+  plan: sourcePlan,
   selectedCode,
   lotsByEnvironment,
   commercial = {},
@@ -79,6 +81,12 @@ export function Pavilion3Experience({
   onBack: () => void;
   onConnect?: (pavilion: ParkPavilionNumber) => void;
 }) {
+  const unitTerms = useUnitTerms();
+  const U = unitTerms.unit("p3");
+  const u = U.toLowerCase();
+  const Us = unitTerms.heading(["p3"]);
+  const us = Us.toLowerCase();
+  const plan = useMemo(() => relabelPlanUnits(sourcePlan, U), [sourcePlan, U]);
   const selected = plan.environments.find((lot) => lot.code === selectedCode);
   const commercialLot = selected ? lotsByEnvironment?.get(selected.id) : undefined;
   const soldDeal = commercialLot?.status === "vendido" ? commercialLot.deal : undefined;
@@ -172,7 +180,7 @@ export function Pavilion3Experience({
     if (salesActive) {
       const entry = lotsByEnvironment?.get(lot.id);
       if (!entry) {
-        setNotice("Este lote não tem vínculo comercial confirmado.");
+        setNotice(`Este ${u} não tem vínculo comercial confirmado.`);
         return;
       }
       setNotice("");
@@ -246,7 +254,7 @@ export function Pavilion3Experience({
         </span>
         <div className="p3-header-meta">
           <span>
-            <strong>{plan.environments.length}</strong> lotes
+            <strong>{plan.environments.length}</strong> {us}
           </span>
           <span>
             <strong>{plan.totalAreaM2?.toLocaleString("pt-BR")}</strong> m² de pavilhão
@@ -273,9 +281,9 @@ export function Pavilion3Experience({
       </header>
 
       <div className="p3-workspace">
-        <aside className="p3-panel" aria-label="Informações do lote" hidden={!panelOpen}>
+        <aside className="p3-panel" aria-label={`Informações do ${u}`} hidden={!panelOpen}>
           <div className="p3-panel-head">
-            <span className="p3-overline">{salesActive ? "Selecionar lotes" : "Explorar"}</span>
+            <span className="p3-overline">{salesActive ? `Selecionar ${us}` : "Explorar"}</span>
             <button className="p3-icon" aria-label="Recolher painel" onClick={collapse}>
               <X size={17} />
             </button>
@@ -296,14 +304,14 @@ export function Pavilion3Experience({
           >
             <Search size={17} aria-hidden="true" />
             <label htmlFor="p3-search" className="p3-sr">
-              Buscar lote
+              Buscar {u}
             </label>
             <input
               id="p3-search"
               type="search"
               inputMode="numeric"
               maxLength={3}
-              placeholder="Buscar lote · 1–142"
+              placeholder={`Buscar ${u} · 1–142`}
               value={query}
               aria-invalid={!!searchError}
               aria-describedby={searchError ? "p3-search-error" : undefined}
@@ -312,7 +320,7 @@ export function Pavilion3Experience({
                 setSearchError("");
               }}
             />
-            <button type="submit" className="p3-icon" aria-label="Localizar lote">
+            <button type="submit" className="p3-icon" aria-label={`Localizar ${u}`}>
               <ArrowRight size={17} />
             </button>
           </form>
@@ -335,7 +343,7 @@ export function Pavilion3Experience({
               </button>
               <div className="p3-lot-title">
                 <h2 ref={title} tabIndex={-1}>
-                  Lote <strong>{selected.code}</strong>
+                  {U} <strong>{selected.code}</strong>
                 </h2>
                 {currentStatus && SPACE_STATUS[currentStatus] && (
                   <span
@@ -375,7 +383,7 @@ export function Pavilion3Experience({
               <div className="p3-lot-actions">
                 <button
                   className="p3-primary"
-                  aria-label="Focar lote"
+                  aria-label={`Focar ${u}`}
                   onClick={() => {
                     setRequest({ kind: "focus", bounds: lotBounds([selected]) });
                     if (mobile) collapse();
@@ -385,7 +393,7 @@ export function Pavilion3Experience({
                 </button>
                 <button
                   className="p3-icon"
-                  aria-label="Lote anterior"
+                  aria-label={`${U} anterior`}
                   disabled={selected.code === "1"}
                   onClick={() => choose(String(Number(selected.code) - 1), true)}
                 >
@@ -393,7 +401,7 @@ export function Pavilion3Experience({
                 </button>
                 <button
                   className="p3-icon"
-                  aria-label="Próximo lote"
+                  aria-label={`Próximo ${u}`}
                   disabled={Number(selected.code) === plan.environments.length}
                   onClick={() => choose(String(Number(selected.code) + 1), true)}
                 >
@@ -402,7 +410,7 @@ export function Pavilion3Experience({
               </div>
             </section>
           ) : (
-            <nav className="p3-sectors" aria-label="Lotes por setor">
+            <nav className="p3-sectors" aria-label={`${Us} por setor`}>
               <div className="p3-section-title">
                 <h2>Setores</h2>
                 <span>{sectors.length}</span>
@@ -427,7 +435,7 @@ export function Pavilion3Experience({
                       <strong>{item.name}</strong>
                       <small>
                         {item.lots[0].code}–{item.lots.at(-1)?.code}{" "}
-                        <span>· {item.lots.length} lotes</span>
+                        <span>· {item.lots.length} {us}</span>
                       </small>
                     </span>
                     <ChevronDown size={15} />
@@ -440,7 +448,7 @@ export function Pavilion3Experience({
                     {item.lots.map((lot) => (
                       <button
                         key={lot.id}
-                        aria-label={`Localizar lote ${lot.code}`}
+                        aria-label={`Localizar ${u} ${lot.code}`}
                         aria-pressed={
                           salesActive ? saleCodes.has(lot.code) : selectedCode === lot.code
                         }
@@ -493,10 +501,10 @@ export function Pavilion3Experience({
             ref={openPanelButton}
             className="p3-open-panel"
             onClick={() => setPanelOpen(true)}
-            aria-label={selected ? `Abrir informações do lote ${selected.code}` : "Explorar lotes"}
+            aria-label={selected ? `Abrir informações do ${u} ${selected.code}` : `Explorar ${us}`}
           >
             <Search size={17} />
-            {selected ? `Lote ${selected.code}` : "Explorar lotes"}
+            {selected ? `${U} ${selected.code}` : `Explorar ${us}`}
             <ChevronRight size={16} />
           </button>
         )}
@@ -653,7 +661,7 @@ export function Pavilion3Experience({
             <p className="p3-navigation-hint">
               {view === "perspective"
                 ? "Arraste para girar · Use a roda ou pinça para aproximar"
-                : "Arraste para deslocar · Setas para navegar entre lotes"}
+                : `Arraste para deslocar · Setas para navegar entre ${us}`}
             </p>
           )}
         </div>

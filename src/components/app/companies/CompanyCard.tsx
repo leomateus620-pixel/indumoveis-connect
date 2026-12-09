@@ -14,6 +14,9 @@ import { AreaMark } from "./AreaMark";
 import { areaName } from "@/lib/company-exhibitors";
 import "./companies.css";
 import { CompanyIdentityDetails, Occupations } from "./CompanyDetails";
+import { UnitChips, UnitSummaryLine } from "./CompanyUnits";
+import type { CompanyUnitTotals } from "@/lib/company-units";
+import { useUnitTerms, type UnitTerms } from "@/lib/use-unit-terms";
 
 export function CompanyCard({
   company,
@@ -24,7 +27,11 @@ export function CompanyCard({
   search,
   canWrite,
   onEdit,
+  totals,
+  terms,
 }: {
+  totals?: CompanyUnitTotals;
+  terms?: UnitTerms;
   company: CompanyEditionSummary;
   editionId: string;
   editionYear?: number;
@@ -34,6 +41,8 @@ export function CompanyCard({
   canWrite: boolean;
   onEdit: (detail: CompanyParticipationDetail) => void;
 }) {
+  const ownTerms = useUnitTerms();
+  const unitTerms = terms ?? ownTerms;
   const details = useCompanyParticipation(company.id, editionId, expanded);
   const labels = company.area_labels ?? [];
   return (
@@ -50,8 +59,10 @@ export function CompanyCard({
               {company.legal_name && company.legal_name !== company.trade_name && (
                 <p>{company.legal_name}</p>
               )}
+              {totals && totals.unit_count > 0 && <UnitSummaryLine totals={totals} terms={unitTerms} />}
             </div>
           </div>
+          {totals && totals.unit_count > 0 && <UnitChips totals={totals} terms={unitTerms} />}
           <div className="company-areas" aria-label="Áreas e pavilhões">
             {labels.length ? (
               labels.map((label) => (
@@ -87,7 +98,7 @@ export function CompanyCard({
                 <CompanyIdentityDetails detail={details.data} />
                 <div className="space-y-2 border-t pt-3">
                   <h3 className="text-sm font-semibold">Ocupações</h3>
-                  <Occupations occupations={details.data.occupations} compact />
+                  <Occupations occupations={details.data.occupations} compact editionId={editionId} />
                 </div>
                 <div className="flex flex-wrap gap-2 border-t pt-3">
                   <Button size="sm" asChild>

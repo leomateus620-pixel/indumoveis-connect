@@ -1,5 +1,14 @@
 /** URL state belongs to Empresas, never to editions.is_active. */
-export type CompanySearch = { edition?: string; q?: string; expanded?: string; area?: string };
+export type CompanySearch = {
+  edition?: string;
+  q?: string;
+  expanded?: string;
+  area?: string;
+  /** Tipo de unidade adquirida: "modulo" (pavilhões) ou "lote" (área externa). */
+  unit?: "modulo" | "lote";
+  /** Status do contrato, ou "sem" para empresas sem contrato. */
+  contract?: string;
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function validateCompanySearch(search: Record<string, unknown>): CompanySearch {
   return {
@@ -7,6 +16,11 @@ export function validateCompanySearch(search: Record<string, unknown>): CompanyS
       typeof search.edition === "string" && UUID.test(search.edition) ? search.edition : undefined,
     q: typeof search.q === "string" ? search.q.slice(0, 200) || undefined : undefined,
     area: typeof search.area === "string" ? search.area.slice(0, 200) || undefined : undefined,
+    unit: search.unit === "modulo" || search.unit === "lote" ? search.unit : undefined,
+    contract:
+      typeof search.contract === "string" && /^[a-z_]{2,20}$/.test(search.contract)
+        ? search.contract
+        : undefined,
     expanded:
       typeof search.expanded === "string"
         ? search.expanded

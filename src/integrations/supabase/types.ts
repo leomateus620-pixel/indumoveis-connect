@@ -3592,6 +3592,48 @@ export type Database = {
           },
         ]
       }
+      unit_terminology: {
+        Row: {
+          article: string
+          edition_id: string
+          id: string
+          plural: string
+          segment_key: string
+          singular: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          article?: string
+          edition_id: string
+          id?: string
+          plural: string
+          segment_key: string
+          singular: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          article?: string
+          edition_id?: string
+          id?: string
+          plural?: string
+          segment_key?: string
+          singular?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unit_terminology_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -4050,6 +4092,40 @@ export type Database = {
         Args: { p_company_id: string; p_edition_id: string }
         Returns: Json
       }
+      get_company_unit_totals: {
+        Args: { p_edition_id: string }
+        Returns: {
+          area_m2: number
+          company_id: string
+          contract_number: string
+          contract_status: string
+          price_cents: number
+          segment_counts: Json
+          segment_keys: string[]
+          unit_count: number
+        }[]
+      }
+      get_company_units: {
+        Args: { p_company_id?: string; p_edition_id: string }
+        Returns: {
+          area_m2: number
+          code: string
+          collective: boolean
+          company_id: string
+          contract_id: string
+          contract_number: string
+          contract_status: string
+          deal_id: string
+          deal_status: string
+          holder_name: string
+          occupant_name: string
+          price_cents: number
+          role: string
+          sector: string
+          segment_key: string
+          space_id: string
+        }[]
+      }
       get_contract_pricing_terms: {
         Args: { p_contract_id: string }
         Returns: Json
@@ -4142,6 +4218,7 @@ export type Database = {
         Args: { p_edition_id: string }
         Returns: undefined
       }
+      normalize_party_name: { Args: { p: string }; Returns: string }
       pavilion_valid_path: { Args: { p: string }; Returns: boolean }
       pavilion_valid_point: { Args: { p: Json }; Returns: boolean }
       pavilion_valid_polygon: { Args: { p: Json }; Returns: boolean }
@@ -4191,6 +4268,10 @@ export type Database = {
       }
       register_push_device: {
         Args: { p_platform: string; p_token: string; p_user_agent: string }
+        Returns: string
+      }
+      render_unit_placeholders: {
+        Args: { p_body: string; p_deal_id: string }
         Returns: string
       }
       report_historical_sales: { Args: { p_batch_id: string }; Returns: Json }
@@ -4350,6 +4431,10 @@ export type Database = {
           p_to: Database["public"]["Enums"]["contract_status"]
         }
         Returns: undefined
+      }
+      space_segment_key: {
+        Args: { p_code: string; p_sector: string }
+        Returns: string
       }
       stage_company_import: {
         Args: { p_file_sha256: string; p_rows: Json; p_source_name: string }

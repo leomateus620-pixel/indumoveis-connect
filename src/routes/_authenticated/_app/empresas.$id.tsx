@@ -39,6 +39,7 @@ import {
   useCompanyDeals,
   useCompanyContracts,
   useCompanyActivities,
+  useCompanyUnits,
   useCan,
   useDbMutation,
   api,
@@ -49,6 +50,9 @@ import {
   participationIdentity,
   validateCompanySearch,
 } from "@/lib/company-exhibitors";
+import { CompanyUnitsSection } from "@/components/app/companies/CompanyUnits";
+import { unitTotals } from "@/lib/company-units";
+import { UnitTermsScope, useEditionUnitTerms } from "@/lib/use-unit-terms";
 
 export const Route = createFileRoute("/_authenticated/_app/empresas/$id")({
   validateSearch: validateCompanySearch,
@@ -85,6 +89,8 @@ function CompanyPage() {
   const detailQuery = useCompanyParticipation(id, edition?.id);
   const detail = detailQuery.data;
   const [tab, setTab] = useState("dados");
+  const unitsQuery = useCompanyUnits(edition?.id, id);
+  const terms = useEditionUnitTerms(edition?.id);
   const [edit, setEdit] = useState(false);
   const [contact, setContact] = useState(false);
   const [activity, setActivity] = useState(false);
@@ -122,6 +128,27 @@ function CompanyPage() {
   const historical =
     !!detail.participation && (!!detail.participation.snapshot_locked || !!edition.is_historical);
   const totals = occupationTotals(detail.occupations);
+  const units = unitsQuery.data ?? [];
+  const acquired = unitTotals(units);
+  const contractLabels = [
+    ...new Set(units.map((u) => u.contract_number).filter(Boolean)),
+  ] as string[];
+  const stats: [string, string | number][] = units.length
+    ? [
+        [terms.heading(acquired.counts.keys()), terms.describe(acquired.counts)],
+        ["Metragem adquirida", area(acquired.area)],
+        ...(acquired.priceCents != null
+          ? ([["Valor total", brl(acquired.priceCents)]] as [string, string][])
+          : []),
+        ...(contractLabels.length
+          ? ([["Contrato", contractLabels.join(", ")]] as [string, string][])
+          : []),
+      ]
+    : [
+        ["Ocupações", detail.occupations.length],
+        [terms.heading([]) + " listados", totals.modules],
+        ["Área total", area(totals.area)],
+      ];
   const deals = dealsQuery.data ?? [];
   const contracts = contractsQuery.data ?? [];
   const activities = activitiesQuery.data ?? [];
@@ -129,7 +156,7 @@ function CompanyPage() {
     .filter((deal: any) => !["perdida", "cancelada"].includes(deal.status))
     .flatMap((deal: any) => (deal.deal_spaces ?? []).map((space: any) => ({ ...space, deal })));
   return (
-    <>
+    <UnitTermsScope value={terms}>
       <AppPageHeading route="/empresas" pathname={`/empresas/${id}`}>
         <div className="directory-toolbar">
           <div className="directory-title-row">
@@ -197,12 +224,8 @@ function CompanyPage() {
           )}
         </div>
       </AppPageHeading>
-      <dl className="grid grid-cols-3 gap-px border-b bg-border text-sm">
-        {[
-          ["Ocupações", detail.occupations.length],
-          ["Módulos listados", totals.modules],
-          ["Área total", area(totals.area)],
-        ].map(([label, value]) => (
+      <dl className="grid grid-cols-2 gap-px border-b bg-border text-sm md:grid-cols-4">
+        {stats.map(([label, value]) => (
           <div key={label} className="bg-card px-4 py-3 md:px-6">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="tnum mt-1 font-semibold">{value}</dd>
@@ -216,6 +239,7 @@ function CompanyPage() {
       >
         <TabsList className="flex h-auto max-w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="dados">Dados da empresa</TabsTrigger>
+          <TabsTrigger value="unidades">{terms.heading(["p1", "external"])}</TabsTrigger>
           <TabsTrigger value="ocupacoes">Ocupações</TabsTrigger>
           {commercial.read && <TabsTrigger value="comercial">Negociações e espaços</TabsTrigger>}
           {contractsCan.read && <TabsTrigger value="contratos">Contratos</TabsTrigger>}
@@ -283,12 +307,29 @@ function CompanyPage() {
             </Section>
           )}
           <Section title={`Ocupações · ${edition.year}`}>
-            <Occupations occupations={detail.occupations} />
+            <Occupations occupations={detail.occupations} editionId={edition.id} />
+          </Section>
+        </TabsContent>
+        <TabsContent value="unidades" className="mt-5">
+          <Section title={`${terms.heading(["p1", "external"])} adquiridos · ${edition.year}`}>
+            {unitsQuery.isLoading ? (
+              <Loading />
+            ) : unitsQuery.isError ? (
+              <ErrorBox error={unitsQuery.error} onRetry={() => void unitsQuery.refetch()} />
+            ) : (
+              <CompanyUnitsSection units={units} terms={terms} />
+            )}
+            {!commercial.read && units.length > 0 && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Valores e contratos aparecem apenas para perfis com acesso a Comercialização e
+                Contratos.
+              </p>
+            )}
           </Section>
         </TabsContent>
         <TabsContent value="ocupacoes" className="mt-5">
           <Section title={`Ocupações · ${edition.year}`}>
-            <Occupations occupations={detail.occupations} />
+            <Occupations occupations={detail.occupations} editionId={edition.id} />
             {!historical && (
               <p className="mt-4 text-xs text-muted-foreground">
                 Reservas e vendas são acompanhadas em Negociações e espaços.
@@ -448,7 +489,7 @@ function CompanyPage() {
           related={{ type: "company", id }}
         />
       )}
-    </>
+    </UnitTermsScope>
   );
 }
 

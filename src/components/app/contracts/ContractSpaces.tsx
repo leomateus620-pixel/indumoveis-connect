@@ -1,6 +1,8 @@
 import { RelatedLink } from "@/components/app/shared";
 import { formatSaleLotCodes } from "@/lib/commercial";
 import { area } from "@/lib/format";
+import { segmentNames, spaceSegmentKey } from "@/lib/terminology";
+import { useUnitTerms } from "@/lib/use-unit-terms";
 
 export type ContractSpace = {
   space_id: string;
@@ -21,7 +23,12 @@ function groupSpaces(spaces: ContractSpace[]) {
     );
   return [...groups].sort(([a], [b]) => a.localeCompare(b, "pt-BR", { numeric: true }));
 }
-function groupLabel(prefix: string) {
+function groupKey(prefix: string, members: ContractSpace[]) {
+  return spaceSegmentKey(prefix ? `${prefix}-` : members[0]?.spaces?.code, null);
+}
+function groupLabel(prefix: string, members: ContractSpace[] = []) {
+  const key = groupKey(prefix, members);
+  if (key && key !== "external") return segmentNames[key];
   return /^P\d+$/i.test(prefix) ? `Pavilhão ${prefix.slice(1)}` : prefix || "Espaços";
 }
 
@@ -47,19 +54,21 @@ export function ContractSpaces({
   spaces: ContractSpace[];
   expanded?: boolean;
 }) {
+  const terms = useUnitTerms();
   const groups = groupSpaces(spaces);
-  if (!spaces.length) return <span className="text-muted-foreground">Sem espaços vinculados</span>;
+  if (!spaces.length) return <span className="text-muted-foreground">Sem unidades vinculadas</span>;
   if (expanded)
     return (
       <div className="contract-lot-groups">
         {groups.map(([prefix, members]) => (
           <section key={prefix}>
-            <h3>{groupLabel(prefix)}</h3>
+            <h3>{groupLabel(prefix, members)}</h3>
             <SpaceLinks spaces={members.slice(0, 12)} />
             {members.length > 12 && (
               <details className="contract-more-spaces">
                 <summary>
-                  Outros {members.length - 12} espaços · {groupLabel(prefix)}
+                  Outros {terms.unit(groupKey(prefix, members), members.length - 12, true)} ·{" "}
+                  {groupLabel(prefix, members)}
                 </summary>
                 <SpaceLinks spaces={members.slice(12)} />
               </details>
@@ -68,7 +77,7 @@ export function ContractSpaces({
         ))}
       </div>
     );
-  const [prefix, members] = groups[0];
+  const [prefix, members] = groups[0]!;
   const codes = members.map((m) => (m.spaces?.code ?? "—").slice(prefix ? prefix.length + 1 : 0));
   const compact = formatSaleLotCodes(codes);
   const preview = compact.length <= 22 ? codes : codes.slice(0, 3);
@@ -76,12 +85,12 @@ export function ContractSpaces({
   return (
     <span className="contract-space-preview">
       <small>
-        {groupLabel(prefix)}
+        {groupLabel(prefix, members)}
         {groups.length > 1 && ` · +${groups.length - 1} ${groups.length === 2 ? "área" : "áreas"}`}
       </small>
       <span>
         {formatSaleLotCodes(preview)}
-        {remaining > 0 && <b aria-label={`Mais ${remaining} espaços`}>+{remaining}</b>}
+        {remaining > 0 && <b aria-label={`Mais ${terms.unit(groupKey(prefix, members), remaining, true)}`}>+{remaining}</b>}
       </span>
     </span>
   );

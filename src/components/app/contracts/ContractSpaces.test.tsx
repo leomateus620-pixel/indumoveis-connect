@@ -9,7 +9,7 @@ it("resume os módulos da primeira área, preserva lacunas e conta os espaços r
   }));
   const view = render(<ContractSpaces spaces={spaces} />);
   expect(screen.getByText("Pavilhão 8 · +1 área")).toBeVisible();
-  expect(screen.getByLabelText("Mais 3 espaços")).toBeVisible();
+  expect(screen.getByLabelText("Mais 3 módulos")).toBeVisible();
   view.rerender(<ContractSpaces spaces={spaces.slice(0, 3)} />);
   expect(screen.getByText("63–64 / 66")).toBeVisible();
 });

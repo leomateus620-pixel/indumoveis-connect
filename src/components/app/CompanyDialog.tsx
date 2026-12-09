@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useUnitTerms } from "@/lib/use-unit-terms";
+import { areaLabelSegmentKey } from "@/lib/terminology";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Plus, Trash2 } from "lucide-react";
@@ -93,6 +95,7 @@ export function CompanyDialog({
   onSaved?: (id: string) => void;
 }) {
   const [form, setForm] = useState<Form>(EMPTY);
+  const unitTerms = useUnitTerms(edition.id);
   const [drafts, setDrafts] = useState<OccupationDraft[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState("");
@@ -397,7 +400,7 @@ export function CompanyDialog({
                         className="mt-0.5"
                       />
                       <span>
-                        Conferi pavilhões, módulos e áreas com a estrutura de {edition.year}.
+                        Conferi pavilhões, {unitTerms.heading(["p1", "external"]).toLowerCase()} e áreas com a estrutura de {edition.year}.
                       </span>
                     </label>
                     <Button
@@ -472,7 +475,7 @@ export function CompanyDialog({
                         </FormRow>
                       </div>
                       <FormRow
-                        label="Códigos dos módulos, separados por ponto e vírgula"
+                        label={`Códigos: ${unitTerms.heading([areaLabelSegmentKey(draft.area_label)]).toLowerCase()}, separados por ponto e vírgula`}
                         htmlFor={`occupation-codes-${index}`}
                       >
                         <Textarea
@@ -485,7 +488,12 @@ export function CompanyDialog({
                         />
                       </FormRow>
                       <p className="text-xs text-muted-foreground">
-                        {draft.modules.split(";").filter((code) => code.trim()).length} módulos ·
+                        {unitTerms.unit(
+                          areaLabelSegmentKey(draft.area_label),
+                          draft.modules.split(";").filter((code) => code.trim()).length,
+                          true,
+                        )}{" "}
+                        ·
                         área total da ocupação
                       </p>
                     </fieldset>

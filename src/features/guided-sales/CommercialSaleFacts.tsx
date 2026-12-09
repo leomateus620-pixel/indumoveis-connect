@@ -11,17 +11,9 @@ import {
 } from "@/lib/commercial";
 import { area, brl } from "@/lib/format";
 import "./sale-facts.css";
+import { segmentNames } from "@/lib/terminology";
+import { useUnitTerms } from "@/lib/use-unit-terms";
 
-const segmentNames: Record<CommercialSegmentKey, string> = {
-  p1: "Pavilhão 1",
-  p3: "Pavilhão 3",
-  p8: "Pavilhão 8",
-  p12: "Pavilhão 12",
-  p13: "Pavilhão 13",
-  p14: "Pavilhão 14",
-  external: "Área externa",
-  automobile: "Salão do Automóvel",
-};
 
 const feeNames: Record<string, string> = {
   financeira: "Despesa financeira",
@@ -43,6 +35,8 @@ export function CommercialSaleFields({ sale }: { sale: CommercialSale }) {
     codes.push(lot.code);
     segments.set(lot.segmentKey, codes);
   }
+  const terms = useUnitTerms();
+  const heading = terms.heading(segments.keys());
   return (
     <>
       <p className="commercial-sale-state">{commercialDocumentStates[sale.documentState]}</p>
@@ -51,9 +45,9 @@ export function CommercialSaleFields({ sale }: { sale: CommercialSale }) {
         <Field label="Referência do contrato">
           {sale.contractNumber ?? (sale.occupants?.length ? "Venda coletiva do P08" : "—")}
         </Field>
-        <Field label="Lotes da venda">
+        <Field label={`${heading} da venda`}>
           <span>
-            {sale.lots.length} {sale.lots.length === 1 ? "lote" : "lotes"}
+            {terms.describe([...segments].map(([key, codes]) => [key, codes.length]))}
           </span>
           {[...segments].map(([key, codes]) => (
             <span className="commercial-sale-lots" key={key ?? "outros"}>
@@ -102,10 +96,10 @@ export function CommercialSaleFields({ sale }: { sale: CommercialSale }) {
           <ul>
             {sale.occupants.map((occupant) => (
               <li key={occupant.code}>
-                Lote {occupant.code} · {occupant.buyer}
+                {terms.unit("p8")} {occupant.code} · {occupant.buyer}
                 {Number(occupant.code) !== Number(occupant.sourceCode) && (
                   <small className="commercial-sale-lots">
-                    Módulo {occupant.sourceCode} no controle
+                    {terms.unit("p8")} {occupant.sourceCode} no controle
                   </small>
                 )}
               </li>

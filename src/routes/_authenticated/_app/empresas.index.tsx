@@ -6,6 +6,7 @@ import {
   useEditionCompanies,
   useCompanyEditions,
   useCan,
+  useCompanyUnitTotals,
   type CompanyParticipationDetail,
 } from "@/lib/api";
 import { CompanyDialog } from "@/components/app/CompanyDialog";
@@ -14,6 +15,8 @@ import { CompaniesHeader } from "@/components/app/companies/CompaniesHeader";
 import { useAppHeaderCommands } from "@/components/app/AppHeaderContext";
 import { ReuseCompanyDialog } from "@/components/app/companies/ReuseCompanyDialog";
 import { matchesCompanySearch, validateCompanySearch } from "@/lib/company-exhibitors";
+import { isOutdoorSegment, isSegmentKey } from "@/lib/terminology";
+import { UnitTermsScope, useEditionUnitTerms } from "@/lib/use-unit-terms";
 
 export const Route = createFileRoute("/_authenticated/_app/empresas/")({
   validateSearch: validateCompanySearch,
@@ -40,6 +43,17 @@ function EmpresasPage() {
     (!search.edition ? (editions.find((item) => item.is_active) ?? editions[0]) : undefined);
   const query = useEditionCompanies(edition?.id);
   const data = useMemo(() => query.data ?? [], [query.data]);
+  const totalsQuery = useCompanyUnitTotals(edition?.id);
+  const terms = useEditionUnitTerms(edition?.id);
+  const totalsById = useMemo(
+    () => new Map((totalsQuery.data ?? []).map((row) => [row.company_id, row])),
+    [totalsQuery.data],
+  );
+  const contractStatuses = useMemo(
+    () =>
+      [...new Set((totalsQuery.data ?? []).map((row) => row.contract_status).filter(Boolean))] as string[],
+    [totalsQuery.data],
+  );
   useEffect(() => {
     if (!search.edition && edition?.id)
       void navigate({ search: { ...search, edition: edition.id }, replace: true });
@@ -60,9 +74,18 @@ function EmpresasPage() {
       data.filter(
         (company) =>
           matchesCompanySearch(company, search.q ?? "") &&
-          (!search.area || company.area_labels?.includes(search.area)),
+          (!search.area || company.area_labels?.includes(search.area)) &&
+          (!search.unit ||
+            (totalsById.get(company.id)?.segment_keys ?? []).some(
+              (key) =>
+                isSegmentKey(key) && isOutdoorSegment(key) === (search.unit === "lote"),
+            )) &&
+          (!search.contract ||
+            (search.contract === "sem"
+              ? !totalsById.get(company.id)?.contract_status
+              : totalsById.get(company.id)?.contract_status === search.contract)),
       ),
-    [data, search.q, search.area],
+    [data, search.q, search.area, search.unit, search.contract, totalsById],
   );
   const setSearch = (patch: Partial<typeof search>) =>
     void navigate({
@@ -85,6 +108,11 @@ function EmpresasPage() {
         edition={edition}
         search={search}
         areas={areas}
+        contractStatuses={contractStatuses}
+        unitNames={{
+          modulo: terms.unit("p1", 2),
+          lote: terms.unit("external", 2),
+        }}
         count={rows.length}
         loading={editionsQuery.isLoading || query.isLoading}
         canWrite={can.write}
@@ -115,7 +143,7 @@ function EmpresasPage() {
       />
     );
   return (
-    <>
+    <UnitTermsScope value={terms}>
       {query.isLoading ? (
         <Loading />
       ) : query.isError ? (
@@ -148,6 +176,8 @@ function EmpresasPage() {
                 setSearch({ expanded: [...next].join(",") || undefined });
               }}
               canWrite={can.write}
+              totals={totalsById.get(company.id)}
+              terms={terms}
               onEdit={setEdit}
             />
           ))}
@@ -184,6 +214,6 @@ function EmpresasPage() {
           onSaved={openCompany}
         />
       )}
-    </>
+    </UnitTermsScope>
   );
 }

@@ -8,12 +8,15 @@ import { DirectoryFilter } from "../DirectoryFilter";
 import { AreaMark } from "./AreaMark";
 import { areaName } from "@/lib/company-exhibitors";
 import "./companies.css";
+import { CONTRACT_STATUS } from "@/lib/format";
 
 export function CompaniesHeader({
   editions,
   edition,
   search,
   areas,
+  contractStatuses = [],
+  unitNames,
   count,
   loading,
   canWrite,
@@ -25,6 +28,8 @@ export function CompaniesHeader({
   edition?: Edition;
   search: CompanySearch;
   areas: string[];
+  contractStatuses?: string[];
+  unitNames: { modulo: string; lote: string };
   count: number;
   loading?: boolean;
   canWrite: boolean;
@@ -106,14 +111,42 @@ export function CompaniesHeader({
             />
           ))}
         </div>
-        {(search.q || search.area) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <NativeSelect
+            aria-label="Filtrar por tipo de unidade"
+            value={search.unit ?? ""}
+            onChange={(event) =>
+              onChange({ unit: (event.target.value || undefined) as CompanySearch["unit"] })
+            }
+          >
+            <option value="">Todos os tipos</option>
+            <option value="modulo">{unitNames.modulo}</option>
+            <option value="lote">{unitNames.lote}</option>
+          </NativeSelect>
+          <NativeSelect
+            aria-label="Filtrar por status do contrato"
+            value={search.contract ?? ""}
+            onChange={(event) => onChange({ contract: event.target.value || undefined })}
+          >
+            <option value="">Todos os contratos</option>
+            {contractStatuses.map((status) => (
+              <option key={status} value={status}>
+                Contrato: {CONTRACT_STATUS[status]?.label ?? status}
+              </option>
+            ))}
+            <option value="sem">Sem contrato</option>
+          </NativeSelect>
+        </div>
+        {(search.q || search.area || search.unit || search.contract) && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className="companies-header-clear"
             aria-label="Limpar filtros"
-            onClick={() => onChange({ q: undefined, area: undefined })}
+            onClick={() =>
+              onChange({ q: undefined, area: undefined, unit: undefined, contract: undefined })
+            }
           >
             <X className="size-4" />
             <span>Limpar</span>

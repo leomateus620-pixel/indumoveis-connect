@@ -19,7 +19,19 @@ import {
   useDbMutation,
   api,
   useMe,
+  useIsAdmin,
+  useCompanyEditions,
+  useUnitTerminology,
 } from "@/lib/api";
+import {
+  SEGMENT_KEYS,
+  UNIT_PLACEHOLDERS,
+  defaultTerm,
+  describeUnits,
+  segmentNames,
+  toTerminologyMap,
+  type UnitTerminologyRow,
+} from "@/lib/terminology";
 import { ROLE_LABEL, MODULES, fmtDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/_app/admin")({
@@ -60,6 +72,7 @@ function AdminPage() {
           <TabsTrigger value="usuarios">Usuários</TabsTrigger>
           <TabsTrigger value="perfis">Perfis e permissões</TabsTrigger>
           <TabsTrigger value="edicao">Edição e políticas</TabsTrigger>
+          <TabsTrigger value="nomenclatura">Nomenclatura</TabsTrigger>
           <TabsTrigger value="checklists">Checklists</TabsTrigger>
           <TabsTrigger value="auditoria">Histórico</TabsTrigger>
         </TabsList>
@@ -71,6 +84,9 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="edicao" className="mt-4">
           <EditionForm />
+        </TabsContent>
+        <TabsContent value="nomenclatura" className="mt-4">
+          <Terminology />
         </TabsContent>
         <TabsContent value="checklists" className="mt-4">
           <Checklists />
@@ -372,6 +388,10 @@ function EditionForm() {
           onChange={(x) => setF({ ...f, template: x.target.value })}
           placeholder="Cole aqui o modelo aprovado pelo jurídico. Ele será copiado como rascunho inicial de cada novo contrato."
         />
+        <p className="mt-2 text-xs text-muted-foreground">
+          Marcadores de unidade: {UNIT_PLACEHOLDERS.join(", ")}. São preenchidos com a nomenclatura
+          atual apenas quando um novo contrato é preparado; contratos existentes não mudam.
+        </p>
       </Section>
       <div className="lg:col-span-2">
         <Button type="submit" disabled={m.isPending}>
@@ -487,6 +507,118 @@ function Audit() {
           </li>
         ))}
       </ul>
+    </Section>
+  );
+}
+
+function Terminology() {
+  const isAdmin = useIsAdmin();
+  const editions = useCompanyEditions().data ?? [];
+  const [editionId, setEditionId] = useState("");
+  const current = editionId || editions.find((e) => e.is_active)?.id || editions[0]?.id || "";
+  const query = useUnitTerminology(current || undefined);
+  const [rows, setRows] = useState<UnitTerminologyRow[]>([]);
+  useEffect(() => {
+    if (!current) return;
+    const map = toTerminologyMap(query.data);
+    setRows(
+      SEGMENT_KEYS.map((key) => ({
+        edition_id: current,
+        segment_key: key,
+        ...(map[key] ?? defaultTerm(key)),
+      })),
+    );
+  }, [current, query.data]);
+  const save = useDbMutation(() => api.saveUnitTerminology(rows), {
+    success: "Nomenclatura salva",
+  });
+  const preview = toTerminologyMap(rows);
+  const invalid = rows.some((r) => !r.singular.trim() || !r.plural.trim());
+  return (
+    <Section title="Nomenclatura das unidades comerciais">
+      <p className="mb-3 text-sm text-muted-foreground">
+        Como cada pavilhão ou área chama suas unidades. Os nomes aparecem em Empresas,
+        Comercialização, Mapa e em novos contratos.
+      </p>
+      <label className="mb-4 flex items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Edição</span>
+        <select
+          className="h-9 rounded-md border bg-background px-2"
+          value={current}
+          onChange={(e) => setEditionId(e.target.value)}
+        >
+          {editions.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.year}
+            </option>
+          ))}
+        </select>
+      </label>
+      {query.isLoading ? (
+        <Loading />
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!invalid) save.mutate(undefined);
+          }}
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">Pavilhão / área</th>
+                  <th className="py-2 pr-3 font-medium">Singular</th>
+                  <th className="py-2 pr-3 font-medium">Plural</th>
+                  <th className="py-2 font-medium">Prévia</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {rows.map((row, index) => {
+                  const name = segmentNames[row.segment_key as keyof typeof segmentNames];
+                  const update = (patch: Partial<UnitTerminologyRow>) =>
+                    setRows(rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+                  return (
+                    <tr key={row.segment_key}>
+                      <td className="py-2 pr-3 font-medium">{name}</td>
+                      <td className="py-2 pr-3">
+                        <Input
+                          aria-label={`Singular para ${name}`}
+                          value={row.singular}
+                          maxLength={40}
+                          disabled={!isAdmin}
+                          onChange={(e) => update({ singular: e.target.value })}
+                        />
+                      </td>
+                      <td className="py-2 pr-3">
+                        <Input
+                          aria-label={`Plural para ${name}`}
+                          value={row.plural}
+                          maxLength={40}
+                          disabled={!isAdmin}
+                          onChange={(e) => update({ plural: e.target.value })}
+                        />
+                      </td>
+                      <td className="tnum py-2 text-muted-foreground">
+                        {describeUnits(preview, [[row.segment_key as never, 1]])} ·{" "}
+                        {describeUnits(preview, [[row.segment_key as never, 3]])}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm">
+            Exemplo: <strong>{describeUnits(preview, { p3: 3, external: 2 })}</strong>
+          </p>
+          {isAdmin && (
+            <Button className="mt-4" type="submit" disabled={save.isPending || invalid}>
+              Salvar nomenclatura
+            </Button>
+          )}
+        </form>
+      )}
     </Section>
   );
 }

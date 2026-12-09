@@ -1,3 +1,4 @@
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -74,6 +75,7 @@ function LotSheet({
   onClose: () => void;
   restoreFocus: () => void;
 }) {
+  const unitTerms = useUnitTerms();
   const interior =
     lot && Object.hasOwn(interiorRoutes, lot.segmentKey)
       ? interiorRoutes[lot.segmentKey as keyof typeof interiorRoutes]
@@ -95,7 +97,7 @@ function LotSheet({
         <SheetHeader className="cd-sheet-heading">
           <SheetDescription>{segment?.label ?? "Inventário comercial"}</SheetDescription>
           <SheetTitle className="cd-sheet-title">
-            {lot ? `Lote ${lot.code}` : "Detalhes do lote"}
+            {lot ? `${unitTerms.unit(lot.segmentKey)} ${lot.code}` : "Detalhes da unidade"}
           </SheetTitle>
         </SheetHeader>
         {lot ? (
@@ -104,7 +106,7 @@ function LotSheet({
               <StatusBadge map={SPACE_STATUS} value={lot.status} />
             </div>
             <section className="cd-sheet-section" aria-labelledby="cd-sheet-lot">
-              <h3 id="cd-sheet-lot">Dados do lote</h3>
+              <h3 id="cd-sheet-lot">Dados do {lot ? unitTerms.unit(lot.segmentKey).toLowerCase() : "lote"}</h3>
               <dl className="cd-sheet-fields">
                 <Field label="Localização">{segment?.label}</Field>
                 <Field label="Área confirmada">

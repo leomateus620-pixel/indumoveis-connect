@@ -1,3 +1,6 @@
+import { relabelPlanUnits } from "./unit-labels";
+import { useUnitTerms } from "@/lib/use-unit-terms";
+import { spaceSegmentKey } from "@/lib/terminology";
 import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
 import {
   useCallback,
@@ -87,7 +90,7 @@ const formatArea = (value: number, minimumFractionDigits = 2) =>
 const defaultConnectionBadge = { width: 92, height: 104, radius: 12 };
 
 export function PavilionInterior({
-  plan,
+  plan: sourcePlan,
   presentation = PAVILION_PRESENTATIONS[1],
   selectedCode,
   commercial = {},
@@ -98,6 +101,13 @@ export function PavilionInterior({
   onBack,
   onConnect,
 }: Props) {
+  const unitTerms = useUnitTerms();
+  const unitKey = spaceSegmentKey(`P${presentation.pavilionNumber}-`, null);
+  const U = unitTerms.unit(unitKey);
+  const u = U.toLowerCase();
+  const Us = unitTerms.heading([unitKey]);
+  const us = Us.toLowerCase();
+  const plan = useMemo(() => relabelPlanUnits(sourcePlan, U), [sourcePlan, U]);
   const selected = plan.environments.find((e) => e.code === selectedCode);
   const isPavilion1 = presentation.pavilionNumber === 1;
   const [modelOpen, setModelOpen] = useState(false);
@@ -325,7 +335,7 @@ export function PavilionInterior({
       if (!environment) return;
       const lot = lotsByEnvironment?.get(environment.id);
       if (!lot) {
-        setSaleNotice("Este lote não tem um vínculo comercial confirmado.");
+        setSaleNotice(`Este ${u} não tem um vínculo comercial confirmado.`);
         return;
       }
       setSaleNotice("");
@@ -541,14 +551,14 @@ export function PavilionInterior({
         <aside
           ref={sidebar}
           className="arq-sidebar"
-          aria-label={lotsMode ? "Informações do lote" : "Informações do ambiente"}
+          aria-label={lotsMode ? `Informações do ${u}` : "Informações do ambiente"}
           hidden={mobile && !panelOpen}
         >
           <div className="arq-sidebar-top">
             <span className="arq-eyebrow">
               {selected
                 ? lotsMode
-                  ? "Lote selecionado"
+                  ? `${U} selecionado`
                   : "Ambiente selecionado"
                 : isPavilion13
                   ? "Explore o salão"
@@ -675,9 +685,9 @@ export function PavilionInterior({
           ) : (
             <div className="arq-intro">
               {isPavilion13 ? (
-                <h2>Galeria de lotes</h2>
+                <h2>Galeria de {us}</h2>
               ) : lotsMode ? (
-                <h2>Encontre um lote</h2>
+                <h2>Encontre um {u}</h2>
               ) : (
                 <h2>Arquitetura para novos encontros.</h2>
               )}
@@ -692,7 +702,7 @@ export function PavilionInterior({
               </p>
               <div className="arq-index">
                 <strong>{presentation.commercialCount}</strong>
-                <span>{lotsMode ? "lotes individuais" : "espaços comerciais"}</span>
+                <span>{lotsMode ? `${us} individuais` : "espaços comerciais"}</span>
               </div>
             </div>
           )}
@@ -729,7 +739,7 @@ export function PavilionInterior({
               }}
             >
               <label htmlFor="pavilion-lot-search" className="arq-eyebrow">
-                Buscar lote
+                Buscar {u}
               </label>
               <div className="arq-lot-search-field">
                 <Search size={16} aria-hidden="true" />
@@ -747,7 +757,7 @@ export function PavilionInterior({
                     setSearchError("");
                   }}
                 />
-                <button type="submit" aria-label="Localizar lote">
+                <button type="submit" aria-label={`Localizar ${u}`}>
                   <ArrowRight size={17} />
                 </button>
               </div>
@@ -760,9 +770,9 @@ export function PavilionInterior({
           ) : (
             <nav
               className="arq-environments"
-              aria-label={lotsMode ? "Selecionar lote" : "Selecionar ambiente"}
+              aria-label={lotsMode ? `Selecionar ${u}` : "Selecionar ambiente"}
             >
-              <span className="arq-eyebrow">{lotsMode ? "Lotes" : "Ambientes"}</span>
+              <span className="arq-eyebrow">{lotsMode ? Us : "Ambientes"}</span>
               <div className="arq-space-grid">
                 {numEnvironments.map((e) => (
                   <button
@@ -821,7 +831,7 @@ export function PavilionInterior({
               <>
                 <span className="arq-key">
                   <i />
-                  Lotes
+                  {Us}
                 </span>
                 <span className="arq-key">
                   <i className="is-support" />
@@ -883,7 +893,7 @@ export function PavilionInterior({
             <button
               className="arq-panel-toggle"
               aria-label={
-                navigableLots && selected ? `Abrir informações do lote ${selected.code}` : undefined
+                navigableLots && selected ? `Abrir informações do ${u} ${selected.code}` : undefined
               }
               onClick={() => setPanelOpen(true)}
             >
@@ -893,9 +903,9 @@ export function PavilionInterior({
                   ? selected.name
                   : `${selected.code === "salon" ? "" : selected.code + " · "}${selected.name}`
                 : searchLots
-                  ? "Buscar lote"
+                  ? `Buscar ${u}`
                   : lotsMode
-                    ? "Lotes"
+                    ? Us
                     : "Ambientes"}
             </button>
           )}
@@ -1345,13 +1355,13 @@ export function PavilionInterior({
           <span className="arq-sr-only" id="arq-navigation-help">
             Arraste para deslocar. Use a roda ou pinça para ampliar. Com a planta em foco, use as
             setas, mais, menos e zero para ajustar à tela. Enter seleciona um ambiente; Escape fecha
-            a seleção. {navigableLots && "Com um lote em foco, as setas navegam entre lotes."}
+            a seleção. {navigableLots && `Com um ${u} em foco, as setas navegam entre ${us}.`}
           </span>
           <span className="arq-sr-only" aria-live="polite">
             {selected
               ? `${!lotsMode && /^\d/.test(selected.code) ? selected.code + " " : ""}${selected.name}${showDetailArea && displayArea != null ? ", " + formatArea(displayArea) : ""}`
               : lotsMode
-                ? "Nenhum lote selecionado"
+                ? `Nenhum ${u} selecionado`
                 : "Nenhum ambiente selecionado"}
           </span>
         </div>

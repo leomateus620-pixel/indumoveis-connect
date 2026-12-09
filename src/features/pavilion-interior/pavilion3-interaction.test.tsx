@@ -71,16 +71,16 @@ describe("P3 individual navigation and commercial detail", () => {
   it("finds lot 142, exposes its individual area and tariff, and rejects grouped or out-of-range input", () => {
     const { container } = render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Planta" }));
-    const input = screen.getByRole("searchbox", { name: "Buscar lote" });
+    const input = screen.getByRole("searchbox", { name: "Buscar módulo" });
     for (const value of ["143", "1–4"]) {
       fireEvent.change(input, { target: { value } });
-      fireEvent.click(screen.getByRole("button", { name: "Localizar lote" }));
+      fireEvent.click(screen.getByRole("button", { name: "Localizar módulo" }));
       expect(screen.getByRole("alert")).toHaveTextContent("1 a 142");
     }
     fireEvent.change(input, { target: { value: "142" } });
-    fireEvent.click(screen.getByRole("button", { name: "Localizar lote" }));
-    expect(screen.getByRole("heading", { name: "Lote 142" })).toHaveFocus();
-    const panel = screen.getByRole("complementary", { name: "Informações do lote" });
+    fireEvent.click(screen.getByRole("button", { name: "Localizar módulo" }));
+    expect(screen.getByRole("heading", { name: "Módulo 142" })).toHaveFocus();
+    const panel = screen.getByRole("complementary", { name: "Informações do módulo" });
     expect(panel).toHaveTextContent("5,00 m²");
     expect(panel).toHaveTextContent("265,00");
     expect(panel).toHaveTextContent("1.325,00");
@@ -88,7 +88,7 @@ describe("P3 individual navigation and commercial detail", () => {
     const before = drawing.getAttribute("transform");
     fireEvent.click(screen.getByRole("button", { name: "Aproximar" }));
     expect(drawing.getAttribute("transform")).not.toBe(before);
-    expect(screen.getByRole("button", { name: "Lote 142" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Módulo 142" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -101,10 +101,10 @@ describe("P3 individual navigation and commercial detail", () => {
     const buttons = plan.getAllByRole("button");
     expect(buttons).toHaveLength(142);
     expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
-    const first = plan.getByRole("button", { name: "Lote 1" });
+    const first = plan.getByRole("button", { name: "Módulo 1" });
     first.focus();
     fireEvent.keyDown(first, { key: "ArrowUp" });
-    const second = plan.getByRole("button", { name: "Lote 2" });
+    const second = plan.getByRole("button", { name: "Módulo 2" });
     expect(second).toHaveFocus();
     fireEvent.keyDown(second, { key: "Enter" });
     expect(second).toHaveAttribute("aria-pressed", "true");
@@ -127,13 +127,13 @@ describe("P3 immersive explorer", () => {
     render(<Harness />);
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Explorar lotes" }));
-    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar lote" }), {
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar módulo" }), {
       target: { value: "1" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Localizar lote" }));
-    expect(screen.getByRole("heading", { name: "Lote 1" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Localizar módulo" }));
+    expect(screen.getByRole("heading", { name: "Módulo 1" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Todos os setores" }));
-    expect(screen.getByRole("navigation", { name: "Lotes por setor" })).toBeVisible();
+    expect(screen.getByRole("navigation", { name: "Módulos por setor" })).toBeVisible();
   });
 
   it("defaults to perspective, exposes individual lots by sector, and advances without merging them", () => {
@@ -143,15 +143,15 @@ describe("P3 immersive explorer", () => {
       "true",
     );
     fireEvent.click(screen.getByRole("button", { name: /C Ilha central/ }));
-    const directory = within(screen.getByRole("navigation", { name: "Lotes por setor" }));
+    const directory = within(screen.getByRole("navigation", { name: "Módulos por setor" }));
     expect(directory.getAllByRole("button", { name: /^Localizar lote/ })).toHaveLength(33);
     fireEvent.click(directory.getByRole("button", { name: "Localizar lote 104" }));
-    expect(screen.getByRole("heading", { name: "Lote 104" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Módulo 104" })).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "Próximo lote" }));
-    expect(screen.getByRole("heading", { name: "Lote 105" })).toHaveTextContent("105");
+    expect(screen.getByRole("heading", { name: "Módulo 105" })).toHaveTextContent("105");
     expect(screen.getByRole("complementary")).toHaveTextContent("5,00 m²");
     fireEvent.click(screen.getByRole("button", { name: "Todos os setores" }));
-    expect(screen.getByRole("navigation", { name: "Lotes por setor" })).toBeVisible();
+    expect(screen.getByRole("navigation", { name: "Módulos por setor" })).toBeVisible();
   });
 
   it("falls back to the complete interactive plan after WebGL/context loss", async () => {

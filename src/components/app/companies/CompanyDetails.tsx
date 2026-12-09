@@ -7,6 +7,8 @@ import {
   participationIdentity,
   type CompanyOccupation,
 } from "@/lib/company-exhibitors";
+import { areaLabelSegmentKey } from "@/lib/terminology";
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { area } from "@/lib/format";
 
 export function EditionSelect({
@@ -108,11 +110,17 @@ export function CompanyIdentityDetails({
 export function Occupations({
   occupations,
   compact = false,
+  editionId,
 }: {
   occupations: CompanyOccupation[];
   compact?: boolean;
+  editionId?: string;
 }) {
+  const terms = useUnitTerms(editionId);
   const totals = occupationTotals(occupations);
+  const counts = occupations.map(
+    (o) => [areaLabelSegmentKey(o.area_label), o.module_codes.length] as const,
+  );
   if (!occupations.length)
     return <p className="text-sm text-muted-foreground">Nenhuma ocupação registrada.</p>;
   return (
@@ -123,15 +131,18 @@ export function Occupations({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h4 className="text-sm font-semibold">{occupation.area_label}</h4>
               <span className="tnum text-xs text-muted-foreground">
-                {occupation.module_codes.length}{" "}
-                {occupation.module_codes.length === 1 ? "módulo" : "módulos"}
+                {terms.unit(
+                  areaLabelSegmentKey(occupation.area_label),
+                  occupation.module_codes.length,
+                  true,
+                )}
                 {occupation.area_total != null ? ` · ${area(Number(occupation.area_total))}` : ""}
               </span>
             </div>
             {occupation.module_codes.length > 0 && (
               <div
                 className="mt-2 flex flex-wrap gap-1"
-                aria-label={`Códigos dos módulos de ${occupation.area_label}`}
+                aria-label={`Códigos: ${terms.unit(areaLabelSegmentKey(occupation.area_label), 2)} de ${occupation.area_label}`}
               >
                 {occupation.module_codes.map((code, codeIndex) => (
                   <span
@@ -152,7 +163,7 @@ export function Occupations({
         >
           <span className="text-muted-foreground">Total das ocupações</span>
           <span className="tnum font-semibold">
-            {totals.modules} {totals.modules === 1 ? "módulo" : "módulos"} · {area(totals.area)}
+            {terms.describe(counts.map(([k, n]) => [k, n]))} · {area(totals.area)}
           </span>
         </div>
       )}

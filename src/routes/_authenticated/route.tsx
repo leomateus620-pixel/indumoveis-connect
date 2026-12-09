@@ -1,3 +1,4 @@
+import { UnitTermsProvider } from "@/lib/use-unit-terms";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { BootScreen } from "@/components/app/BootScreen";
@@ -33,7 +34,9 @@ function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
   return (
     <CommercialSaleModeProvider userId={user.id}>
-      <Outlet />
+      <UnitTermsProvider>
+        <Outlet />
+      </UnitTermsProvider>
     </CommercialSaleModeProvider>
   );
 }

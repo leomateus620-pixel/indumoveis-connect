@@ -1,3 +1,4 @@
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { InteriorEnvironment } from "./data";
@@ -18,13 +19,14 @@ export function Pavilion13LotDirectory({
   onSelect,
 }: Props) {
   const id = useId();
+  const Us = useUnitTerms().heading(["p13"]);
   const [openSector, setOpenSector] = useState<Pavilion13Sector>();
   const selectedSector = selectedCode ? pavilion13Sector(selectedCode) : undefined;
 
   return (
     <nav className="arq-p13-directory" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`} className="arq-eyebrow">
-        Lotes por setor
+        {Us} por setor
       </h3>
       {PAVILION_13_SECTORS.map(({ key, label }) => {
         const lots = environments

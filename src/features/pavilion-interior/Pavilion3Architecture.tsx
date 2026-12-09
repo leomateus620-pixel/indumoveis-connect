@@ -1,3 +1,4 @@
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useId } from "react";
 import type { InteriorEnvironment, PavilionPlan } from "./data";
 import "./pavilion3-architecture.css";
@@ -50,9 +51,10 @@ export function Pavilion3Directory({
   isSaleSelected?: (lot: InteriorEnvironment) => boolean;
   onSelect: (code: string) => void;
 }) {
+  const Us = useUnitTerms().heading(["p3"]);
   const sectors = [...new Set(plan.environments.map((environment) => environment.functionLabel))];
   return (
-    <nav className="arq-p3-directory" aria-label="Lotes por setor">
+    <nav className="arq-p3-directory" aria-label={`${Us} por setor`}>
       <span className="arq-eyebrow">Explore por setor</span>
       {sectors.map((sector) => {
         const lots = plan.environments.filter(
@@ -62,7 +64,7 @@ export function Pavilion3Directory({
           <details key={sector}>
             <summary>
               {sector}
-              <span>{lots.length} lotes</span>
+              <span>{lots.length} {Us.toLowerCase()}</span>
             </summary>
             <div>
               {lots.map((lot) => (
