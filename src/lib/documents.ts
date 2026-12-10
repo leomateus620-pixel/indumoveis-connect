@@ -108,6 +108,7 @@ const MIME: Record<string, string> = {
   zip: "application/zip",
   txt: "text/plain",
   csv: "text/csv",
+  xml: "application/xml",
 };
 /** Tipo de conteúdo derivado da extensão permitida — nunca o informado pelo arquivo. */
 export function mimeFor(name: string) {

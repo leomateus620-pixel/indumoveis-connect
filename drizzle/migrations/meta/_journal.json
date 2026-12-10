@@ -85,6 +85,13 @@
       "when": 1796847265193,
       "tag": "0011_unit_terminology_company_units",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796904135963,
+      "tag": "0012_contract_attachments_invoices_summaries",
+      "breakpoints": true
     }
   ]
 }

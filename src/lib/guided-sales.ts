@@ -95,6 +95,9 @@ export type GuidedSaleAttachment = {
   name: string;
   storagePath: string;
   createdAt: string;
+  rootId?: string;
+  mimeType?: string | null;
+  kind?: "contrato" | "nota_fiscal";
 };
 export type GuidedSaleView = Omit<GuidedSaleResult, "status"> & {
   editionId: string;
@@ -108,6 +111,8 @@ export type GuidedSaleView = Omit<GuidedSaleResult, "status"> & {
   actualSignedOn?: string | null;
   schedule: GuidedSaleScheduleItem[];
   signature: { signedBy: string; signedAt: string; note: string; documentId: string } | null;
+  /** Somente arquivos do tipo contrato (a NF nunca entra aqui). */
   attachments: GuidedSaleAttachment[];
+  invoices?: GuidedSaleAttachment[];
   company?: { id: string; legalName: string; tradeName: string; taxId: string | null };
 };

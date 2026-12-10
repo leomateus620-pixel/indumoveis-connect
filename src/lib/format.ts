@@ -97,6 +97,7 @@ export const DOC_CATEGORIES: Record<string, string> = {
   foto_vistoria: "Foto de vistoria",
   cadastro: "Cadastro da empresa",
   planta: "Planta",
+  nota_fiscal: "Nota fiscal",
 };
 
 export function errMsg(e: unknown) {

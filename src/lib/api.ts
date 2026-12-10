@@ -21,6 +21,8 @@ import type {
 import type { UnitTerminologyRow } from "./terminology";
 import type { CompanyUnit, CompanyUnitTotals } from "./company-units";
 import { GuidedSaleAttachmentRetry } from "./guided-sales";
+import { saleDocMime, validateSaleFile, type SaleDocKind } from "./sale-documents";
+import type { SummaryField, SummaryStatus } from "./document-summary";
 import type {
   CompleteGuidedSaleInput,
   GuidedSaleCompany,
@@ -1354,6 +1356,89 @@ export async function uploadGuidedSaleAttachment(args: {
     throw err;
   }
   return staged;
+}
+
+// ---------- Anexos de venda no menu Contratos (contrato e notas fiscais) ----------
+// Reserva por tipo no banco (limite de 10 por venda e tipo), envio ao armazenamento e
+// vinculação atômica; em falha antes do vínculo, compensa o próprio envio pendente.
+export async function uploadSaleDocument(args: {
+  dealId: string;
+  kind: SaleDocKind;
+  file: File;
+  idempotencyKey: string;
+  onProgress?: (p: number) => void;
+}) {
+  const issue = await validateSaleFile(args.file, args.kind);
+  if (issue) throw new Error(issue);
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Sessão expirada. Entre novamente.");
+  const staged = await api.rpc<Reserved>("begin_guided_sale_document", {
+    p_deal_id: args.dealId,
+    p_kind: args.kind,
+    p_name: args.file.name,
+    p_mime: saleDocMime(args.file.name),
+    p_size: args.file.size,
+    p_idempotency_key: args.idempotencyKey,
+  });
+  if (staged.status !== "ativo") {
+    try {
+      await putObject(staged.storage_path, args.file, token, args.onProgress);
+    } catch (err) {
+      await cancelGuidedSaleAttachment(staged).catch(() => {});
+      throw err;
+    }
+  }
+  try {
+    return await api.rpc<{ id: string; kind: SaleDocKind }>("attach_guided_sale_document", {
+      p_deal_id: args.dealId,
+      p_attachment_id: staged.id,
+    });
+  } catch (err) {
+    await cancelGuidedSaleAttachment(staged).catch(() => {});
+    throw err;
+  }
+}
+
+export type SaleAttachmentCount = { deal_id: string; contracts: number; invoices: number };
+export function useSaleAttachmentCounts(enabled = true) {
+  const { data: me } = useMe();
+  const editionId = useEdition().data?.id;
+  const admin = me?.roles.includes("admin") === true;
+  return useQuery({
+    queryKey: qk.list("sale-attachment-counts", editionId, me?.id),
+    enabled: enabled && admin && !!editionId,
+    queryFn: ({ signal }) =>
+      run<SaleAttachmentCount[]>(
+        db.rpc("get_sale_attachment_counts", { p_edition_id: editionId }).abortSignal(signal),
+      ),
+  });
+}
+
+export type DocumentSummaryRow = {
+  root_id: string;
+  kind: "contrato" | "nota_fiscal";
+  status: SummaryStatus;
+  model: string | null;
+  fields: Record<string, SummaryField>;
+  warnings: string[];
+  error: string | null;
+  generated_at: string | null;
+  updated_at: string;
+};
+export function useDocumentSummary(rootId?: string, enabled = true) {
+  return useQuery({
+    queryKey: qk.list("document-summary", rootId),
+    enabled: !!rootId && enabled,
+    refetchInterval: (q) => {
+      const s = (q.state.data as DocumentSummaryRow | null | undefined)?.status;
+      return s === "lendo" || s === "fila" ? 3000 : false;
+    },
+    queryFn: async ({ signal }) =>
+      (await run<DocumentSummaryRow | null>(
+        db.from("document_summaries").select("*").eq("root_id", rootId).abortSignal(signal).maybeSingle(),
+      )) ?? null,
+  });
 }
 
 export async function cancelGuidedSaleAttachment(staged: Pick<Reserved, "id" | "storage_path">) {

@@ -1907,6 +1907,57 @@ export type Database = {
           },
         ]
       }
+      document_summaries: {
+        Row: {
+          error: string | null
+          fields: NonNullable<Json>
+          generated_at: string | null
+          generated_by: string | null
+          kind: string
+          model: string | null
+          root_id: string
+          source_hash: string | null
+          status: string
+          updated_at: string
+          warnings: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          fields?: NonNullable<Json>
+          generated_at?: string | null
+          generated_by?: string | null
+          kind: string
+          model?: string | null
+          root_id: string
+          source_hash?: string | null
+          status?: string
+          updated_at?: string
+          warnings?: NonNullable<Json>
+        }
+        Update: {
+          error?: string | null
+          fields?: NonNullable<Json>
+          generated_at?: string | null
+          generated_by?: string | null
+          kind?: string
+          model?: string | null
+          root_id?: string
+          source_hash?: string | null
+          status?: string
+          updated_at?: string
+          warnings?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_summaries_root_id_fkey"
+            columns: ["root_id"]
+            isOneToOne: true
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       documents: {
         Row: {
           category: string
@@ -2331,6 +2382,7 @@ export type Database = {
           deal_id: string | null
           document_id: string
           edition_id: string
+          kind: string
           staged_by: string
         }
         ComputedFields: never
@@ -2340,6 +2392,7 @@ export type Database = {
           deal_id?: string | null
           document_id: string
           edition_id: string
+          kind?: string
           staged_by: string
         }
         Update: {
@@ -2348,6 +2401,7 @@ export type Database = {
           deal_id?: string | null
           document_id?: string
           edition_id?: string
+          kind?: string
           staged_by?: string
         }
         Relationships: [
@@ -3872,6 +3926,10 @@ export type Database = {
         Args: { p_attachment_id: string; p_deal_id: string }
         Returns: undefined
       }
+      attach_guided_sale_document: {
+        Args: { p_attachment_id: string; p_deal_id: string }
+        Returns: Json
+      }
       attest_historical_sale: {
         Args: {
           p_attachment_id: string
@@ -3910,6 +3968,17 @@ export type Database = {
         Args: {
           p_edition_id: string
           p_idempotency_key: string
+          p_mime: string
+          p_name: string
+          p_size: number
+        }
+        Returns: Json
+      }
+      begin_guided_sale_document: {
+        Args: {
+          p_deal_id: string
+          p_idempotency_key: string
+          p_kind: string
           p_mime: string
           p_name: string
           p_size: number
@@ -4170,6 +4239,14 @@ export type Database = {
         }
         Returns: Json
       }
+      get_sale_attachment_counts: {
+        Args: { p_edition_id: string }
+        Returns: {
+          contracts: number
+          deal_id: string
+          invoices: number
+        }[]
+      }
       get_space_availability: {
         Args: { p_space_id: string }
         Returns: {
@@ -4180,6 +4257,10 @@ export type Database = {
       google_eligible_activity_ids: {
         Args: { p_profile: string }
         Returns: string[]
+      }
+      guided_attachment_rules: {
+        Args: { p_kind: string; p_mime: string; p_name: string; p_size: number }
+        Returns: undefined
       }
       guided_sale_payment: {
         Args: {
