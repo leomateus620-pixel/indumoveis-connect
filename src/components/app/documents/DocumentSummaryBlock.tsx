@@ -8,6 +8,7 @@ import { generateDocumentSummary } from "@/lib/document-summary.functions";
 import {
   SUMMARY_STATUS_LABEL,
   displayValue,
+  isStaleReading,
   fieldsFor,
   type SummaryKind,
 } from "@/lib/document-summary";
@@ -27,7 +28,8 @@ export function DocumentSummaryBlock({ rootId, kind }: { rootId: string; kind: S
   const terms = useUnitTerms();
   const [busy, setBusy] = useState(false);
   const s = q.data;
-  const status = busy ? "lendo" : (s?.status ?? null);
+  const stale = !busy && isStaleReading(s);
+  const status = busy ? "lendo" : stale ? "falhou" : (s?.status ?? null);
   async function regenerate() {
     setBusy(true);
     try {
@@ -45,12 +47,7 @@ export function DocumentSummaryBlock({ rootId, kind }: { rootId: string; kind: S
         <h3 className="flex items-center gap-1.5 font-display text-sm font-bold">
           <Sparkles className="size-4" aria-hidden /> Resumo do documento
         </h3>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy || status === "lendo"}
-          onClick={() => void regenerate()}
-        >
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => void regenerate()}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
           {s ? "Gerar de novo" : "Gerar resumo"}
         </Button>
@@ -62,6 +59,11 @@ export function DocumentSummaryBlock({ rootId, kind }: { rootId: string; kind: S
       <p className="text-xs font-medium text-warning">
         Gerado automaticamente — confira no documento.
       </p>
+      {stale && (
+        <p role="alert" className="text-sm text-destructive">
+          Falhou: a leitura anterior não terminou.
+        </p>
+      )}
       {(s?.status === "falhou" || s?.status === "ilegivel") && s.error && (
         <p role="alert" className="text-sm text-destructive">
           {s.error}

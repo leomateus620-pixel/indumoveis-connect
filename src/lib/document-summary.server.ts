@@ -8,6 +8,7 @@ import {
   crossCheck,
   fieldsFor,
   normalizeFields,
+  shouldSkipRead,
   type SummaryKind,
 } from "./document-summary";
 import { parseNfeXml } from "./nfe-xml";
@@ -84,14 +85,10 @@ export async function readDocumentSummary(args: {
   const hash = await sha256(bytes);
   const { data: prev } = await supabaseAdmin
     .from("document_summaries")
-    .select("status, source_hash")
+    .select("status, source_hash, updated_at")
     .eq("root_id", args.rootId)
     .maybeSingle();
-  if (
-    !args.force &&
-    prev?.source_hash === hash &&
-    (prev.status === "pronto" || prev.status === "ilegivel" || prev.status === "lendo")
-  )
+  if (prev && shouldSkipRead(prev as Parameters<typeof shouldSkipRead>[0], hash, args.force))
     return { status: prev.status };
   await save({ status: "lendo", source_hash: hash, error: null, generated_by: args.userId });
 
@@ -154,8 +151,8 @@ export async function readDocumentSummary(args: {
     await import("@lovable.dev/ai-gateway");
   const mime = doc.mime_type ?? "application/pdf";
   const data = `data:${mime};base64,${toBase64(bytes)}`;
-  try {
-    const stream = await streamResponse({
+  const call = () =>
+    streamResponse({
       model: MODEL,
       instructions: prompt(kind),
       input: [
@@ -178,6 +175,17 @@ export async function readDocumentSummary(args: {
         },
       },
     });
+  try {
+    let stream;
+    try {
+      stream = await call();
+    } catch (e) {
+      // Uma única nova tentativa após pequena espera quando o gateway limita a taxa.
+      if (!(e instanceof RateLimitError)) throw e;
+      const wait = Math.min(Math.max((e.retryAfter ?? 5) * 1000, 2000), 15000);
+      await new Promise((r) => setTimeout(r, wait));
+      stream = await call();
+    }
     let out = "";
     for await (const ev of stream) {
       if (ev.type === "response.output_text.delta") out += ev.delta;

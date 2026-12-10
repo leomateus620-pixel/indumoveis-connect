@@ -261,3 +261,40 @@ export function crossCheck(
   }
   return w;
 }
+
+// "Lendo" gravado há mais que isto é tratado como leitura interrompida (servidor caiu no meio).
+export const STALE_READING_MS = 3 * 60 * 1000;
+export function isStaleReading(
+  s: { status: SummaryStatus; updated_at: string | null } | null | undefined,
+  now = Date.now(),
+) {
+  if (!s || s.status !== "lendo") return false;
+  const t = s.updated_at ? Date.parse(s.updated_at) : NaN;
+  return !Number.isFinite(t) || now - t >= STALE_READING_MS;
+}
+/** Chamada automática (force=false) pula a leitura só quando nada mudou e não há leitura parada. */
+export function shouldSkipRead(
+  prev: { status: SummaryStatus; source_hash: string | null; updated_at: string | null } | null,
+  hash: string,
+  force: boolean,
+  now = Date.now(),
+) {
+  if (force || !prev || prev.source_hash !== hash) return false;
+  if (prev.status === "pronto" || prev.status === "ilegivel") return true;
+  return prev.status === "lendo" && !isStaleReading(prev, now);
+}
+/** Fila simples: no máximo `max` tarefas ao mesmo tempo. */
+export function createLimiter(max: number) {
+  let active = 0;
+  const waiting: (() => void)[] = [];
+  return async function limit<T>(task: () => Promise<T>): Promise<T> {
+    if (active >= max) await new Promise<void>((r) => waiting.push(r));
+    active++;
+    try {
+      return await task();
+    } finally {
+      active--;
+      waiting.shift()?.();
+    }
+  };
+}

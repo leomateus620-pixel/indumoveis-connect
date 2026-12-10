@@ -138,6 +138,10 @@ export function DocumentPanel({
 function PanelBody({ d, tab, onTab }: { d: any; tab?: string; onTab?: (t: string) => void }) {
   const can = useCan("documentos");
   const name = useProfileName();
+  // Sem controle do pai, a aba fica em estado local (senão o painel trava em "Prévia").
+  const [localTab, setLocalTab] = useState("preview");
+  const current = onTab ? tab || "preview" : localTab;
+  const change = onTab ?? setLocalTab;
   return (
     <>
       <SheetHeader className="border-b p-4 pr-12 text-left">
@@ -165,7 +169,7 @@ function PanelBody({ d, tab, onTab }: { d: any; tab?: string; onTab?: (t: string
           {can.write && <ShareButton d={d} />}
         </div>
       </SheetHeader>
-      <Tabs value={tab || "preview"} onValueChange={onTab} className="flex-1 p-4">
+      <Tabs value={current} onValueChange={change} className="flex-1 p-4">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="preview">Prévia</TabsTrigger>
           <TabsTrigger value="details">Detalhes</TabsTrigger>

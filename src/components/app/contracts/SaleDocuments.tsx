@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { uploadSaleDocument } from "@/lib/api";
 import { generateDocumentSummary } from "@/lib/document-summary.functions";
+import { createLimiter } from "@/lib/document-summary";
 import { fmtBytes } from "@/lib/documents";
 import {
   MULTI_HINT,
@@ -120,6 +121,7 @@ export function SaleUploadDialog({
 }) {
   const qc = useQueryClient();
   const summarize = useServerFn(generateDocumentSummary);
+  const summaryQueue = useRef(createLimiter(2)).current;
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -172,7 +174,7 @@ export function SaleUploadDialog({
           onProgress: (p) => patch(item.key, { progress: p }),
         });
         patch(item.key, { state: "ok", progress: 1 });
-        void summarize({ data: { rootId: r.id, force: false } })
+        void summaryQueue(() => summarize({ data: { rootId: r.id, force: false } }))
           .catch(() => {})
           .finally(() => void qc.invalidateQueries({ queryKey: ["db", "document-summary"] }));
       } catch (e) {
