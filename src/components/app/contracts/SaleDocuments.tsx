@@ -62,7 +62,10 @@ export function SaleDocumentsBlock({
       <div className="sale-docs-head">
         <Icon size={compact ? 15 : 17} aria-hidden />
         <span className="sale-docs-title">{title}</span>
-        <span className="sale-docs-count tnum" aria-label={`${count} de ${SALE_DOC_LIMIT} ${title.toLowerCase()}`}>
+        <span
+          className="sale-docs-count tnum"
+          aria-label={`${count} de ${SALE_DOC_LIMIT} ${title.toLowerCase()}`}
+        >
           {count}/{SALE_DOC_LIMIT}
         </span>
         {canAttach && !full && (
@@ -90,12 +93,7 @@ export function SaleDocumentsBlock({
         </ul>
       )}
       {open && (
-        <SaleUploadDialog
-          dealId={dealId}
-          kind={kind}
-          used={count}
-          onClose={() => setOpen(false)}
-        />
+        <SaleUploadDialog dealId={dealId} kind={kind} used={count} onClose={() => setOpen(false)} />
       )}
     </div>
   );
@@ -153,7 +151,14 @@ export function SaleUploadDialog({
   }
 
   async function send() {
-    const queue = items.filter((i) => i.state === "fila" || (i.state === "erro" && !i.error?.startsWith("Formato") && !i.error?.startsWith("O conteúdo") && !i.error?.startsWith("Arquivo")));
+    const queue = items.filter(
+      (i) =>
+        i.state === "fila" ||
+        (i.state === "erro" &&
+          !i.error?.startsWith("Formato") &&
+          !i.error?.startsWith("O conteúdo") &&
+          !i.error?.startsWith("Arquivo")),
+    );
     if (!queue.length) return;
     setBusy(true);
     const result = await runBatch(queue, async (item) => {
@@ -171,7 +176,12 @@ export function SaleUploadDialog({
           .catch(() => {})
           .finally(() => void qc.invalidateQueries({ queryKey: ["db", "document-summary"] }));
       } catch (e) {
-        const msg = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : "Falha no envio.";
+        const msg =
+          e instanceof Error
+            ? e.message
+            : typeof e === "object" && e && "message" in e
+              ? String((e as { message: unknown }).message)
+              : "Falha no envio.";
         patch(item.key, { state: "erro", error: msg });
         throw e;
       }
@@ -179,11 +189,17 @@ export function SaleUploadDialog({
     setBusy(false);
     void qc.invalidateQueries({ queryKey: ["db"] });
     if (result.failed.length)
-      toast.error(`${result.ok.length} enviado(s); ${result.failed.length} com falha. Tente de novo os que falharam.`);
+      toast.error(
+        `${result.ok.length} enviado(s); ${result.failed.length} com falha. Tente de novo os que falharam.`,
+      );
     else toast.success(`${result.ok.length} arquivo(s) anexado(s).`);
   }
 
-  const retryable = items.some((i) => i.state === "fila" || (i.state === "erro" && i.error && !/^(Formato|O conteúdo|Arquivo|O XML)/.test(i.error)));
+  const retryable = items.some(
+    (i) =>
+      i.state === "fila" ||
+      (i.state === "erro" && i.error && !/^(Formato|O conteúdo|Arquivo|O XML)/.test(i.error)),
+  );
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent className="sm:max-w-lg">
@@ -275,8 +291,17 @@ export function SaleUploadDialog({
             {sent ? "Concluir" : "Cancelar"}
           </Button>
           <Button disabled={busy || !retryable} onClick={() => void send()}>
-            {items.some((i) => i.state === "erro") ? <RefreshCw className="size-4" /> : <Upload className="size-4" />}
-            {items.some((i) => i.state === "erro" && i.error && !/^(Formato|O conteúdo|Arquivo|O XML)/.test(i.error))
+            {items.some((i) => i.state === "erro") ? (
+              <RefreshCw className="size-4" />
+            ) : (
+              <Upload className="size-4" />
+            )}
+            {items.some(
+              (i) =>
+                i.state === "erro" &&
+                i.error &&
+                !/^(Formato|O conteúdo|Arquivo|O XML)/.test(i.error),
+            )
               ? "Tentar de novo"
               : "Enviar"}
           </Button>

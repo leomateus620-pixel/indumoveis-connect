@@ -1123,19 +1123,17 @@ export function useDbMutation<V, R = unknown>(
 export const api = {
   saveUnitTerminology: async (rows: UnitTerminologyRow[]) =>
     run(
-      db
-        .from("unit_terminology")
-        .upsert(
-          rows.map((r) => ({
-            edition_id: r.edition_id,
-            segment_key: r.segment_key,
-            singular: r.singular.trim(),
-            plural: r.plural.trim(),
-            article: r.article,
-            updated_at: new Date().toISOString(),
-          })),
-          { onConflict: "edition_id,segment_key" },
-        ),
+      db.from("unit_terminology").upsert(
+        rows.map((r) => ({
+          edition_id: r.edition_id,
+          segment_key: r.segment_key,
+          singular: r.singular.trim(),
+          plural: r.plural.trim(),
+          article: r.article,
+          updated_at: new Date().toISOString(),
+        })),
+        { onConflict: "edition_id,segment_key" },
+      ),
     ),
   previewGuidedSale: (input: GuidedSaleQuoteInput) =>
     run<GuidedSaleQuote>(db.rpc("preview_guided_sale", quoteArguments(input))),
@@ -1427,7 +1425,7 @@ export type DocumentSummaryRow = {
   updated_at: string;
 };
 export function useDocumentSummary(rootId?: string, enabled = true) {
-  return useQuery({
+  return useQuery<DocumentSummaryRow | null>({
     queryKey: qk.list("document-summary", rootId),
     enabled: !!rootId && enabled,
     refetchInterval: (q) => {
@@ -1436,7 +1434,12 @@ export function useDocumentSummary(rootId?: string, enabled = true) {
     },
     queryFn: async ({ signal }) =>
       (await run<DocumentSummaryRow | null>(
-        db.from("document_summaries").select("*").eq("root_id", rootId).abortSignal(signal).maybeSingle(),
+        db
+          .from("document_summaries")
+          .select("*")
+          .eq("root_id", rootId)
+          .abortSignal(signal)
+          .maybeSingle(),
       )) ?? null,
   });
 }
@@ -1487,7 +1490,9 @@ export function useGoogleCalendarStatus(enabled = true) {
     },
     refetchInterval: (q) => {
       const s = (q.state.data as any)?.status;
-      return s === "synchronizing" || s === "preparing_calendar" || s === "waiting_authorization" ? 3000 : false;
+      return s === "synchronizing" || s === "preparing_calendar" || s === "waiting_authorization"
+        ? 3000
+        : false;
     },
   });
 }
@@ -1495,7 +1500,9 @@ export function useGoogleCalendarStatus(enabled = true) {
 export const notificationsApi = {
   registerPushDevice: async (token: string, platform: string) => {
     const { error } = await supabase.rpc("register_push_device", {
-      p_token: token, p_platform: platform, p_user_agent: navigator.userAgent,
+      p_token: token,
+      p_platform: platform,
+      p_user_agent: navigator.userAgent,
     });
     if (error) throw error;
   },

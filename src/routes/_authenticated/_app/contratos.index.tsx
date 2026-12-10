@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Files, Search, Paperclip } from "lucide-react";
+import { Files, Search } from "lucide-react";
 import { DirectoryFilter } from "@/components/app/DirectoryFilter";
 import { CompanyLogo } from "@/components/app/companies/CompanyLogo";
 import "@/components/app/companies/companies.css";
@@ -9,7 +9,14 @@ import { ContractSpaces } from "@/components/app/contracts/ContractSpaces";
 import { useAppHeaderCommands } from "@/components/app/AppHeaderContext";
 import { Input } from "@/components/ui/input";
 import { EmptyState, Loading, ErrorBox, Restricted, StatusBadge } from "@/components/app/ui";
-import { useCommercialDetails, useContracts, useCan, useEdition } from "@/lib/api";
+import {
+  useCommercialDetails,
+  useContracts,
+  useCan,
+  useEdition,
+  useSaleAttachmentCounts,
+} from "@/lib/api";
+import { SaleDocumentsBlock } from "@/components/app/contracts/SaleDocuments";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
 import { CONTRACT_STATUS, brl, fmtDate } from "@/lib/format";
 import { companySearchText } from "@/lib/company-exhibitors";
@@ -50,6 +57,8 @@ function ContratosPage() {
       !!saleMode?.canUse &&
       contracts.some((c) => c.current_version === 0 && c.status === "elaboracao"),
   );
+  const counts = useSaleAttachmentCounts(documents.read && !!saleMode?.canUse);
+  const countMap = new Map(counts.data?.map((r) => [r.deal_id, r]));
   const documentStates = new Map(records.data?.sales?.map((sale) => [sale.id, sale.documentState]));
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
@@ -150,27 +159,41 @@ function ContratosPage() {
                 {brl(c.total_cents)}
                 <small>{fmtDate(c.created_at)}</small>
               </div>
-              <div className="contract-status">
-                {imported && known ? (
-                  <>
-                    <span className="contract-status-label">
-                      {hasFile ? "Em conferência" : "Documento pendente"}
-                    </span>
-                    {!hasFile && can.write && saleMode?.canUse && (
-                      <button
-                        type="button"
-                        className="contract-clip"
-                        title="Anexar contrato em PDF"
-                        aria-label={`Anexar contrato de ${c.companies?.trade_name || c.number}`}
-                        onClick={() => saleMode.resumeSale(c.deal_id, "attachment")}
-                      >
-                        <Paperclip size={17} aria-hidden />
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <StatusBadge map={CONTRACT_STATUS} value={c.status} />
-                )}
+              <div className="contract-docs-cell">
+                <div className="contract-status">
+                  {imported && known ? (
+                    <>
+                      <span className="contract-status-label">
+                        {hasFile ? "Em conferência" : "Documento pendente"}
+                      </span>
+                    </>
+                  ) : (
+                    <StatusBadge map={CONTRACT_STATUS} value={c.status} />
+                  )}
+                </div>
+                {documents.read &&
+                  saleMode?.canUse &&
+                  counts.isSuccess &&
+                  (imported || countMap.has(c.deal_id)) && (
+                    <>
+                      <SaleDocumentsBlock
+                        compact
+                        dealId={c.deal_id}
+                        kind="contrato"
+                        label={c.companies?.trade_name || c.number || undefined}
+                        count={countMap.get(c.deal_id)?.contracts ?? 0}
+                        canAttach={c.status !== "cancelado"}
+                      />
+                      <SaleDocumentsBlock
+                        compact
+                        dealId={c.deal_id}
+                        kind="nota_fiscal"
+                        label={c.companies?.trade_name || c.number || undefined}
+                        count={countMap.get(c.deal_id)?.invoices ?? 0}
+                        canAttach={c.status !== "cancelado"}
+                      />
+                    </>
+                  )}
               </div>
             </article>
           );

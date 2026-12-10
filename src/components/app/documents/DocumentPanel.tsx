@@ -32,6 +32,7 @@ import {
 } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { DocIcon, LinkChips, LinkPicker } from "./common";
+import { DocumentSummaryBlock } from "./DocumentSummaryBlock";
 
 /** Baixa o arquivo via URL assinada e o exibe como blob com tipo forçado (PDF ou imagem raster).
  *  Nunca renderiza HTML/SVG enviado. Em falha (ex.: link expirado), gera nova URL uma vez. */
@@ -340,6 +341,9 @@ function Details({ d, canWrite }: { d: any; canWrite: boolean }) {
         </form>
       ) : (
         d.description && <p className="whitespace-pre-wrap">{d.description}</p>
+      )}
+      {(d.category === "contrato" || d.category === "nota_fiscal") && (
+        <DocumentSummaryBlock rootId={d.root_id} kind={d.category} />
       )}
       <section className="space-y-2 border-t pt-4">
         <h3 className="font-display text-sm font-bold">Vínculos</h3>

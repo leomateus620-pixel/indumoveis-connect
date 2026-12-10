@@ -110,7 +110,8 @@ export function isValidCnpj(input: string) {
   const d = onlyDigits(input);
   if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
   const calc = (len: number) => {
-    const w = len === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const w =
+      len === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     const sum = w.reduce((acc, wi, i) => acc + Number(d[i] ?? 0) * wi, 0);
     const r = sum % 11;
     return r < 2 ? 0 : 11 - r;
@@ -152,7 +153,8 @@ export function parseDate(s: string): string | null {
   else if (iso) [y, mo, d] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
   else return null;
   const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d)
+    return null;
   return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 export function isValidNfeKey(s: string) {
@@ -183,9 +185,12 @@ export function normalizeFields(
     const f: SummaryField = value
       ? {
           value,
-          source: typeof r?.source === "string" && r.source.trim() ? r.source.trim().slice(0, 300) : null,
-          page: typeof r?.page === "number" && Number.isInteger(r.page) && r.page > 0 ? r.page : null,
-          confidence: r?.confidence === "alta" || r?.confidence === "media" ? r.confidence : "baixa",
+          source:
+            typeof r?.source === "string" && r.source.trim() ? r.source.trim().slice(0, 300) : null,
+          page:
+            typeof r?.page === "number" && Number.isInteger(r.page) && r.page > 0 ? r.page : null,
+          confidence:
+            r?.confidence === "alta" || r?.confidence === "media" ? r.confidence : "baixa",
         }
       : empty();
     if (f.value && !f.source) {
@@ -232,10 +237,13 @@ export function crossCheck(
   ref: { companyName?: string | null; companyTaxId?: string | null; totalCents?: number | null },
 ): string[] {
   const w: string[] = [];
-  const docTax = kind === "contrato" ? fields["documento"]?.value : fields["destinatario_cnpj"]?.value;
-  const docName = kind === "contrato" ? fields["empresa"]?.value : fields["destinatario_nome"]?.value;
+  const docTax =
+    kind === "contrato" ? fields["documento"]?.value : fields["destinatario_cnpj"]?.value;
+  const docName =
+    kind === "contrato" ? fields["empresa"]?.value : fields["destinatario_nome"]?.value;
   if (docTax) {
-    if (!ref.companyTaxId) w.push("A empresa do contrato não tem CNPJ/CPF no cadastro; não foi possível comparar.");
+    if (!ref.companyTaxId)
+      w.push("A empresa do contrato não tem CNPJ/CPF no cadastro; não foi possível comparar.");
     else if (onlyDigits(docTax) !== onlyDigits(ref.companyTaxId))
       w.push(`CNPJ/CPF do documento (${docTax}) difere do cadastro (${ref.companyTaxId}).`);
   }
@@ -247,7 +255,9 @@ export function crossCheck(
     const a = norm(docName);
     const b = norm(ref.companyName);
     if (a && b && !a.includes(b) && !b.includes(a))
-      w.push(`A empresa do documento (${docName}) parece diferente da empresa do contrato (${ref.companyName}).`);
+      w.push(
+        `A empresa do documento (${docName}) parece diferente da empresa do contrato (${ref.companyName}).`,
+      );
   }
   return w;
 }

@@ -26,10 +26,14 @@ function field(value: string | null, tag: string): SummaryField {
 }
 const money = (v: string | null) =>
   v && /^\d+(\.\d+)?$/.test(v)
-    ? "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    ? "R$ " +
+      Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : v;
 
-export function parseNfeXml(xml: string): { fields: Record<string, SummaryField>; error: string | null } {
+export function parseNfeXml(xml: string): {
+  fields: Record<string, SummaryField>;
+  error: string | null;
+} {
   const issue = checkNfeXml(xml);
   if (issue) return { fields: {}, error: issue };
   const inf = block(xml, "infNFe") ?? "";
@@ -54,8 +58,16 @@ export function parseNfeXml(xml: string): { fields: Record<string, SummaryField>
     .map(([k, v]) => `${k} ${money(v ?? null)}`)
     .join(" · ");
   const tPag: Record<string, string> = {
-    "01": "Dinheiro", "02": "Cheque", "03": "Cartão de crédito", "04": "Cartão de débito",
-    "05": "Crédito loja", "15": "Boleto", "16": "Depósito", "17": "PIX", "90": "Sem pagamento", "99": "Outros",
+    "01": "Dinheiro",
+    "02": "Cheque",
+    "03": "Cartão de crédito",
+    "04": "Cartão de débito",
+    "05": "Crédito loja",
+    "15": "Boleto",
+    "16": "Depósito",
+    "17": "PIX",
+    "90": "Sem pagamento",
+    "99": "Outros",
   };
   const tp = text(pag, "tPag");
   const destTax = text(dest, "CNPJ") ?? text(dest, "CPF");

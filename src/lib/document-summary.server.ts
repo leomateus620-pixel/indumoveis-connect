@@ -21,7 +21,7 @@ function toBase64(bytes: Uint8Array) {
   return btoa(s);
 }
 async function sha256(bytes: Uint8Array) {
-  const h = await crypto.subtle.digest("SHA-256", bytes);
+  const h = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>);
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -31,7 +31,7 @@ function prompt(kind: SummaryKind) {
     .join("\n");
   return [
     `Você lê ${kind === "contrato" ? "um contrato de locação de espaço em feira" : "uma nota fiscal brasileira"} e extrai campos.`,
-    "Regras: nunca invente nem deduza. Se um campo não aparece literalmente, use value=null, source=null, page=null, confidence=\"baixa\".",
+    'Regras: nunca invente nem deduza. Se um campo não aparece literalmente, use value=null, source=null, page=null, confidence="baixa".',
     "Para cada valor encontrado, copie em source o trecho exato (até 200 caracteres) e informe a página (1 = primeira).",
     "Valores em reais com R$, datas em dd/mm/aaaa, CNPJ/CPF como aparecem.",
     "Em 'unidades', liste os códigos de módulos/lotes/espaços contratados como aparecem.",
@@ -73,10 +73,14 @@ export async function readDocumentSummary(args: {
 
   const file = await args.supabase.storage.from("documents").download(doc.storage_path);
   if (file.error || !file.data) {
-    await save({ status: "falhou", error: "Não foi possível baixar o arquivo.", generated_by: args.userId });
+    await save({
+      status: "falhou",
+      error: "Não foi possível baixar o arquivo.",
+      generated_by: args.userId,
+    });
     return { status: "falhou" as const };
   }
-  const bytes = new Uint8Array(await file.data.arrayBuffer());
+  const bytes: Uint8Array<ArrayBuffer> = new Uint8Array(await file.data.arrayBuffer());
   const hash = await sha256(bytes);
   const { data: prev } = await supabaseAdmin
     .from("document_summaries")
@@ -98,22 +102,41 @@ export async function readDocumentSummary(args: {
     .eq("document_id", args.rootId)
     .eq("entity_type", "contract")
     .maybeSingle();
-  let ref: { companyName?: string | null; companyTaxId?: string | null; totalCents?: number | null } = {};
+  let ref: {
+    companyName?: string | null;
+    companyTaxId?: string | null;
+    totalCents?: number | null;
+  } = {};
   if (link) {
     const { data: c } = await supabaseAdmin
       .from("contracts")
       .select("total_cents, companies(legal_name, trade_name, tax_id)")
       .eq("id", link.entity_id)
       .maybeSingle();
-    const co = c?.companies as { legal_name: string; trade_name: string | null; tax_id: string | null } | null;
-    ref = { totalCents: c?.total_cents ?? null, companyName: co?.legal_name ?? null, companyTaxId: co?.tax_id ?? null };
+    const co = c?.companies as {
+      legal_name: string;
+      trade_name: string | null;
+      tax_id: string | null;
+    } | null;
+    ref = {
+      totalCents: c?.total_cents ?? null,
+      companyName: co?.legal_name ?? null,
+      companyTaxId: co?.tax_id ?? null,
+    };
   }
 
   const ext = doc.name.toLowerCase().split(".").pop();
   if (ext === "xml") {
     const parsed = parseNfeXml(new TextDecoder().decode(bytes));
     if (parsed.error) {
-      await save({ status: "ilegivel", error: parsed.error, model: "xml-nfe", fields: {}, warnings: [], generated_at: new Date().toISOString() });
+      await save({
+        status: "ilegivel",
+        error: parsed.error,
+        model: "xml-nfe",
+        fields: {},
+        warnings: [],
+        generated_at: new Date().toISOString(),
+      });
       return { status: "ilegivel" as const };
     }
     const fields = normalizeFields(kind, parsed.fields);
@@ -127,9 +150,8 @@ export async function readDocumentSummary(args: {
     return { status: "pronto" as const };
   }
 
-  const { streamResponse, GatewayError, RateLimitError, PaymentRequiredError } = await import(
-    "@lovable.dev/ai-gateway"
-  );
+  const { streamResponse, GatewayError, RateLimitError, PaymentRequiredError } =
+    await import("@lovable.dev/ai-gateway");
   const mime = doc.mime_type ?? "application/pdf";
   const data = `data:${mime};base64,${toBase64(bytes)}`;
   try {
@@ -148,7 +170,12 @@ export async function readDocumentSummary(args: {
         },
       ],
       text: {
-        format: { type: "json_schema", name: "resumo_documento", schema: aiJsonSchema(kind), strict: true },
+        format: {
+          type: "json_schema",
+          name: "resumo_documento",
+          schema: aiJsonSchema(kind),
+          strict: true,
+        },
       },
     });
     let out = "";
@@ -180,8 +207,10 @@ export async function readDocumentSummary(args: {
     return { status: "pronto" as const };
   } catch (e) {
     let msg = "Não foi possível gerar o resumo agora. Tente “Gerar de novo”.";
-    if (e instanceof RateLimitError) msg = "Muitas leituras ao mesmo tempo. Tente de novo em alguns minutos.";
-    else if (e instanceof PaymentRequiredError) msg = "Os créditos de IA do espaço de trabalho acabaram. Recarregue para gerar resumos.";
+    if (e instanceof RateLimitError)
+      msg = "Muitas leituras ao mesmo tempo. Tente de novo em alguns minutos.";
+    else if (e instanceof PaymentRequiredError)
+      msg = "Os créditos de IA do espaço de trabalho acabaram. Recarregue para gerar resumos.";
     else if (e instanceof GatewayError) console.error("[document-summary] gateway", e.code, e.ids);
     else console.error("[document-summary]", e);
     await save({ status: "falhou", model: MODEL, error: msg });

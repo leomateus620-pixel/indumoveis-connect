@@ -21,6 +21,8 @@ import {
   RelatedActivities,
 } from "@/components/app/shared";
 import { AttachedDocuments } from "@/components/app/documents/AttachedDocuments";
+import { DocumentPanel } from "@/components/app/documents/DocumentPanel";
+import { SaleDocumentsBlock, SaleUploadDialog } from "@/components/app/contracts/SaleDocuments";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -88,6 +90,8 @@ function ContractPage() {
   const [body, setBody] = useState("");
   const [to, setTo] = useState<string | null>(null);
   const [gen, setGen] = useState(false);
+  const [openDoc, setOpenDoc] = useState<string>();
+  const [attachOpen, setAttachOpen] = useState(false);
   useEffect(() => {
     if (c) setBody(c.body ?? "");
   }, [c?.id, c?.current_version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -158,11 +162,10 @@ function ContractPage() {
           historical &&
           c.status === "elaboracao" &&
           guided.data &&
-          !guided.data.attachments.length &&
-          can.write &&
+          guided.data.attachments.length < 10 &&
           docs.read &&
           mode?.canUse
-            ? () => mode.resumeSale(c.deal_id, "attachment")
+            ? () => setAttachOpen(true)
             : undefined
         }
       />
@@ -328,6 +331,40 @@ function ContractPage() {
               </div>
             </Section>
           )}
+          {guided.data && docs.read && (
+            <Section title="Documentos da venda">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SaleDocumentsBlock
+                  dealId={c.deal_id}
+                  kind="contrato"
+                  count={guided.data.attachments.length}
+                  items={guided.data.attachments}
+                  canAttach={!!mode?.canUse && c.status !== "cancelado"}
+                  onOpen={setOpenDoc}
+                />
+                <SaleDocumentsBlock
+                  dealId={c.deal_id}
+                  kind="nota_fiscal"
+                  count={guided.data.invoices?.length ?? 0}
+                  items={guided.data.invoices ?? []}
+                  canAttach={!!mode?.canUse && c.status !== "cancelado"}
+                  onOpen={setOpenDoc}
+                />
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Notas fiscais não alteram a situação do contrato.
+              </p>
+            </Section>
+          )}
+          {attachOpen && guided.data && (
+            <SaleUploadDialog
+              dealId={c.deal_id}
+              kind="contrato"
+              used={guided.data.attachments.length}
+              onClose={() => setAttachOpen(false)}
+            />
+          )}
+          <DocumentPanel rootId={openDoc} onClose={() => setOpenDoc(undefined)} />
           <Section title="Arquivos do contrato">
             <AttachedDocuments
               entityType="contract"

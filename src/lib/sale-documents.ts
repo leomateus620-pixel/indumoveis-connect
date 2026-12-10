@@ -8,7 +8,8 @@ export const SALE_DOC_LABEL: Record<SaleDocKind, string> = {
 };
 export const SALE_DOC_ACCEPT: Record<SaleDocKind, string> = {
   contrato: ".pdf,application/pdf",
-  nota_fiscal: ".pdf,.jpg,.jpeg,.png,.xml,application/pdf,image/jpeg,image/png,application/xml,text/xml",
+  nota_fiscal:
+    ".pdf,.jpg,.jpeg,.png,.xml,application/pdf,image/jpeg,image/png,application/xml,text/xml",
 };
 export const SALE_DOC_FORMATS: Record<SaleDocKind, string> = {
   contrato: "PDF",
@@ -48,7 +49,8 @@ export function checkNfeXml(text: string): string | null {
   if (!/<(\w+:)?infNFe[\s>]/.test(t)) return "O XML não é de uma NF-e (sem infNFe).";
   // Verificação estrutural: tags abertas e fechadas em ordem.
   const stack: string[] = [];
-  const re = /<(\/?)([A-Za-z_][\w.:-]*)([^>]*?)(\/?)>|<\?[^>]*\?>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g;
+  const re =
+    /<(\/?)([A-Za-z_][\w.:-]*)([^>]*?)(\/?)>|<\?[^>]*\?>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(t))) {
     const name = m[2];
@@ -60,6 +62,16 @@ export function checkNfeXml(text: string): string | null {
   return stack.length ? "O XML está malformado." : null;
 }
 
+function readBytes(b: Blob): Promise<ArrayBuffer> {
+  if (typeof b.arrayBuffer === "function") return b.arrayBuffer();
+  return new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result as ArrayBuffer);
+    r.onerror = () => fail(r.error);
+    r.readAsArrayBuffer(b);
+  });
+}
+
 /** Valida tipo, tamanho e o conteúdo real (assinatura do arquivo). */
 export async function validateSaleFile(file: File, kind: SaleDocKind): Promise<string | null> {
   const ext = saleDocExt(file.name);
@@ -67,14 +79,14 @@ export async function validateSaleFile(file: File, kind: SaleDocKind): Promise<s
   if (!ALLOWED[kind].includes(ext)) return `Formato não aceito. Use ${SALE_DOC_FORMATS[kind]}.`;
   if (file.size <= 0) return "Arquivo vazio.";
   if (file.size > SALE_DOC_MAX_BYTES) return "Arquivo acima de 25 MB.";
-  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const head = new Uint8Array(await readBytes(file.slice(0, 8)));
   if (ext === "pdf" && !startsWith(head, [0x25, 0x50, 0x44, 0x46, 0x2d]))
     return "O conteúdo não é um PDF válido.";
   if ((ext === "jpg" || ext === "jpeg") && !startsWith(head, [0xff, 0xd8, 0xff]))
     return "O conteúdo não é um JPG válido.";
   if (ext === "png" && !startsWith(head, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
     return "O conteúdo não é um PNG válido.";
-  if (ext === "xml") return checkNfeXml(await file.text());
+  if (ext === "xml") return checkNfeXml(new TextDecoder().decode(await readBytes(file)));
   return null;
 }
 
@@ -103,7 +115,12 @@ export async function runBatch<T>(
     } catch (e) {
       out.failed.push({
         item,
-        error: e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : String(e),
+        error:
+          e instanceof Error
+            ? e.message
+            : typeof e === "object" && e && "message" in e
+              ? String((e as { message: unknown }).message)
+              : String(e),
       });
     }
   }

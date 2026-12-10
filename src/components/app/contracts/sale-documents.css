@@ -1,0 +1,17 @@
+.sale-docs { display: grid; gap: 0.35rem; min-width: 0; }
+.sale-docs-head { display: flex; align-items: center; gap: 0.35rem; color: var(--primary); font-size: 0.78rem; font-weight: 650; }
+.sale-docs-compact .contract-clip { min-width: 2.25rem; min-height: 2.25rem; }
+.sale-docs-count { color: var(--muted-foreground); font-weight: 600; }
+.sale-docs-list { display: grid; gap: 0.2rem; font-size: 0.85rem; }
+.sale-docs-list button { color: var(--primary); text-align: left; text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+.sale-docs-empty { color: var(--muted-foreground); }
+.sale-docs-counter { font-size: 0.8rem; font-weight: 650; color: var(--primary); }
+.sale-drop { display: grid; justify-items: center; gap: 0.5rem; border: 1px dashed var(--border); border-radius: 0.75rem; padding: 1.25rem; text-align: center; font-size: 0.85rem; color: var(--muted-foreground); }
+.sale-drop[data-drag] { border-color: var(--primary); background: var(--surface-subtle); }
+.sale-docs-alert { font-size: 0.82rem; color: var(--destructive); }
+.sale-upload-list { display: grid; gap: 0.5rem; max-height: 16rem; overflow-y: auto; font-size: 0.82rem; }
+.sale-upload-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 0.5rem; align-items: center; }
+.sale-upload-state { color: var(--muted-foreground); }
+.sale-upload-list li[data-state="erro"] .sale-upload-state { color: var(--destructive); }
+.sale-upload-list li[data-state="ok"] .sale-upload-state { color: var(--success, var(--primary)); }
+.contract-docs-cell { display: grid; gap: 0.3rem; }
