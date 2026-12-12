@@ -11,7 +11,7 @@ import {
 
 describe("shared world-direction daylight", () => {
   it("keeps the exact horizon on either side, blue zenith and a grounded lower hemisphere", () => {
-    const horizon = [216, 232, 238];
+    const horizon = [196, 222, 236];
     for (const elevation of [-0.019, 0, 0.019])
       for (const azimuth of [-Math.PI, -1, 0, 1, Math.PI])
         expect(

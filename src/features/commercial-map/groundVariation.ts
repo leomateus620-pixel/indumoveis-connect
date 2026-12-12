@@ -1,3 +1,4 @@
+import { ARVOREDO } from "./arvoredoLayout";
 import { Color } from "three";
 import { PARK_SURFACE_COLORS } from "./visualTheme";
 
@@ -59,7 +60,17 @@ export function patchGroundVariation(shader: ShaderSource, family: string) {
       ? "diffuseColor.rgb *= parkGrassVariation(parkSurfaceWorld);"
       : family === "asphalt"
         ? `float asphaltAge = parkGroundNoise(parkSurfaceWorld / 12.4);
-           diffuseColor.rgb *= mix(vec3(.88, .90, .92), vec3(1.07, 1.045, 1.01), asphaltAge);`
+           vec2 station = parkSurfaceWorld - vec2(${ARVOREDO.front.toFixed(4)}, ${ARVOREDO.brasil.toFixed(4)});
+           float grit = parkGroundNoise(parkSurfaceWorld * 1.17 + asphaltAge);
+           // The ochre dust photographed along Brasil and Mercosul fades
+           // out before the next junction. Keep the same mineral aggregate.
+           float verge = min(abs(station.x-2.3)+max(0.,abs(station.y-12.)-14.),
+                             abs(station.y+2.3)+max(0.,abs(station.x+3.)-10.));
+           float terra = 1.-smoothstep(2.,7.,verge+grit);
+           float track = parkGroundNoise(vec2(parkSurfaceWorld.x*.09,parkSurfaceWorld.y*1.8));
+           diffuseColor.rgb *= mix(vec3(.78,.8,.84), vec3(1.14,1.12,1.07), asphaltAge);
+           diffuseColor.rgb *= mix(vec3(1.),vec3(1.76,1.18,.91),terra);
+           diffuseColor.rgb *= .89 + .13 * grit + .09 * track;`
         : `float mineralWear = parkGroundNoise(parkSurfaceWorld / 6.3);
            diffuseColor.rgb *= mix(vec3(.94, .95, .96), vec3(1.055, 1.05, 1.035), mineralWear);`;
   shader.fragmentShader = shader.fragmentShader.replace(

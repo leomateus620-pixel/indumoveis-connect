@@ -5,9 +5,9 @@ const [sunX, sunY, sunZ] = daylightPalette.sunDirection;
 /** Clear daytime lighting in world coordinates. Hex values are authored in sRGB. */
 export const PARK_DAYLIGHT = {
   sunDirection: [sunX, sunY, sunZ] as const,
-  sunlight: { color: daylightPalette.sunColor, intensity: 3.12 },
-  hemisphere: { sky: "#d2e5ff", ground: "#a3a68c", intensity: 0.94 },
-  fill: { color: "#dceaff", intensity: 0.19, position: [80, 60, -110] },
+  sunlight: { color: daylightPalette.sunColor, intensity: 3.02 },
+  hemisphere: { sky: "#d2e5ff", ground: "#c4bba6", intensity: 1.18 },
+  fill: { color: "#dceaff", intensity: 0.24, position: [80, 60, -110] },
   exposure: 1.04,
 } as const;
 
@@ -41,9 +41,9 @@ export const VISUAL_THEME = {
 /** Authored sRGB colours for the 3D ground and material finishes. */
 export const PARK_SURFACE_COLORS = {
   grass: "#83a969",
-  grassCool: "#759a61",
-  grassOpen: "#8dae6c",
-  grassDry: "#98ad72",
+  grassCool: "#61885b",
+  grassOpen: "#81a964",
+  grassDry: "#aca96f",
   distantGrass: "#a2b29b",
   grassBladeRoot: "#6c8b55",
   grassBladeTip: "#98b26b",

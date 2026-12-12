@@ -77,6 +77,7 @@ describe("commercial PBR atlas", () => {
     expect(shader.fragmentShader).toContain("surfaceAtlasRead( normalMap, vNormalMapUv )");
     expect(shader.fragmentShader).toContain("surfaceAtlasRead( aoMap, vAoMapUv ).r");
     expect(shader.fragmentShader).toContain("surfaceAtlasRead( roughnessMap, vRoughnessMapUv )");
+    expect(shader.fragmentShader).toContain("parkOcclusion = texelRoughness.r");
     expect(material.bumpMap).toBeNull();
     textures.forEach((texture) => texture.dispose());
     material.dispose();

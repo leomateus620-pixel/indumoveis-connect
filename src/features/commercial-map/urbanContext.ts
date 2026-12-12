@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { indexUrbanBatch } from "./urbanIndex";
 import { ENTITIES, type Point } from "./data/territory";
 import { polygonBounds, type Bounds } from "./geometry";
 import type { SurfaceMaterials, SurfaceQuality } from "./surfaceMaterials";
@@ -45,6 +45,9 @@ const AVENUE_BLOCKERS = ENTITIES.filter(
     e.kind === "pavilion" ||
     (e.kind === "support" && e.id !== "indumoveis:support:gate-03"),
 ).map((e) => e.polygon);
+const bounded = (polygon: Point[]) => ({ polygon, bounds: polygonBounds(polygon) });
+const protectedBounds = PROTECTED_GROUND.map(bounded);
+const avenueBounds = AVENUE_BLOCKERS.map(bounded);
 const SECTION = URBAN_REFERENCE.avenueSection;
 type Vertex = [number, number, number];
 type Bucket = { position: number[]; color: number[]; uv: number[] };
@@ -114,9 +117,10 @@ function floor(
   // kerb. Only real volumes (lots, halls, supports) can cut it; superseded
   // source road outlines are not obstacles to their own carriageway.
   const blockers =
-    clipping === "prepared" ? [] : clipping === "avenue" ? AVENUE_BLOCKERS : PROTECTED_GROUND;
-  for (const polygon of blockers) {
-    const bounds = polygonBounds(polygon);
+    clipping === "prepared" ? [] : clipping === "avenue" ? avenueBounds : protectedBounds;
+  const input = blockers.length ? polygonBounds(polygon) : null;
+  for (const { polygon, bounds } of blockers) {
+    if (!input || !overlap(input, bounds)) continue;
     if (!cells.some((cell) => overlap(polygonBounds(cell), bounds))) continue;
     const triangles = THREE.ShapeUtils.triangulateShape(
       polygon.map(([x, z]) => new THREE.Vector2(x, z)),
@@ -402,8 +406,9 @@ export function deriveAvenuePaint(
 /** Static spatial batches; no house becomes selectable or a dynamic shadow
  * caster. Essential facade edges/crowns persist; LOD trims only ornaments.
  * The source park never participates in this context's LOD. */
-export function createUrbanContext(
+function* urbanBatches(
   options: {
+    pavement?: ReturnType<typeof deriveUrbanPavement>;
     quality?: SurfaceQuality;
     sharedSurfaces?: SurfaceMaterials;
     parkPavement?: PavementTopology;
@@ -506,7 +511,7 @@ export function createUrbanContext(
       // Index once after every visual attribute is final. The utility hashes
       // positions AND normals/UVs/colours, preserving hard edges and UV seams.
       // Its index sequence retains the original triangle/LOD element order.
-      const indexed = mergeVertices(geometry, 1e-6);
+      const indexed = indexUrbanBatch(geometry);
       geometries[geometries.length - 1] = indexed;
       geometry.dispose();
       geometry = indexed;
@@ -542,8 +547,10 @@ export function createUrbanContext(
         ornament: bucket(),
       };
       const members = houses.filter((house) => house.cluster === cluster);
-      for (const house of members)
+      for (const house of members) {
         architectureMetadata.push(houseGeometry(house, houses.indexOf(house), batches));
+        yield;
+      }
       // Open ground keeps its photographed character and receives no wall.
       for (const [index, lot] of vacantLots.entries())
         if (lot.cluster === cluster)
@@ -557,11 +564,13 @@ export function createUrbanContext(
           );
       for (const key of ["garden", "walls", "roof", "glass"] as const)
         add(parent, batches[key], key);
+      yield;
       const persistentDetailIndices = batches.detail.position.length / 3;
       for (const key of ["position", "color", "uv"] as const)
         batches.detail[key].push(...batches.ornament[key]);
       const detail = add(parent, batches.detail, "detail");
       if (detail) detail.userData.persistentDetailIndices = persistentDetailIndices;
+      yield;
       clusters.push({
         group: parent,
         detail,
@@ -571,6 +580,7 @@ export function createUrbanContext(
           members.reduce((s, h) => s + h.center[1], 0) / members.length,
         ],
       });
+      yield;
     }
     const roadColor = options.sharedSurfaces ? "#ffffff" : "#56605f";
     const roads = bucket(),
@@ -578,12 +588,13 @@ export function createUrbanContext(
       island = bucket(),
       paint = bucket();
     const roadGraph = deriveUrbanRoads();
-    const pavement = deriveUrbanPavement(options.parkPavement);
+    const pavement = options.pavement ?? deriveUrbanPavement(options.parkPavement);
     for (const polygon of pavement.asphalt) floor(roads, polygon, -0.025, roadColor, "prepared");
     for (const polygon of pavement.gravel)
       floor(roads, polygon, -0.025, options.sharedSurfaces ? "#f9d5ac" : "#977f69", "prepared");
     for (const polygon of pavement.sidewalks)
       floor(walks, polygon, -0.04, options.sharedSurfaces ? "#ffffff" : "#989f9b", "prepared");
+    yield;
     const ring = (center: Point, radius: number, width: number) => {
       const at = (angle: number, r: number): Point => [
         center[0] + Math.cos(angle) * r,
@@ -673,6 +684,7 @@ export function createUrbanContext(
     add(group, portal, "walls");
     add(group, walks, "sidewalk");
     add(group, roads, "road");
+    yield;
     const bufferPoints = deriveResidentialBuffer();
     const residentialBuffer = [1.3, 1.45].map((scale, variation) =>
       appendBoundaryTrees(
@@ -684,6 +696,7 @@ export function createUrbanContext(
     );
     add(group, island, "foliage");
     add(group, paint, "paint");
+    yield;
     const contactTopology = deriveUrbanContact(
       houses.map((house, index) => ({
         center: house.center,
@@ -717,6 +730,7 @@ export function createUrbanContext(
       // those numeric uniforms without rebuilding materials or textures.
       for (const { source, clone } of physicalClones) {
         for (const property of [
+          "map",
           "normalMap",
           "bumpMap",
           "roughnessMap",
@@ -728,6 +742,12 @@ export function createUrbanContext(
             clone.needsUpdate = true;
           }
         }
+        if (clone.onBeforeCompile !== source.onBeforeCompile) {
+          clone.onBeforeCompile = source.onBeforeCompile;
+          clone.customProgramCacheKey = source.customProgramCacheKey;
+          clone.needsUpdate = true;
+        }
+        clone.aoMapIntensity = source.aoMapIntensity;
         clone.envMapIntensity = source.envMapIntensity;
         clone.normalScale.copy(source.normalScale);
         clone.bumpScale = source.bumpScale;
@@ -844,5 +864,34 @@ export function createUrbanContext(
     for (const value of materials) value.dispose();
     group.clear();
     throw error;
+  }
+}
+
+type UrbanOptions = Parameters<typeof urbanBatches>[0];
+export function createUrbanContext(options: UrbanOptions = {}) {
+  const work = urbanBatches(options);
+  for (;;) {
+    const next = work.next();
+    if (next.done) return next.value;
+  }
+}
+
+// A private group until publication. Throwing into a paused generator runs
+// the same disposal path as a geometry error, including partial batches.
+export async function prepareUrbanContext(options: UrbanOptions, pause: () => Promise<void>) {
+  const work = urbanBatches(options);
+  let since = performance.now();
+  for (;;) {
+    const next = work.next();
+    if (next.done) return next.value;
+    if (performance.now() - since >= 5) {
+      try {
+        await pause();
+      } catch (error) {
+        work.throw(error);
+        throw error;
+      }
+      since = performance.now();
+    }
   }
 }

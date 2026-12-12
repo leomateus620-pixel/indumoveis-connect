@@ -1,3 +1,5 @@
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { isDeepStrictEqual } from "node:util";
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { ENTITIES } from "./data/territory";
@@ -13,6 +15,7 @@ import { deriveUrbanContact } from "./urbanContact";
 import { DAYLIGHT } from "./daylight";
 import {
   createUrbanContext,
+  prepareUrbanContext,
   deriveUrbanHouses,
   deriveUrbanRoads,
   deriveUrbanVacantLots,
@@ -25,13 +28,12 @@ const captureIndexing = vi.hoisted(() => ({
   active: false,
   pairs: [] as { before: THREE.BufferGeometry; after: THREE.BufferGeometry }[],
 }));
-vi.mock("three/addons/utils/BufferGeometryUtils.js", async (importOriginal) => {
-  const original =
-    await importOriginal<typeof import("three/addons/utils/BufferGeometryUtils.js")>();
+vi.mock("./urbanIndex", async (importOriginal) => {
+  const original = await importOriginal<typeof import("./urbanIndex")>();
   return {
     ...original,
-    mergeVertices(geometry: THREE.BufferGeometry, tolerance: number) {
-      const indexed = original.mergeVertices(geometry, tolerance);
+    indexUrbanBatch(geometry: THREE.BufferGeometry) {
+      const indexed = original.indexUrbanBatch(geometry);
       if (captureIndexing.active) captureIndexing.pairs.push({ before: geometry, after: indexed });
       return indexed;
     },
@@ -220,6 +222,11 @@ describe("approximate residential context outside the source park", () => {
       let originalElements = 0,
         vertices = 0;
       for (const { before, after } of captureIndexing.pairs) {
+        const expected = mergeVertices(before, 1e-6);
+        expect(isDeepStrictEqual(expected.index!.array, after.index!.array)).toBe(true);
+        for (const [key, attr] of Object.entries(expected.attributes))
+          expect(isDeepStrictEqual(attr.array, after.getAttribute(key).array)).toBe(true);
+        expected.dispose();
         const index = after.getIndex()!;
         expect(index).not.toBeNull();
         expect(index.count).toBe(before.getAttribute("position").count);
@@ -359,6 +366,23 @@ describe("approximate residential context outside the source park", () => {
       texture.dispose();
     }
   });
+  it("disposes the unpublished district on cancellation between batches", async () => {
+    const dispose = vi.spyOn(THREE.Material.prototype, "dispose");
+    let time = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => (time += 6));
+    try {
+      await expect(
+        prepareUrbanContext({}, async () => {
+          throw new Error("cancelled");
+        }),
+      ).rejects.toThrow("cancelled");
+      expect(dispose).toHaveBeenCalledTimes(10);
+    } finally {
+      clock.mockRestore();
+      dispose.mockRestore();
+    }
+  });
+
   it("releases partially prepared batches and owned materials when geometry preparation fails", () => {
     const disposeGeometry = vi.spyOn(THREE.BufferGeometry.prototype, "dispose");
     const disposeMaterial = vi.spyOn(THREE.Material.prototype, "dispose");

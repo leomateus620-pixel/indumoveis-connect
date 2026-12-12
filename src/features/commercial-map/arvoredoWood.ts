@@ -59,17 +59,25 @@ export function timberPath(knots: Knot[], sides: number, furrow: number) {
 }
 
 export function barkTexture() {
-  const size = 64;
+  const size = 128;
   const pixels = new Uint8Array(size * size * 4);
   for (let v = 0; v < size; v++)
     for (let u = 0; u < size; u++) {
-      const t = (u * Math.PI) / 32,
-        s = (v * Math.PI) / 32;
+      const t = (u * Math.PI * 2) / size,
+        s = (v * Math.PI * 2) / size;
+      const phase = t + 0.047 * Math.sin(s * 2 + t * 3) + 0.021 * Math.cos(7 * t - s * 4);
       const fold =
-        0.58 * Math.sin(t * 9 + Math.sin(s) * 1.1) + 0.28 * Math.sin(t * 17 - Math.cos(s * 2));
+        0.36 * Math.sin(phase * 9 + Math.sin(s) * 1.1) +
+        0.32 * Math.sin(phase * 17 - Math.cos(s * 2)) +
+        0.28 * Math.sin(phase * 25 + s);
+      const fissure = Math.max(0, Math.sin(phase * 18 + s + fold * 2.6)) ** 5;
+      const patina = Math.max(0, Math.sin(t * 3 + s * 2 + fold) + Math.cos(s * 5 - t * 4) - 0.7);
       const grain = (((u * 83) ^ (v * 43) ^ (u * v * 17)) & 15) - 8;
-      const shade = Math.round(132 + 32 * fold + grain - 23 * Math.pow(Math.max(0, fold), 3));
-      pixels.set([shade + 13, shade + 1, shade - 13, 255], (u + v * size) * 4);
+      const shade = Math.round(183 + 42 * fold + grain * 1.6 - 39 * fissure + patina * 19);
+      pixels.set(
+        [Math.min(255, shade + 6), Math.min(255, shade + 1), Math.min(255, shade - 9), 255],
+        (u + v * size) * 4,
+      );
     }
   const texture = new THREE.DataTexture(pixels, size, size, THREE.RGBAFormat);
   texture.name = "arvoredo-longitudinal-bark";
@@ -93,7 +101,7 @@ export function plantArvoredo(
   ground: number,
   root: readonly [number, number],
 ) {
-  const sunlit = ["#6d8234", "#819343", "#93a74d", "#556e30"];
+  const sunlit = ["#61833b", "#7e9d4c", "#9fb55a", "#53783c"];
   const forest = ["#3a5828", "#4f6a32", "#668039", "#50622b"];
   const [x, z] = root;
   // IMG_1770 and IMG_1773. The foot is on the right of the street view.

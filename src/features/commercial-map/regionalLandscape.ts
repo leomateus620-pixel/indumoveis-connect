@@ -121,7 +121,16 @@ export const horizonShader = `
     if (uv.y <= 0. || uv.y >= 1.) return vec4(0.);
     // Gradients come from the angular footprint of a pixel, independently of a step from
     // a wall to its background in the depth image. Such a step must never blur a facade.
-    return textureGrad(picture, uv, dx, dy);
+    vec4 sampleColour = textureGrad(picture, uv, dx, dy);
+    // From above both capture heights the inverse reprojection can oscillate
+    // between a near facade and a distant field. Test the final lookup against
+    // the depth used to project it. Only inconsistent rays revert to the DEM.
+    if (above > 0.) {
+      vec2 packedDepth = textureGrad(landscapeDepth, uv, dx, dy).rg;
+      float mismatch = abs(log2(radius / 950.) - (high ? packedDepth.g : packedDepth.r) * log2(25000./950.));
+      sampleColour.a *= 1. - smoothstep(0.,50.,above) * smoothstep(.12,.48,mismatch);
+    }
+    return sampleColour;
   }
   vec4 landscapePanorama(vec3 direction, out float travel) {
     travel = 25000.;
@@ -218,7 +227,8 @@ function createRegionalRelief(uniforms: LandscapeUniforms) {
           visible = max(visible,smoothstep(2850.,3650.,radius));
           float weight = smoothstep(1350.,1540.,radius) * visible * distant.a;
           surface = mix(surface,panoramaColour(distant.rgb),weight);
-          if (distant.a < 1.) surface = mix(surface,landscapeAir,(1.-distant.a)*smoothstep(3550.,3980.,radius));
+          // Meet the same geographical aerial sample used beyond the mesh.
+          // Let the panorama supply only the rays that survived reprojection.
         }
         gl_FragColor = vec4(surface, 1.);
         #include <tonemapping_fragment>
@@ -268,6 +278,7 @@ export function createRegionalLandscape(
   compile: (mesh: THREE.Mesh) => Promise<unknown>,
   invalidate: () => void,
   navigating: () => boolean = () => false,
+  waitIfSuspended?: () => Promise<void> | undefined,
 ) {
   const stats: LandscapeDiagnostic = {
     level: "pending",
@@ -283,6 +294,7 @@ export function createRegionalLandscape(
   let disposed = false;
   let running = false;
   let failedLevel: Level | undefined;
+  let upgradeDeadline = 0;
   let resumeUpgrade: (() => void) | undefined;
   const auxiliary: THREE.Texture[] = [];
   const group = new THREE.Group();
@@ -387,7 +399,10 @@ export function createRegionalLandscape(
       signal.throwIfAborted();
       let inFlightBytes = stats.textureBytes;
       for (const texture of textures) {
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 24));
+        await new Promise<void>((resolve) => window.setTimeout(resolve, navigating() ? 16 : 4));
+        signal.throwIfAborted();
+        const waiting = waitIfSuspended?.();
+        if (waiting) await waiting;
         signal.throwIfAborted();
         renderer.initTexture(texture);
         inFlightBytes += bytes(texture);
@@ -397,9 +412,7 @@ export function createRegionalLandscape(
       if (samples) {
         settlement = createSettlementMesh(samples, uniforms);
         relief = createRegionalRelief(uniforms);
-        await compile(relief);
-        signal.throwIfAborted();
-        await compile(settlement);
+        await Promise.all([compile(relief), compile(settlement)]);
         signal.throwIfAborted();
         group.add(relief, settlement);
         stats.featureBufferBytes = samples.byteLength;
@@ -408,8 +421,8 @@ export function createRegionalLandscape(
         uniforms.landscapeRelief.value = heightmap;
         uniforms.landscapeMask.value = mask;
       }
-      // Publish the first usable world immediately. Once a street is visible,
-      // retain its current material through the drag, even if a decode finishes.
+      // Prefer a quiet frame for a complete level swap. A sustained orbit
+      // must also see the requested level, even with the pointer held down.
       if (current && navigating()) {
         await new Promise<void>((resolve) => {
           const resume = () => {
@@ -417,6 +430,7 @@ export function createRegionalLandscape(
             resumeUpgrade = undefined;
             resolve();
           };
+          upgradeDeadline = performance.now() + 900;
           resumeUpgrade = resume;
           signal.addEventListener("abort", resume, { once: true });
           invalidate();
@@ -474,7 +488,7 @@ export function createRegionalLandscape(
       void reconcile();
     },
     presented(now: number) {
-      if (resumeUpgrade && !navigating()) resumeUpgrade();
+      if (resumeUpgrade && (!navigating() || now >= upgradeDeadline)) resumeUpgrade();
       if (stats.level === "pending") return;
       if (stats.compactAt === undefined) {
         stats.compactAt = now;

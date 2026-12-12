@@ -81,7 +81,7 @@ describe("Santa Rosa landscape", () => {
     const { scene, uniforms, renderer } = fixture();
     const dispose = vi.spyOn(THREE.Texture.prototype, "dispose");
     scene.request("detail");
-    await vi.advanceTimersByTimeAsync(249);
+    for (let texture = 0; texture < 10; texture++) await vi.advanceTimersToNextTimerAsync();
     expect(scene.stats.level).toBe("compact");
     expect(scene.stats.finalAt).toBeUndefined();
     scene.presented(200);
@@ -109,7 +109,7 @@ describe("Santa Rosa landscape", () => {
   it("cancels late decodes and never publishes a half-loaded world", async () => {
     const { scene, uniforms, renderer } = fixture();
     scene.request("detail");
-    await vi.advanceTimersByTimeAsync(30);
+    await vi.advanceTimersToNextTimerAsync();
     scene.dispose();
     await vi.runAllTimersAsync();
     expect(renderer.initTexture).toHaveBeenCalledTimes(1);
@@ -118,7 +118,23 @@ describe("Santa Rosa landscape", () => {
     expect(scene.group.children).toHaveLength(0);
   });
 
-  it("keeps the compact world anchored until the current gesture ends", async () => {
+  it("presents the requested level during a sustained drag after a bounded wait", async () => {
+    const { scene } = fixture(() => true);
+    scene.request("detail");
+    await vi.runAllTimersAsync();
+    const at = performance.now();
+    scene.presented(at);
+    expect(scene.stats.level).toBe("compact");
+    scene.presented(at + 901);
+    await vi.runAllTimersAsync();
+    expect(scene.stats.level).toBe("detail");
+    expect(scene.stats.finalAt).toBeUndefined();
+    scene.presented(at + 917);
+    expect(scene.stats.finalAt).toBe(at + 917);
+    scene.dispose();
+  });
+
+  it("keeps the compact world anchored through a short gesture", async () => {
     let dragging = true;
     const { scene, uniforms } = fixture(() => dragging);
     scene.request("detail");

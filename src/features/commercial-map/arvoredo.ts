@@ -57,7 +57,7 @@ export function createArvoredo() {
     vertexColors: true,
     map: bark,
     bumpMap: bark,
-    bumpScale: 0.022,
+    bumpScale: 0.012,
     roughness: 0.97,
   });
   const foliage = new THREE.MeshLambertMaterial({
@@ -70,10 +70,33 @@ export function createArvoredo() {
   const milk = new THREE.MeshStandardMaterial({
     color: "#f2eee3",
     roughness: 0.44,
-    emissive: "#201a10",
-    emissiveIntensity: 0.16,
+    emissive: "#e6dfc9",
+    emissiveIntensity: 0.12,
   });
+  // Round the light response of the sprays. A two-sided quad facing away
+  // from the sun still transmits a small part of the light through the blade.
+  foliage.emissive.set("#34451d");
+  foliage.emissiveIntensity = 0.33;
   const ground = solid();
+  ground.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      "varying vec3 curbPoint;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\ncurbPoint=position;",
+      );
+    shader.fragmentShader =
+      "varying vec3 curbPoint;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+      float station=curbPoint.x+curbPoint.z;
+      float wear=sin(station*5.2)+sin(station*30.4+curbPoint.y*31.)*.53;
+      float chips=smoothstep(.9,1.52,wear)*(1.-smoothstep(.02,.135,curbPoint.y));
+      diffuseColor.rgb*=1.-chips*.38;`,
+      );
+  };
+  ground.customProgramCacheKey = () => "arvoredo-lime-v1";
   const furniture = solid(0.82);
   const fine = new THREE.Group();
   fine.name = "arvoredo-close-relief";
@@ -114,13 +137,23 @@ export function createArvoredo() {
     const q = new THREE.Quaternion().setFromUnitVectors(vertical, axis.normalize());
     add(family, shape.applyQuaternion(q).translate(...start.lerp(finish, 0.5).toArray()), tint);
   }
+  // Palm blades, paving and canopy folds are already in world coordinates.
+  // Pack each family once instead of constructing and merging thousands of quads.
+  type Faces = { points: number[]; indices: number[]; colors: number[]; uv: number[] };
+  const faces = new Map<Family, Faces>();
+  const pigment = new THREE.Color();
   function face(family: Family, a: XYZ, b: XYZ, c: XYZ, d: XYZ, color: string) {
-    const mesh = new THREE.BufferGeometry();
-    mesh.setIndex([0, 1, 2, 0, 2, 3]);
-    mesh.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3));
-    mesh.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
-    mesh.computeVertexNormals();
-    add(family, mesh, color);
+    let data = faces.get(family);
+    if (!data) {
+      data = { points: [], indices: [], colors: [], uv: [] };
+      faces.set(family, data);
+    }
+    const i = data.points.length / 3;
+    data.points.push(...a, ...b, ...c, ...d);
+    data.indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    data.uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+    pigment.set(color);
+    for (let k = 0; k < 4; k++) data.colors.push(pigment.r, pigment.g, pigment.b);
   }
   const curbPath: [number, number][] = [
     [56.06, brasil + 0.14],
@@ -214,9 +247,9 @@ export function createArvoredo() {
 
   // The longitudinal axis follows the Mercosul curb. A second short run
   // follows the photographed return at Rua Brasil.
-  const wood = "#574339",
-    slat = "#695344",
-    framing = "#786451";
+  const wood = "#785c47",
+    slat = "#93765b",
+    framing = "#8d7353";
   function bench(a: number, b: number, origin: number, corner = false) {
     const at = (s: number, y: number, d: number): XYZ =>
       corner ? [s, y + floor, origin + d] : [origin - d, y + floor, s];
@@ -258,9 +291,9 @@ export function createArvoredo() {
       const r = at(b + 0.075, eaves + rise, 0),
         s = at(a - 0.075, eaves + rise, 0);
       const pts: [XYZ, XYZ, XYZ, XYZ] = side === 1 ? [q, r, s, p] : [p, s, r, q];
-      face("built", ...pts, side === 1 ? "#ae742f" : "#ce9344");
+      face("built", ...pts, side === 1 ? "#c98735" : "#df9d3d");
       const underside = pts.map(([x, y, z]): XYZ => [x, y - 0.03, z]).reverse() as typeof pts;
-      face("built", ...underside, "#916032");
+      face("built", ...underside, "#b9823d");
       rail(
         [a - 0.07, eaves - 0.02, side * rim],
         [b + 0.07, eaves - 0.02, side * rim],
@@ -376,7 +409,7 @@ export function createArvoredo() {
       const lift = i / 19 - 1;
       const radius =
         Math.sqrt(1 - lift * lift) * (0.47 + 0.47 * Math.abs(Math.sin(i * 4.19 + seed)));
-      const size = (0.26 + Math.abs(Math.sin(i * 8.97 + seed)) * 0.26) * (i % 3 ? 1.0 : 1.46);
+      const size = (0.21 + Math.abs(Math.sin(i * 8.97 + seed)) * 0.24) * (i % 3 ? 1.0 : 1.47);
       const spray = new THREE.PlaneGeometry(size * 2.0, size * 1.59, 1, 1)
         .rotateX(-0.86 + 0.57 * Math.sin(i * 7.13))
         .rotateY(az)
@@ -385,6 +418,16 @@ export function createArvoredo() {
           center[1] + lift * spread[1],
           center[2] + Math.sin(az) * radius * spread[2],
         );
+      const normals = spray.getAttribute("normal");
+      for (let k = 0; k < 4; k++) {
+        const theta = az + (k % 2 ? 0.32 : -0.32);
+        const normal = new THREE.Vector3(
+          Math.cos(theta),
+          0.7 + lift * 0.65 + (k < 2 ? 0.24 : -0.24),
+          Math.sin(theta),
+        ).normalize();
+        normals.setXYZ(k, normal.x, normal.y, normal.z);
+      }
       add(i % 3 ? "sprays" : "canopy", spray, tones[(i + seed) % tones.length]);
     }
   }
@@ -397,9 +440,10 @@ export function createArvoredo() {
         Math.abs(side) * 0.35,
       z + Math.sin(angle) * (len * t + leaf) + Math.cos(angle) * side,
     ];
-    for (let i = 0; i < 7; i++) {
-      const t = i / 7,
-        next = (i + 1) / 7;
+    const steps = palm ? 13 : 8;
+    for (let i = 0; i < steps; i++) {
+      const t = i / steps,
+        next = (i + 1) / steps;
       const width = (palm ? 0.24 : 0.155) * len * Math.sin(next * Math.PI);
       if (palm) {
         face(
@@ -414,9 +458,9 @@ export function createArvoredo() {
           face(
             "fronds",
             point(t, 0),
-            point(next, 0),
-            point(next, width * dir, len * 0.16),
-            point(t, width * dir * 0.89, len * 0.13),
+            point(t + 0.88 / steps, 0),
+            point(t + 0.69 / steps, width * dir, len * 0.14),
+            point(t + 0.24 / steps, width * dir * 0.95, len * 0.14),
             color,
           );
       } else {
@@ -444,6 +488,17 @@ export function createArvoredo() {
     leaningRoot,
   );
 
+  for (const [family, data] of faces) {
+    const mesh = new THREE.BufferGeometry();
+    mesh.setIndex(data.indices);
+    mesh.setAttribute("position", new THREE.Float32BufferAttribute(data.points, 3));
+    mesh.setAttribute("color", new THREE.Float32BufferAttribute(data.colors, 3));
+    mesh.setAttribute("uv", new THREE.Float32BufferAttribute(data.uv, 2));
+    mesh.computeVertexNormals();
+    const list = batches.get(family) ?? [];
+    list.push(mesh);
+    batches.set(family, list);
+  }
   for (const [family, items] of batches) {
     const merged = mergeGeometries(items);
     for (const item of items) item.dispose();
@@ -457,7 +512,12 @@ export function createArvoredo() {
     (family === "fine" || family === "sprays" ? fine : group).add(mesh);
   }
   const bytes =
-    ((64 * 64 + 128 * 128 + (sign ? sign.image.width * sign.image.height : 0)) * 4 * 4) / 3;
+    ((bark.image.width * bark.image.height +
+      leaves.image.width * leaves.image.height +
+      (sign ? sign.image.width * sign.image.height : 0)) *
+      4 *
+      4) /
+    3;
   return {
     group,
     textureBytes: Math.ceil(bytes),

@@ -230,6 +230,31 @@ export function createDaylightReflectionSource(sky?: DaylightSky) {
       if (context) {
         context.imageSmoothingQuality = "high";
         context.drawImage(decodedPanorama, 0, 0, width, height);
+        // Local tree line on the reflection probe only. Opaque distant foliage
+        // blocks sky around grazing rays, while the upper hemisphere remains
+        // the same radiance as the public panorama. Procedural, not surveyed.
+        for (let i = 0; i < 49; i++) {
+          const x = (i * width) / 49;
+          const h = 5 + 10 * Math.sin(i * 7.883) ** 2;
+          for (const offset of [-width, 0, width]) {
+            context.fillStyle = "#495444";
+            context.fillRect(x + offset, height * 0.5 - 9, 1, h + 7);
+            for (let l = 0; l < 4; l++) {
+              context.fillStyle = ["#42563c", "#556849", "#718455", "#91a56c"][l];
+              context.beginPath();
+              context.ellipse(
+                x + offset + Math.sin(i * 5 + l) * 5,
+                height * 0.5 + h + l * 2,
+                5 + (l % 2),
+                6 - l * 0.65,
+                i * 0.8,
+                0,
+                2 * Math.PI,
+              );
+              context.fill();
+            }
+          }
+        }
         reflectionPixels = new Uint8Array(context.getImageData(0, 0, width, height).data.buffer);
       }
     }
