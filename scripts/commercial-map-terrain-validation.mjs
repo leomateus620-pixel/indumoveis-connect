@@ -234,7 +234,16 @@ async function newContext({
         return route.fulfill({ status: 200, headers, body: JSON.stringify(user) });
       if (url.pathname === "/rest/v1/rpc/ensure_profile" && request.method() === "POST")
         return route.fulfill({ status: 200, headers, body: "null" });
-      if (url.pathname === "/rest/v1/rpc/search_documents" && request.method() === "POST")
+      if (url.pathname === "/rest/v1/rpc/get_commercial_overview" && request.method() === "POST")
+        return route.fulfill({ status: 200, headers, body: JSON.stringify({ segments: [] }) });
+      if (
+        [
+          "/rest/v1/rpc/search_documents",
+          "/rest/v1/rpc/get_map_lots",
+          "/rest/v1/rpc/get_commercial_lots",
+        ].includes(url.pathname) &&
+        request.method() === "POST"
+      )
         return route.fulfill({ status: 200, headers, body: "[]" });
       assert.equal(request.method(), "GET", `Blocked backend mutation: ${url.pathname}`);
       const table = url.pathname.split("/").at(-1);
@@ -354,12 +363,17 @@ async function view(page, label) {
   else await page.getByRole("button", { name: label, exact: true }).click();
   return idle(page);
 }
+let navigationGestureButton = "left";
 async function gesture(page, label) {
   const select = page.getByRole("combobox", { name: "Gesto de navegação", exact: true });
   if (await select.isVisible()) await select.selectOption({ label });
-  else await page.getByRole("button", { name: `${label} mapa`, exact: true }).click();
+  else {
+    const legacy = page.getByRole("button", { name: `${label} mapa`, exact: true });
+    if (await legacy.isVisible()) await legacy.click();
+    else navigationGestureButton = label === "Girar" ? "left" : "right";
+  }
 }
-async function drag(page, dx, dy, { button = "left", steps = 18 } = {}) {
+async function drag(page, dx, dy, { button = navigationGestureButton, steps = 18 } = {}) {
   const rect = await page.locator("canvas").boundingBox();
   const x = rect.x + rect.width * 0.45,
     y = rect.y + rect.height * 0.5;
@@ -732,11 +746,25 @@ async function earlyGestureAndIdle() {
   await page.mouse.move(x + 100, y + 30, { steps: 16 });
   await page.waitForTimeout(650);
   const heldGesture = await diagnostic(page);
-  assert.equal(
-    heldGesture.daylight.environmentPreparations,
-    beforeGesture.daylight.environmentPreparations,
-    "Optional environment preparation ran while an early pointer was held",
-  );
+  // An active orbit must no longer starve the optional city. Keep the
+  // pointer down through preparation and verify that the same drag survives.
+  if (phase.startsWith("after")) {
+    await page.waitForFunction(
+      () => window.__indumoveisMap?.realism.ready && window.__indumoveisMap.landscape.finalAt,
+      null,
+      { timeout: 12000 },
+    );
+    await page.mouse.move(x + 140, y + 30, { steps: 6 });
+    const prepared = await diagnostic(page);
+    assert.equal(prepared.instance, beforeGesture.instance);
+    assert.equal(prepared.daylight.environmentPreparations, 1);
+    assert(Math.abs(prepared.azimuth - heldGesture.azimuth) > 0.001);
+  } else {
+    assert.equal(
+      heldGesture.daylight.environmentPreparations,
+      beforeGesture.daylight.environmentPreparations,
+    );
+  }
   await page.mouse.up();
   await idle(page);
   await page.waitForFunction(() => window.__indumoveisMap?.environmentReadyAt > 0, null, {
@@ -783,9 +811,13 @@ async function hardwareSmoke() {
   const page = await context.newPage();
   const timing = await open(page);
   await profile(page, "light");
-  await page.waitForFunction(() => window.__indumoveisMap?.environmentReadyAt > 0, null, {
-    timeout: 12000,
-  });
+  await page.waitForFunction(
+    () => window.__indumoveisMap?.realism.ready && window.__indumoveisMap.landscape.finalAt,
+    null,
+    {
+      timeout: 12000,
+    },
+  );
   const initial = await idle(page);
   await gesture(page, "Girar");
   const orbited = await drag(page, 210, -25);
@@ -796,7 +828,8 @@ async function hardwareSmoke() {
   await page.mouse.wheel(0, -220);
   const zoomed = await idle(page);
   invariant(initial, zoomed);
-  await select(page, "70", "Lote 70");
+  // 70 is a former geometry ID in the current registration.
+  await select(page, "36", "Lote 36");
   await closeDetail(page);
   for (const preset of ["Superior", "Oblíqua", "3D"]) await view(page, preset);
   await page.getByRole("button", { name: "Reenquadrar área Indumóveis", exact: true }).click();
@@ -818,9 +851,13 @@ async function hardwareSmoke() {
     await page.locator('.im-map-stage[data-representation="ready"]').waitFor({ timeout: 20000 });
     const ready3DMs = performance.now() - started;
     await profile(page, "light");
-    await page.waitForFunction(() => window.__indumoveisMap?.environmentReadyAt > 0, null, {
-      timeout: 12000,
-    });
+    await page.waitForFunction(
+      () => window.__indumoveisMap?.realism.ready && window.__indumoveisMap.landscape.finalAt,
+      null,
+      {
+        timeout: 12000,
+      },
+    );
     const d = await idle(page);
     reentries.push({
       iteration,

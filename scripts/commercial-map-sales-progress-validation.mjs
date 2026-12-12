@@ -131,7 +131,11 @@ try {
       await page.waitForFunction(() => window.__indumoveisMap?.cameraState === "idle");
       await disk.waitFor({ state: "visible" });
     } else {
+      const more = page.getByRole("button", { name: "Mais ações do mapa" });
+      if (await more.isVisible()) await more.click();
       await page.getByRole("button", { name: "Aproximar" }).click();
+      if ((await more.isVisible()) && (await more.getAttribute("aria-expanded")) === "true")
+        await more.click();
     }
     const afterMotion = await measureAnchors();
     for (const position of [beforeMotion, afterMotion]) {
@@ -162,7 +166,7 @@ try {
       const pickEvidence = await page.evaluate(() => {
         const map = window.__indumoveisMap;
         // Top view on the central blocks, leaving all group witnesses in view.
-        map.setReferencePose([109, 109, 45], [109, 0, 45]);
+        map.setReferencePose([109, 109, 45], [109, 45]);
         return true;
       });
       assert(pickEvidence);
