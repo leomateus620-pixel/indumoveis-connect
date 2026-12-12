@@ -8,12 +8,12 @@ import { createLeafAtlas } from "./vegetation";
 
 type XYZ = [number, number, number];
 
-function identification() {
+function identification(inkContext?: CanvasRenderingContext2DSettings) {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = 384;
   canvas.height = 288;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", inkContext);
   if (!ctx) return null;
   ctx.scale(0.75, 0.75);
   ctx.fillStyle = "#764b4c";
@@ -43,11 +43,11 @@ function identification() {
   return texture;
 }
 
-export function createArvoredo() {
+export function createArvoredo(inkContext?: CanvasRenderingContext2DSettings) {
   const { front, brasil, end, floor, curb, ramp, portal, benches, leaningRoot } = ARVOREDO;
   const group = new THREE.Group();
   group.name = "indumoveis-calcada-do-arvoredo";
-  const sign = identification();
+  const sign = identification(inkContext);
   const bark = barkTexture();
   const leaves = createLeafAtlas();
   const solid = (roughness = 0.91) =>

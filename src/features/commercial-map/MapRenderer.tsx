@@ -878,7 +878,13 @@ function initializeMapRuntime(
   );
   commercialGroup.add(pavement.group);
   pavement.resources.forEach(track);
-  const arvoredo = timed("arvoredo", createArvoredo);
+  // With a software GL driver, importing GPU-backed 2D canvases can block
+  // several shader links on readback. Keep the sign and label sources on the
+  // CPU in this case only. The hardware path retains browser defaults.
+  const inkContext: CanvasRenderingContext2DSettings | undefined = softwareRasterizer
+    ? { willReadFrequently: true }
+    : undefined;
+  const arvoredo = timed("arvoredo", () => createArvoredo(inkContext));
   commercialGroup.add(arvoredo.group);
   diag.textureBytes += arvoredo.textureBytes;
   solarShadows.includeCasters(arvoredo.group);
@@ -1051,6 +1057,7 @@ function initializeMapRuntime(
     buildArchitecture(
       ENTITIES.filter((e) => e.id !== "indumoveis:support:mao-na-massa"),
       surfaces,
+      inkContext,
     ),
   );
   commercialGroup.add(architecture.group);
@@ -1222,7 +1229,7 @@ function initializeMapRuntime(
   // draw is already needed. No per-label DOM nodes or individual text textures.
   const atlasCanvas = document.createElement("canvas");
   atlasCanvas.width = atlasCanvas.height = 1024;
-  const atlas = atlasCanvas.getContext("2d");
+  const atlas = atlasCanvas.getContext("2d", inkContext);
   if (!atlas) throw new Error("label-atlas-unavailable");
   const labelPositions: number[] = [],
     labelUVs: number[] = [];
