@@ -81,8 +81,10 @@ describe("renderer-owned semantic surface materials", () => {
     expect(material.normalScale.x).toBeGreaterThan(0);
     expect(material.normalScale.x).toBeLessThanOrEqual(0.12);
     const version = material.version;
+    const closeRelief = material.normalScale.x;
     surfaces.updateDetail(200);
-    expect(material.normalScale.length()).toBe(0);
+    // A nearby roof still occupies the foreground when the target is distant.
+    expect(material.normalScale.x).toBe(closeRelief);
     surfaces.setQuality("light");
     surfaces.updateDetail(20);
     expect(material.normalScale.x).toBeGreaterThan(0);
@@ -110,6 +112,30 @@ describe("renderer-owned semantic surface materials", () => {
     disabled.dispose();
   });
 
+  it("serializes promotion, retains the last complete atlas on failure and releases each map once", async () => {
+    const renderer = {} as THREE.WebGLRenderer;
+    for (const fail of [false, true]) {
+      const small = testAtlas(),
+        large = { ...testAtlas(), width: 1024 };
+      const released = vi.fn();
+      for (const t of small.textures) t.addEventListener("dispose", released);
+      atlasLoad.mockReset().mockResolvedValueOnce(small);
+      if (fail) atlasLoad.mockRejectedValueOnce(new Error("decode failed"));
+      else atlasLoad.mockResolvedValueOnce(large);
+      const surfaces = createSurfaceMaterials();
+      const first = surfaces.prepareCompressed(renderer, { resolution: 512 });
+      const next = surfaces.prepareCompressed(renderer, { resolution: 1024 });
+      expect(surfaces.prepareCompressed(renderer, { resolution: 512 })).toBe(next);
+      expect(atlasLoad).toHaveBeenCalledTimes(1);
+      expect((await first).boundWidth).toBe(512);
+      expect((await next).boundWidth).toBe(fail ? 512 : 1024);
+      expect(atlasLoad).toHaveBeenCalledTimes(2);
+      expect(surfaces.materials.concrete.map).toBe((fail ? small : large).textures[0]);
+      expect(released).toHaveBeenCalledTimes(fail ? 0 : 3);
+      surfaces.dispose();
+      expect(released).toHaveBeenCalledTimes(3);
+    }
+  });
   it("aborts on unmount and disposes a late atlas without binding it to disposed materials", async () => {
     const atlas = testAtlas();
     let resolve: (atlas: PbrAtlas) => void = () => {};

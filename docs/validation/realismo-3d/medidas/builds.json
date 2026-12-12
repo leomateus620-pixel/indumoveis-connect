@@ -1,0 +1,112 @@
+{
+  "assets": {
+    "before": {
+      "name": "MapRenderer-HuLthg3e.js",
+      "sha256": "fd8e24c32b815b0dd2c948cdecfd600ea5f7f0ec2a8c18fd2bc4e84d21b5ab61"
+    },
+    "indexed": {
+      "name": "MapRenderer-CPHF3ftF.js",
+      "sha256": "038f6f07c531a46d391a528941f915414d6412246e4d504a137b7af5acc92a71"
+    },
+    "fast": {
+      "name": "MapRenderer-2GDlbhEl.js",
+      "sha256": "b996c8bae6b03c1647bb971434f8abfb8c50b81bc23a315bc85a47c0a0a5d7b0"
+    },
+    "f": {
+      "name": "MapRenderer-BCuj8ZDz.js",
+      "sha256": "c4eafae4368634b6287d2ba64388091e51764dd34cbd8a4590dadf7029d3570a"
+    },
+    "g": {
+      "name": "MapRenderer-BHPbIZl9.js",
+      "sha256": "1a1cab4f36f0205d577af540209a43ef9afd6cb1f89593ac17811b3c9bc031f8"
+    },
+    "h": {
+      "name": "MapRenderer-Bgnp11wz.js",
+      "sha256": "fe0bee0d5c9de7b487ce4963d42a906961927a08373bc2329b5313c4dc059581"
+    },
+    "ready": {
+      "name": "MapRenderer-MRbQG_aS.js",
+      "sha256": "19c112f4ad183a470946b2859776d1d66a4d82fe624c6aab33f2b0335311ed93"
+    },
+    "software": {
+      "name": "MapRenderer--R0iSnUB.js",
+      "sha256": "b38d7f22735e311507cd9269e03b4e76fba6a28e825a6ce50a4d8ee290f7c3b9"
+    }
+  },
+  "png": {
+    "arena.png": [
+      "e0b243ffd77cf784b97c08c44b14bb0e674cee173318f9d1eb646ab49fd7a1e6",
+      "e0b243ffd77cf784b97c08c44b14bb0e674cee173318f9d1eb646ab49fd7a1e6"
+    ],
+    "avenida.png": [
+      "2ad46620acbe565250acf8acc55823c2bb077e1bd339750790fcdb0f776075e5",
+      "2ad46620acbe565250acf8acc55823c2bb077e1bd339750790fcdb0f776075e5"
+    ],
+    "banco.png": [
+      "1c1f38847d337ca893a8a7ca0815d0e728cdc849bb3062aad4d54bd6808af097",
+      "1c1f38847d337ca893a8a7ca0815d0e728cdc849bb3062aad4d54bd6808af097"
+    ],
+    "brasil.png": [
+      "d17ab618c6c1c4b40e55024097aae54a89bd7ee54dfdb997d8e578916e873752",
+      "d17ab618c6c1c4b40e55024097aae54a89bd7ee54dfdb997d8e578916e873752"
+    ],
+    "corredor.png": [
+      "8055b72e2be6cc73bac131a049066d660800a982c38c0840f410e1e237e22f4e",
+      "8055b72e2be6cc73bac131a049066d660800a982c38c0840f410e1e237e22f4e"
+    ],
+    "divisa.png": [
+      "d0abf717cc2aff7cc1efee5d194699ccd23f15dab95745f152efdf5dd4377ffe",
+      "d0abf717cc2aff7cc1efee5d194699ccd23f15dab95745f152efdf5dd4377ffe"
+    ],
+    "p3.png": [
+      "af1c81dc6229520009afe0a37eab8034573eef681fc6bfd694ad11d3184cd359",
+      "af1c81dc6229520009afe0a37eab8034573eef681fc6bfd694ad11d3184cd359"
+    ],
+    "pavilhoes.png": [
+      "ed22a6b649af6cdfa71a81417ce4f03594958bf249f7006dc6999a086de75f3d",
+      "ed22a6b649af6cdfa71a81417ce4f03594958bf249f7006dc6999a086de75f3d"
+    ],
+    "portico.png": [
+      "0a8fcf7166df9041a7c3ffa7fc064bfc6dbfae4e8213dbfdaff3528947f41f7a",
+      "0a8fcf7166df9041a7c3ffa7fc064bfc6dbfae4e8213dbfdaff3528947f41f7a"
+    ]
+  },
+  "softwareVsHardwareBuild": {
+    "arena.png": [
+      "1999a3bca79e6f475b7d425e6e5721e1ba228c4d41e866106a02dedd040c67af",
+      "1999a3bca79e6f475b7d425e6e5721e1ba228c4d41e866106a02dedd040c67af"
+    ],
+    "avenida.png": [
+      "6aefc16e644e967ccd62f715afab8d230ea4d2ccb9cd3d0471d30acf2aefc560",
+      "6aefc16e644e967ccd62f715afab8d230ea4d2ccb9cd3d0471d30acf2aefc560"
+    ],
+    "banco.png": [
+      "00054b24bd9faaaccc12873edbf653c6f4cf48a781d66fe096cad4e03eb4330b",
+      "00054b24bd9faaaccc12873edbf653c6f4cf48a781d66fe096cad4e03eb4330b"
+    ],
+    "brasil.png": [
+      "4920532fea11f892d8ff048771b6ee124c74ed94d097adf91b95d139ec02fd1b",
+      "4920532fea11f892d8ff048771b6ee124c74ed94d097adf91b95d139ec02fd1b"
+    ],
+    "corredor.png": [
+      "56fa1f2a2273f405c7df069442133c4ad539a4a4aec167e2c9559a97d769c2bb",
+      "56fa1f2a2273f405c7df069442133c4ad539a4a4aec167e2c9559a97d769c2bb"
+    ],
+    "divisa.png": [
+      "e956f8860045c2667563a1ad3d41e7a5aa27826485f0eda6875e69a37f618c2a",
+      "e956f8860045c2667563a1ad3d41e7a5aa27826485f0eda6875e69a37f618c2a"
+    ],
+    "p3.png": [
+      "675622450454af6697d2ee9bd18c25c7f21cb540c0817e0ff2b16dddd5ca559d",
+      "675622450454af6697d2ee9bd18c25c7f21cb540c0817e0ff2b16dddd5ca559d"
+    ],
+    "pavilhoes.png": [
+      "92f9f85d8e34d627e72af794c9b5d68a6d231d1174e1760639899a1a5e069968",
+      "92f9f85d8e34d627e72af794c9b5d68a6d231d1174e1760639899a1a5e069968"
+    ],
+    "portico.png": [
+      "b8a57de2257351e3c31c86d4677c11a7a25ac9b8e5d9a4fcb22bc16176ac04f8",
+      "b8a57de2257351e3c31c86d4677c11a7a25ac9b8e5d9a4fcb22bc16176ac04f8"
+    ]
+  }
+}

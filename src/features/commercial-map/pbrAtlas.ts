@@ -60,9 +60,13 @@ export function bindPbrAtlas(
     shader.fragmentShader = `uniform vec4 surfaceAtlasRect;
       vec4 surfaceAtlasRead(sampler2D atlasMap, vec2 worldUv) {
         ${family === "grass" ? "worldUv = mat2(.8,.6,-.6,.8) * worldUv * .79;" : ""}
+        // Stop before a mip footprint can cross the wrapped gutter. At
+        // longer distances the family converges to its own mean below.
+        vec2 dx=dFdx(worldUv),dy=dFdy(worldUv);
+        float limit=.063*inversesqrt(max(.063*.063,max(dot(dx,dx),dot(dy,dy))));
         return textureGrad(atlasMap,
           surfaceAtlasRect.xy + fract(worldUv) * surfaceAtlasRect.zw,
-          dFdx(worldUv) * surfaceAtlasRect.zw, dFdy(worldUv) * surfaceAtlasRect.zw);
+          dx * limit * surfaceAtlasRect.zw, dy * limit * surfaceAtlasRect.zw);
       }
       ${
         family === "grass"
@@ -86,11 +90,49 @@ export function bindPbrAtlas(
         `texture2D( ${textureName}, ${uv} )`,
         `${family === "grass" && textureName === "normalMap" ? "surfaceAtlasReadNormal" : "surfaceAtlasRead"}( ${textureName}, ${uv} )`,
       );
+      if (chunk === "aomap_fragment") {
+        // The R and G channels share a texture, UV set and transform. Three
+        // already fetched the packed texel before the lighting chunks.
+        replacement = replacement
+          .replace("surfaceAtlasRead( aoMap, vAoMapUv ).r", "parkOcclusion")
+          .replace(
+            "#ifdef USE_AOMAP",
+            `#ifdef USE_AOMAP
+          #ifdef USE_ROUGHNESSMAP
+            float parkOcclusion = texelRoughness.r;
+          #else
+            float parkOcclusion = surfaceAtlasRead( aoMap, vAoMapUv ).r;
+          #endif`,
+          );
+      }
+      if (chunk === "normal_fragment_maps") {
+        // A rib occupies 1/8 repeat. Only its transverse footprint matters.
+        const footprint =
+          family === "paintedMetal"
+            ? "1.0-smoothstep(.018,.057,fwidth(vNormalMapUv.x))"
+            : "1.0-smoothstep(.025,.095,max(fwidth(vNormalMapUv.x),fwidth(vNormalMapUv.y)))";
+        replacement = replacement.replace(
+          "mapN.xy *= normalScale;",
+          `mapN = mix(vec3(0.,0.,1.),mapN,${footprint}); mapN.xy *= normalScale;`,
+        );
+      }
+      if (chunk === "roughnessmap_fragment") {
+        const mean =
+          family === "paintedMetal"
+            ? ".97"
+            : family === "grass" || family === "asphalt"
+              ? ".985"
+              : ".945";
+        replacement = replacement.replace(
+          "roughnessFactor *= texelRoughness.g;",
+          `roughnessFactor *= mix(texelRoughness.g,${mean},smoothstep(.023,.075,max(fwidth(vRoughnessMapUv.x),fwidth(vRoughnessMapUv.y))));`,
+        );
+      }
       if (chunk === "map_fragment") {
         const closeDetail =
-          family === "grass" || family === "asphalt" || family === "concrete"
-            ? "1.0 - smoothstep(.06, .30, max(fwidth(vMapUv.x), fwidth(vMapUv.y)))"
-            : "1.0";
+          family === "paintedMetal"
+            ? "1.0 - smoothstep(.02,.058,fwidth(vMapUv.x))"
+            : "1.0 - smoothstep(.035, .095, max(fwidth(vMapUv.x), fwidth(vMapUv.y)))";
         const strength = family === "paintedMetal" ? ".28" : family === "grass" ? ".65" : "1.0";
         replacement = replacement.replace(
           "diffuseColor *= sampledDiffuseColor;",
@@ -102,7 +144,7 @@ export function bindPbrAtlas(
       shader.fragmentShader = shader.fragmentShader.replace(`#include <${chunk}>`, replacement);
     }
   };
-  material.customProgramCacheKey = () => `indumoveis-pbr-atlas-v5-${family}`;
+  material.customProgramCacheKey = () => `indumoveis-pbr-atlas-v6-${family}`;
   material.needsUpdate = true;
 }
 

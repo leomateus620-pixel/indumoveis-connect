@@ -10,13 +10,13 @@ const profiles = {
     skyRadiance: [1, 1, 1],
   },
   warm: {
-    sunlight: { color: "#ffd09b", intensity: 3.36 },
-    hemisphere: { sky: "#c9dfff", ground: "#a7a193", intensity: 0.99 },
-    fill: { color: "#d9e7ff", intensity: 0.26 },
+    sunlight: { color: "#ffd09b", intensity: 3.16 },
+    hemisphere: { sky: "#c9dfff", ground: "#cdb99d", intensity: 1.23 },
+    fill: { color: "#d9e7ff", intensity: 0.3 },
     exposure: 1.03,
     // Linear incident radiance. The atmosphere, panorama and prefiltered
     // reflections all sample this same illuminant before tone mapping.
-    skyRadiance: [1.23, 0.94, 0.8],
+    skyRadiance: [1.12, 0.975, 0.9],
     revision: 1,
   },
 } as const;

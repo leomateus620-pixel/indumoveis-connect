@@ -462,6 +462,7 @@ function appendGeometry(target: Bucket, geometry: THREE.BufferGeometry) {
 export function buildArchitecture(
   entities: readonly MapEntity[],
   sharedSurfaces?: SurfaceMaterials,
+  inkContext?: CanvasRenderingContext2DSettings,
 ): MapArchitecture {
   const surfaces = sharedSurfaces ?? createSurfaceMaterials();
   const group = new THREE.Group();
@@ -1027,7 +1028,7 @@ export function buildArchitecture(
         const canvas = document.createElement("canvas");
         canvas.width = ADMINISTRATIVE_ARTWORK.width;
         canvas.height = ADMINISTRATIVE_ARTWORK.height;
-        const context = canvas.getContext("2d");
+        const context = canvas.getContext("2d", inkContext);
         if (context) {
           paintAdministrativeArtwork(context);
           const texture = new THREE.CanvasTexture(canvas);
@@ -1153,7 +1154,7 @@ export function buildArchitecture(
         const canvas = document.createElement("canvas");
         canvas.width = 512;
         canvas.height = 64;
-        const context = canvas.getContext("2d");
+        const context = canvas.getContext("2d", inkContext);
         if (context) {
           context.fillStyle = "#eeeee6";
           context.fillRect(0, 0, 512, 64);

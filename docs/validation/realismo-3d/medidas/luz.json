@@ -1,0 +1,3340 @@
+{
+  "phase": "after",
+  "conditions": {
+    "os": "darwin 25.6.0",
+    "cpu": "Apple M5",
+    "logicalCores": 10,
+    "systemMemoryGiB": 16,
+    "renderer": "host GPU requested; inspect renderer evidence",
+    "authAndData": "Local intercepted fixtures, active edition, zero persisted commercial spaces. No production session or database mutation.",
+    "physicalDevices": "Automated local host browser; no physical Android/iPhone or manual touch/trackpad validation",
+    "rendererAssets": [
+      "/assets/MapRenderer-BCuj8ZDz.js"
+    ],
+    "optionalContextAssets": [
+      "/assets/urbanContext-DjL5JWtC.js"
+    ],
+    "usabilityParticipants": "None; scripted objective journeys only",
+    "httpCache": "Disabled by Playwright request routing; warm means SPA/module reentry in the same document, not a cached HTTP load",
+    "browser": "158.0.8127.108"
+  },
+  "entries": [
+    {
+      "layout": "desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "quality": "auto",
+      "run": 0,
+      "opening": {
+        "controlsMs": 180.39999999850988,
+        "usefulFrameMs": 427.3999999985099,
+        "fullMs": 1254.5999999996275,
+        "longTasks": [
+          {
+            "startTime": 193.69999999925494,
+            "duration": 175
+          },
+          {
+            "startTime": 711.2999999988824,
+            "duration": 64
+          },
+          {
+            "startTime": 870.5,
+            "duration": 71
+          },
+          {
+            "startTime": 947.8999999985099,
+            "duration": 65
+          },
+          {
+            "startTime": 1042.0999999996275,
+            "duration": 57
+          },
+          {
+            "startTime": 1105.5,
+            "duration": 51
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 512,
+          "boundWidth": 512,
+          "peakBytes": 873928,
+          "textureBytes": 524400,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          21.048993091403574,
+          226.1104654261077,
+          194.2509573660785
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "balanced",
+        "buffer": [
+          1294,
+          656
+        ],
+        "dpr": 1,
+        "drawCalls": 212,
+        "triangles": 535341,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytesEstimate": 126686585,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 11.400000000372529,
+        "pmremPreparationMs": 51.69999999925494,
+        "shadowUpdates": 0,
+        "scale": 1,
+        "frames": 22,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "superior",
+          "file": "desktop-auto-superior.png",
+          "requested": {
+            "position": [
+              96,
+              300,
+              78
+            ],
+            "target": [
+              96,
+              76
+            ]
+          },
+          "position": [
+            96,
+            300,
+            77.9999999999983
+          ],
+          "target": [
+            96,
+            76
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 217,
+          "triangles": 536263,
+          "textures": 31,
+          "geometries": 138,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.400000000372529,
+          "pmremPreparationMs": 51.69999999925494,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 37,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "arvores",
+          "file": "desktop-auto-arvores.png",
+          "requested": {
+            "position": [
+              84,
+              7.2,
+              40
+            ],
+            "target": [
+              79,
+              30
+            ]
+          },
+          "position": [
+            84.95868474745977,
+            8.580506036342054,
+            41.91736949491952
+          ],
+          "target": [
+            79.00000000000001,
+            30.000000000000004
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 66,
+          "triangles": 359689,
+          "textures": 31,
+          "geometries": 145,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.400000000372529,
+          "pmremPreparationMs": 51.69999999925494,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 53,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "fachada",
+          "file": "desktop-auto-fachada.png",
+          "requested": {
+            "position": [
+              95,
+              8.5,
+              54
+            ],
+            "target": [
+              107,
+              74
+            ]
+          },
+          "position": [
+            95,
+            8.500000000000002,
+            54.000000000000014
+          ],
+          "target": [
+            107,
+            74.00000000000001
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 111,
+          "triangles": 408066,
+          "textures": 31,
+          "geometries": 148,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.400000000372529,
+          "pmremPreparationMs": 51.69999999925494,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 68,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "horizonte",
+          "file": "desktop-auto-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 168,
+          "triangles": 477335,
+          "textures": 31,
+          "geometries": 148,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.400000000372529,
+          "pmremPreparationMs": 51.69999999925494,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 84,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "quality": "light",
+      "run": 0,
+      "opening": {
+        "controlsMs": 167.39999999850988,
+        "usefulFrameMs": 406.09999999962747,
+        "fullMs": 919.2999999988824,
+        "longTasks": [
+          {
+            "startTime": 180.2999999988824,
+            "duration": 153
+          },
+          {
+            "startTime": 654.8999999985099,
+            "duration": 58
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 512,
+          "boundWidth": 512,
+          "peakBytes": 873928,
+          "textureBytes": 524400,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          21.048993091403574,
+          226.1104654261077,
+          194.2509573660785
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "light",
+        "buffer": [
+          1294,
+          656
+        ],
+        "dpr": 1,
+        "drawCalls": 212,
+        "triangles": 535341,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytesEstimate": 28120441,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 5.699999999254942,
+        "pmremPreparationMs": 45.80000000074506,
+        "shadowUpdates": 0,
+        "scale": 1,
+        "frames": 18,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "superior",
+          "file": "desktop-light-superior.png",
+          "requested": {
+            "position": [
+              96,
+              300,
+              78
+            ],
+            "target": [
+              96,
+              76
+            ]
+          },
+          "position": [
+            96,
+            300,
+            77.9999999999983
+          ],
+          "target": [
+            96,
+            76
+          ],
+          "tier": "light",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 217,
+          "triangles": 536263,
+          "textures": 31,
+          "geometries": 138,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 5.699999999254942,
+          "pmremPreparationMs": 45.80000000074506,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 34,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "arvores",
+          "file": "desktop-light-arvores.png",
+          "requested": {
+            "position": [
+              84,
+              7.2,
+              40
+            ],
+            "target": [
+              79,
+              30
+            ]
+          },
+          "position": [
+            84.95868474745977,
+            8.580506036342054,
+            41.91736949491952
+          ],
+          "target": [
+            79.00000000000001,
+            30.000000000000004
+          ],
+          "tier": "light",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 64,
+          "triangles": 351589,
+          "textures": 31,
+          "geometries": 143,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 5.699999999254942,
+          "pmremPreparationMs": 45.80000000074506,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 49,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "fachada",
+          "file": "desktop-light-fachada.png",
+          "requested": {
+            "position": [
+              95,
+              8.5,
+              54
+            ],
+            "target": [
+              107,
+              74
+            ]
+          },
+          "position": [
+            95,
+            8.500000000000002,
+            54.000000000000014
+          ],
+          "target": [
+            107,
+            74.00000000000001
+          ],
+          "tier": "light",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 111,
+          "triangles": 404886,
+          "textures": 31,
+          "geometries": 146,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 5.699999999254942,
+          "pmremPreparationMs": 45.80000000074506,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 65,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "horizonte",
+          "file": "desktop-light-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "light",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 168,
+          "triangles": 457847,
+          "textures": 31,
+          "geometries": 146,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 5.699999999254942,
+          "pmremPreparationMs": 45.80000000074506,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 81,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "quality": "balanced",
+      "run": 0,
+      "opening": {
+        "controlsMs": 145.39999999850988,
+        "usefulFrameMs": 373.5,
+        "fullMs": 1137,
+        "longTasks": [
+          {
+            "startTime": 157.19999999925494,
+            "duration": 136
+          },
+          {
+            "startTime": 638.1999999992549,
+            "duration": 58
+          },
+          {
+            "startTime": 784.7999999988824,
+            "duration": 64
+          },
+          {
+            "startTime": 854.8999999985099,
+            "duration": 60
+          },
+          {
+            "startTime": 941.3999999985099,
+            "duration": 52
+          },
+          {
+            "startTime": 1002.0999999996275,
+            "duration": 50
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 512,
+          "boundWidth": 512,
+          "peakBytes": 873928,
+          "textureBytes": 524400,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          21.048993091403574,
+          226.1104654261077,
+          194.2509573660785
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "balanced",
+        "buffer": [
+          1294,
+          656
+        ],
+        "dpr": 1,
+        "drawCalls": 212,
+        "triangles": 535341,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytesEstimate": 126686585,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 10.5,
+        "pmremPreparationMs": 49.79999999888241,
+        "shadowUpdates": 0,
+        "scale": 1,
+        "frames": 21,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "superior",
+          "file": "desktop-balanced-superior.png",
+          "requested": {
+            "position": [
+              96,
+              300,
+              78
+            ],
+            "target": [
+              96,
+              76
+            ]
+          },
+          "position": [
+            96,
+            300,
+            77.9999999999983
+          ],
+          "target": [
+            96,
+            76
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 217,
+          "triangles": 536263,
+          "textures": 31,
+          "geometries": 138,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 10.5,
+          "pmremPreparationMs": 49.79999999888241,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 36,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "arvores",
+          "file": "desktop-balanced-arvores.png",
+          "requested": {
+            "position": [
+              84,
+              7.2,
+              40
+            ],
+            "target": [
+              79,
+              30
+            ]
+          },
+          "position": [
+            84.95868474745977,
+            8.580506036342054,
+            41.91736949491952
+          ],
+          "target": [
+            79.00000000000001,
+            30.000000000000004
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 66,
+          "triangles": 359689,
+          "textures": 31,
+          "geometries": 145,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 10.5,
+          "pmremPreparationMs": 49.79999999888241,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 52,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "fachada",
+          "file": "desktop-balanced-fachada.png",
+          "requested": {
+            "position": [
+              95,
+              8.5,
+              54
+            ],
+            "target": [
+              107,
+              74
+            ]
+          },
+          "position": [
+            95,
+            8.500000000000002,
+            54.000000000000014
+          ],
+          "target": [
+            107,
+            74.00000000000001
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 111,
+          "triangles": 408066,
+          "textures": 31,
+          "geometries": 148,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 10.5,
+          "pmremPreparationMs": 49.79999999888241,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 68,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "horizonte",
+          "file": "desktop-balanced-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "balanced",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 168,
+          "triangles": 477335,
+          "textures": 31,
+          "geometries": 148,
+          "textureBytesEstimate": 126686585,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 10.5,
+          "pmremPreparationMs": 49.79999999888241,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 84,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "quality": "detailed",
+      "run": 0,
+      "opening": {
+        "controlsMs": 151.39999999850988,
+        "usefulFrameMs": 379.5,
+        "fullMs": 1221.0999999996275,
+        "longTasks": [
+          {
+            "startTime": 163.69999999925494,
+            "duration": 144
+          },
+          {
+            "startTime": 695.0999999996275,
+            "duration": 60
+          },
+          {
+            "startTime": 780.5,
+            "duration": 62
+          },
+          {
+            "startTime": 854.0999999996275,
+            "duration": 59
+          },
+          {
+            "startTime": 965.1999999992549,
+            "duration": 51
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 1024,
+          "boundWidth": 1024,
+          "peakBytes": 2446792,
+          "textureBytes": 2097264,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          21.048993091403574,
+          226.1104654261077,
+          194.2509573660785
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "detailed",
+        "buffer": [
+          1294,
+          656
+        ],
+        "dpr": 1,
+        "drawCalls": 210,
+        "triangles": 534333,
+        "textures": 35,
+        "geometries": 131,
+        "textureBytesEstimate": 136648057,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 11.200000001117587,
+        "pmremPreparationMs": 44.09999999962747,
+        "shadowUpdates": 3,
+        "scale": 1,
+        "frames": 21,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "superior",
+          "file": "desktop-detailed-superior.png",
+          "requested": {
+            "position": [
+              96,
+              300,
+              78
+            ],
+            "target": [
+              96,
+              76
+            ]
+          },
+          "position": [
+            96,
+            300,
+            77.9999999999983
+          ],
+          "target": [
+            96,
+            76
+          ],
+          "tier": "detailed",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 215,
+          "triangles": 535261,
+          "textures": 35,
+          "geometries": 136,
+          "textureBytesEstimate": 136648057,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.200000001117587,
+          "pmremPreparationMs": 44.09999999962747,
+          "shadowUpdates": 3,
+          "scale": 1,
+          "frames": 36,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "arvores",
+          "file": "desktop-detailed-arvores.png",
+          "requested": {
+            "position": [
+              84,
+              7.2,
+              40
+            ],
+            "target": [
+              79,
+              30
+            ]
+          },
+          "position": [
+            84.95868474745977,
+            8.580506036342054,
+            41.91736949491952
+          ],
+          "target": [
+            79.00000000000001,
+            30.000000000000004
+          ],
+          "tier": "detailed",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 64,
+          "triangles": 365677,
+          "textures": 35,
+          "geometries": 143,
+          "textureBytesEstimate": 136648057,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.200000001117587,
+          "pmremPreparationMs": 44.09999999962747,
+          "shadowUpdates": 3,
+          "scale": 1,
+          "frames": 51,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "fachada",
+          "file": "desktop-detailed-fachada.png",
+          "requested": {
+            "position": [
+              95,
+              8.5,
+              54
+            ],
+            "target": [
+              107,
+              74
+            ]
+          },
+          "position": [
+            95,
+            8.500000000000002,
+            54.000000000000014
+          ],
+          "target": [
+            107,
+            74.00000000000001
+          ],
+          "tier": "detailed",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 109,
+          "triangles": 411012,
+          "textures": 35,
+          "geometries": 146,
+          "textureBytesEstimate": 136648057,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.200000001117587,
+          "pmremPreparationMs": 44.09999999962747,
+          "shadowUpdates": 3,
+          "scale": 1,
+          "frames": 67,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        },
+        {
+          "name": "horizonte",
+          "file": "desktop-detailed-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "detailed",
+          "buffer": [
+            1294,
+            656
+          ],
+          "dpr": 1,
+          "drawCalls": 166,
+          "triangles": 487655,
+          "textures": 35,
+          "geometries": 146,
+          "textureBytesEstimate": 136648057,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.200000001117587,
+          "pmremPreparationMs": 44.09999999962747,
+          "shadowUpdates": 3,
+          "scale": 1,
+          "frames": 82,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "quality": "auto",
+      "run": 0,
+      "opening": {
+        "controlsMs": 155.19999999925494,
+        "usefulFrameMs": 367.40000000037253,
+        "fullMs": 921.1999999992549,
+        "longTasks": [
+          {
+            "startTime": 178.19999999925494,
+            "duration": 132
+          },
+          {
+            "startTime": 620,
+            "duration": 61
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 512,
+          "boundWidth": 512,
+          "peakBytes": 873928,
+          "textureBytes": 524400,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "balanced",
+        "buffer": [
+          390,
+          709
+        ],
+        "dpr": 1,
+        "drawCalls": 214,
+        "triangles": 535049,
+        "textures": 31,
+        "geometries": 137,
+        "textureBytesEstimate": 28120441,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 7.900000000372529,
+        "pmremPreparationMs": 42.899999998509884,
+        "shadowUpdates": 0,
+        "scale": 1,
+        "frames": 18,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "horizonte",
+          "file": "mobile-auto-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "balanced",
+          "buffer": [
+            390,
+            709
+          ],
+          "dpr": 1,
+          "drawCalls": 101,
+          "triangles": 353199,
+          "textures": 31,
+          "geometries": 137,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 7.900000000372529,
+          "pmremPreparationMs": 42.899999998509884,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 33,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "quality": "light",
+      "run": 0,
+      "opening": {
+        "controlsMs": 180.7999999988824,
+        "usefulFrameMs": 423.7999999988824,
+        "fullMs": 936.5,
+        "longTasks": [
+          {
+            "startTime": 207.19999999925494,
+            "duration": 150
+          },
+          {
+            "startTime": 665.7999999988824,
+            "duration": 58
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 512,
+          "boundWidth": 512,
+          "peakBytes": 873928,
+          "textureBytes": 524400,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "light",
+        "buffer": [
+          390,
+          709
+        ],
+        "dpr": 1,
+        "drawCalls": 214,
+        "triangles": 535049,
+        "textures": 31,
+        "geometries": 137,
+        "textureBytesEstimate": 28120441,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 5.800000000745058,
+        "pmremPreparationMs": 43.100000001490116,
+        "shadowUpdates": 0,
+        "scale": 1,
+        "frames": 19,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "horizonte",
+          "file": "mobile-light-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "light",
+          "buffer": [
+            390,
+            709
+          ],
+          "dpr": 1,
+          "drawCalls": 101,
+          "triangles": 353199,
+          "textures": 31,
+          "geometries": 137,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 5.800000000745058,
+          "pmremPreparationMs": 43.100000001490116,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 35,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "quality": "balanced",
+      "run": 0,
+      "opening": {
+        "controlsMs": 146.90000000037253,
+        "usefulFrameMs": 386.30000000074506,
+        "fullMs": 915.9000000003725,
+        "longTasks": [
+          {
+            "startTime": 170.10000000149012,
+            "duration": 138
+          },
+          {
+            "startTime": 657.5,
+            "duration": 58
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 512,
+          "boundWidth": 512,
+          "peakBytes": 873928,
+          "textureBytes": 524400,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "balanced",
+        "buffer": [
+          390,
+          709
+        ],
+        "dpr": 1,
+        "drawCalls": 214,
+        "triangles": 535049,
+        "textures": 31,
+        "geometries": 137,
+        "textureBytesEstimate": 28120441,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 11.099999999627471,
+        "pmremPreparationMs": 49.40000000037253,
+        "shadowUpdates": 0,
+        "scale": 1,
+        "frames": 19,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "horizonte",
+          "file": "mobile-balanced-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "balanced",
+          "buffer": [
+            390,
+            709
+          ],
+          "dpr": 1,
+          "drawCalls": 101,
+          "triangles": 353199,
+          "textures": 31,
+          "geometries": 137,
+          "textureBytesEstimate": 28120441,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 11.099999999627471,
+          "pmremPreparationMs": 49.40000000037253,
+          "shadowUpdates": 0,
+          "scale": 1,
+          "frames": 35,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    },
+    {
+      "layout": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "quality": "detailed",
+      "run": 0,
+      "opening": {
+        "controlsMs": 156,
+        "usefulFrameMs": 389.09999999962747,
+        "fullMs": 914.5999999996275,
+        "longTasks": [
+          {
+            "startTime": 179.30000000074506,
+            "duration": 138
+          },
+          {
+            "startTime": 652.9000000003725,
+            "duration": 58
+          }
+        ],
+        "renderer": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "unmaskedVendor": "Google Inc. (Apple)",
+          "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+          "gpuTimerQueryAvailable": true,
+          "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+        },
+        "surfacePath": {
+          "loaded": true,
+          "requestedWidth": 1024,
+          "boundWidth": 1024,
+          "peakBytes": 2446792,
+          "textureBytes": 2097264,
+          "source": "basis",
+          "compressed": true
+        }
+      },
+      "defaultView": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "tier": "detailed",
+        "buffer": [
+          390,
+          709
+        ],
+        "dpr": 1,
+        "drawCalls": 212,
+        "triangles": 533945,
+        "textures": 35,
+        "geometries": 135,
+        "textureBytesEstimate": 38081913,
+        "environmentPeakBytesEstimate": 3670016,
+        "skyPreparationMs": 9.700000001117587,
+        "pmremPreparationMs": 47.30000000074506,
+        "shadowUpdates": 3,
+        "scale": 1,
+        "frames": 18,
+        "optionalFailures": [],
+        "daylight": {
+          "mode": "natural",
+          "profileKey": "natural@2",
+          "mix": 0,
+          "sunDirection": [
+            -0.5,
+            0.7071067811865476,
+            0.5
+          ],
+          "skyDetail": "rich",
+          "skyBytes": 2097152,
+          "environmentPreparations": 1,
+          "shadowDraws": 1
+        },
+        "pbr": "basis"
+      },
+      "captures": [
+        {
+          "name": "horizonte",
+          "file": "mobile-detailed-horizonte.png",
+          "requested": {
+            "position": [
+              67,
+              18,
+              191
+            ],
+            "target": [
+              68,
+              99
+            ]
+          },
+          "position": [
+            66.96719397820597,
+            17.999999999999993,
+            183.5139507126719
+          ],
+          "target": [
+            67.96719397820597,
+            91.51395071267191
+          ],
+          "tier": "detailed",
+          "buffer": [
+            390,
+            709
+          ],
+          "dpr": 1,
+          "drawCalls": 99,
+          "triangles": 366543,
+          "textures": 35,
+          "geometries": 138,
+          "textureBytesEstimate": 38081913,
+          "environmentPeakBytesEstimate": 3670016,
+          "skyPreparationMs": 9.700000001117587,
+          "pmremPreparationMs": 47.30000000074506,
+          "shadowUpdates": 3,
+          "scale": 1,
+          "frames": 34,
+          "optionalFailures": [],
+          "daylight": {
+            "mode": "natural",
+            "profileKey": "natural@2",
+            "mix": 0,
+            "sunDirection": [
+              -0.5,
+              0.7071067811865476,
+              0.5
+            ],
+            "skyDetail": "rich",
+            "skyBytes": 2097152,
+            "environmentPreparations": 1,
+            "shadowDraws": 1
+          },
+          "pbr": "basis"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4317/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "assetResponses": [
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "51526"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "72797"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "52297"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "234716"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "138356"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "216510"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "330604"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "539642"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "218800"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "561618"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-detail.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "128686"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "51526"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "72797"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "52297"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "72797"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "51526"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "52297"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "234716"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "138356"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "330604"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "216510"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "561618"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "218800"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "539642"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-detail.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "128686"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-1024-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "161461"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-1024-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "158400"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-1024-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "281062"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "234716"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "330604"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "138356"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "218800"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-detail.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "216510"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "539642"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-detail.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "561618"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-detail.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "128686"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "51526"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "72797"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "52297"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "51526"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "72797"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "52297"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "51526"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "72797"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-512-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "52297"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/favicon-32.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "1117"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/1710ab86-16eb-419c-9d90-1bf5cd33121d/logo-dark.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/__l5e/assets-v1/14effc5f-a456-4cc1-b334-104b0fce0460/mark-light.png",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/east-walk-gravel-DS52v-Jb.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "78828"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/frontage-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "82118"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/near-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "47126"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/far-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "70392"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-low-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "28898"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/mid-compact.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "43146"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/horizon-high-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "37214"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/settlement-compact.webp?v=2",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "32282"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/depth-compact.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "51207"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/landscape-mask-DPIpnGQj.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "33370"
+    },
+    {
+      "url": "http://127.0.0.1:4317/landscape/santa-rosa/relief.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "67930"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/daylight-D2o-7XEQ.png",
+      "status": 200,
+      "contentType": "image/png",
+      "contentLength": "76027"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-1024-albedo.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "161461"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-1024-normal.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "281062"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/pbr/surfaces-1024-orm.ktx2",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "158400"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "15169"
+    },
+    {
+      "url": "http://127.0.0.1:4317/commercial-map/basis/basis_transcoder.wasm",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "contentLength": "527333"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/portao-03-2027-v4RGuziV.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "contentLength": "25606"
+    },
+    {
+      "url": "http://127.0.0.1:4317/assets/urbanContext-DjL5JWtC.js",
+      "status": 200,
+      "contentType": "text/javascript",
+      "contentLength": "10967"
+    }
+  ]
+}

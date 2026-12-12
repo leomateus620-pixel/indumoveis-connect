@@ -26,6 +26,11 @@ export const Route = createFileRoute("/_authenticated")({
     }
     return { user };
   },
+  // Hydration already presents the boot screen. The park has its own usable
+  // SVG while 3D loads, so avoid holding it behind the default minimum dwell.
+  get pendingMinMs() {
+    return typeof window !== "undefined" && window.location.pathname === "/mapa" ? 0 : undefined;
+  },
   pendingComponent: () => <BootScreen />,
   component: AuthenticatedLayout,
 });

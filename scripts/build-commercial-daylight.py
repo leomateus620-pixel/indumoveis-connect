@@ -120,16 +120,17 @@ def paint_cloud(sky, directions, cloud, seed):
         if abs(offset) < .3:
             center_v += rng.uniform(.02, .35)
         radius = ((hu - center_u) / rx) ** 2 + ((hv - center_v) / ry) ** 2
-        density += np.exp(-radius * 2.2) * rng.uniform(.48, .94)
+        density += np.exp(-radius * 1.97) * rng.uniform(.48, .94)
     shape = smooth(1.55 - np.abs(u), 0, .31) * smooth(1.55 - np.abs(v), 0, .35)
     horizon = smooth(directions[region, 1], .026, .063)
     edge_breakup = (soft - .5) * .23 + (fine - .5) * .15 + (edge - .5) * .085
-    alpha = smooth(density + edge_breakup, .12, .62) * shape * horizon * cloud[4]
+    wisps = noise(u + soft * .1, v + fine * .13, 27., field) - .5
+    alpha = smooth(density + edge_breakup + wisps * .065, .13, .47) * shape * horizon * cloud[4]
     sun_side = np.clip(np.dot(CONFIG["sunDirection"], horizontal), -.75, .75)
     lit = smooth(v + .22 * sun_side * u + (soft - .5) * .46 + (fine - .5) * .18, -.7, .52)
-    underside = linear("#aebdd0")
+    underside = linear("#92a8c5")
     sunshine = linear("#fcf9f1")
-    shade = mix(underside, sunshine, .31 + lit * .69)
+    shade = mix(underside, sunshine, .22 + lit * .78)
     sky[region] = mix(sky[region], shade, alpha)
 
 

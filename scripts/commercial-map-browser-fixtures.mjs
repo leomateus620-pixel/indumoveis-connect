@@ -134,6 +134,7 @@ function percentile(values, fraction) {
 
 async function newContext({
   viewport = { width: 1366, height: 768 },
+  deviceScaleFactor = 1,
   noWebGL = false,
   chunkFailure = false,
   apiFailure = false,
@@ -145,7 +146,7 @@ async function newContext({
 } = {}) {
   const context = await browser.newContext({
     viewport,
-    deviceScaleFactor: 1,
+    deviceScaleFactor,
     reducedMotion: reducedMotion ? "reduce" : "no-preference",
     isMobile: viewport.width < 600,
     hasTouch: viewport.width < 900,

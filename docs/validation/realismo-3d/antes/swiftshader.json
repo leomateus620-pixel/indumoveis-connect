@@ -1,0 +1,56 @@
+{
+  "map": "antes",
+  "warnings": [
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+  ],
+  "initial": {
+    "rep": "ready",
+    "ctx": {
+      "created": 1,
+      "active": 1
+    },
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "marks": [
+      [
+        "indumoveis:2d-interactive",
+        895
+      ],
+      [
+        "indumoveis:geometry-available",
+        898
+      ],
+      [
+        "indumoveis:renderer-chunk",
+        899
+      ],
+      [
+        "indumoveis-map:renderer-start",
+        901
+      ],
+      [
+        "indumoveis-map:essential-prepared",
+        3343
+      ],
+      [
+        "indumoveis-map:first-valid-draw",
+        5075
+      ],
+      [
+        "indumoveis-map:controls-ready",
+        5075
+      ],
+      [
+        "indumoveis:3d-interactive",
+        5075
+      ],
+      [
+        "indumoveis-map:landscape-compact",
+        7044
+      ],
+      [
+        "indumoveis-map:landscape-final",
+        7044
+      ]
+    ]
+  }
+}

@@ -1,0 +1,666 @@
+{
+  "viewport": [
+    1366,
+    768
+  ],
+  "profile": "auto",
+  "order": [
+    4322,
+    4321,
+    4321,
+    4322,
+    4322,
+    4321
+  ],
+  "longCallsAndMarks": {
+    "4321": [
+      [
+        "338 indumoveis:2d-interactive",
+        "344 indumoveis:geometry-available",
+        "385 indumoveis:renderer-chunk",
+        "388 indumoveis-map:renderer-start",
+        "2014 indumoveis-map:essential-prepared",
+        "3449 getProgramInfoLog 1843 [object WebGLProgram]",
+        "5328 getProgramInfoLog 1572 [object WebGLProgram]",
+        "6903 getProgramInfoLog 356 [object WebGLProgram]"
+      ],
+      [
+        "297 indumoveis:2d-interactive",
+        "301 indumoveis:geometry-available",
+        "333 indumoveis:renderer-chunk",
+        "335 indumoveis-map:renderer-start",
+        "1895 indumoveis-map:essential-prepared",
+        "3208 getProgramInfoLog 1812 [object WebGLProgram]",
+        "5056 getProgramInfoLog 1552 [object WebGLProgram]",
+        "6611 getProgramInfoLog 332 [object WebGLProgram]"
+      ],
+      [
+        "313 indumoveis:2d-interactive",
+        "317 indumoveis:geometry-available",
+        "351 indumoveis:renderer-chunk",
+        "355 indumoveis-map:renderer-start",
+        "2218 indumoveis-map:essential-prepared",
+        "3599 getProgramInfoLog 1904 [object WebGLProgram]",
+        "5538 getProgramInfoLog 1601 [object WebGLProgram]"
+      ]
+    ],
+    "4322": [
+      [
+        "327 indumoveis:2d-interactive",
+        "333 indumoveis:geometry-available",
+        "369 indumoveis:renderer-chunk",
+        "372 indumoveis-map:renderer-start",
+        "2196 indumoveis-map:essential-prepared",
+        "3436 getProgramInfoLog 1915 [object WebGLProgram]",
+        "5400 indumoveis-map:first-valid-draw"
+      ],
+      [
+        "286 indumoveis:2d-interactive",
+        "291 indumoveis:geometry-available",
+        "324 indumoveis:renderer-chunk",
+        "327 indumoveis-map:renderer-start",
+        "1818 indumoveis-map:essential-prepared",
+        "3200 getProgramInfoLog 1834 [object WebGLProgram]",
+        "5083 indumoveis-map:first-valid-draw"
+      ],
+      [
+        "286 indumoveis:2d-interactive",
+        "290 indumoveis:geometry-available",
+        "323 indumoveis:renderer-chunk",
+        "326 indumoveis-map:renderer-start",
+        "1725 indumoveis-map:essential-prepared",
+        "2991 getProgramInfoLog 2014 [object WebGLProgram]",
+        "5071 indumoveis-map:first-valid-draw"
+      ]
+    ]
+  },
+  "underLoad": [
+    {
+      "map": "final1",
+      "warnings": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+      ],
+      "initial": {
+        "rep": "2d",
+        "ctx": {
+          "created": 1,
+          "active": 0
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            284
+          ],
+          [
+            "indumoveis:geometry-available",
+            288
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            320
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            322
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2285
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            7590
+          ]
+        ]
+      },
+      "retry": {
+        "rep": "ready",
+        "ctx": {
+          "created": 2,
+          "active": 1
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            284
+          ],
+          [
+            "indumoveis:geometry-available",
+            288
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            320
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            322
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2285
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            7590
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            12471
+          ],
+          [
+            "indumoveis:geometry-available",
+            12577
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            12617
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            12619
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            13497
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            13881
+          ],
+          [
+            "indumoveis-map:controls-ready",
+            13890
+          ],
+          [
+            "indumoveis:3d-interactive",
+            13890
+          ],
+          [
+            "indumoveis-map:landscape-compact",
+            18312
+          ],
+          [
+            "indumoveis-map:landscape-final",
+            18312
+          ]
+        ]
+      }
+    },
+    {
+      "map": "final2",
+      "warnings": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+      ],
+      "initial": {
+        "rep": "2d",
+        "ctx": {
+          "created": 1,
+          "active": 0
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            271
+          ],
+          [
+            "indumoveis:geometry-available",
+            275
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            303
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            305
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2116
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            7081
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            11728
+          ]
+        ]
+      },
+      "retry": {
+        "rep": "ready",
+        "ctx": {
+          "created": 2,
+          "active": 1
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            271
+          ],
+          [
+            "indumoveis:geometry-available",
+            275
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            303
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            305
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2116
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            7081
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            11728
+          ],
+          [
+            "indumoveis:geometry-available",
+            11921
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            11935
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            11936
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            12741
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            13107
+          ],
+          [
+            "indumoveis-map:controls-ready",
+            13114
+          ],
+          [
+            "indumoveis:3d-interactive",
+            13114
+          ],
+          [
+            "indumoveis-map:landscape-compact",
+            17639
+          ],
+          [
+            "indumoveis-map:landscape-final",
+            17639
+          ]
+        ]
+      }
+    },
+    {
+      "map": "final3",
+      "warnings": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+      ],
+      "initial": {
+        "rep": "2d",
+        "ctx": {
+          "created": 1,
+          "active": 0
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            280
+          ],
+          [
+            "indumoveis:geometry-available",
+            285
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            323
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            325
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2683
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            7116
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            11770
+          ]
+        ]
+      },
+      "retry": {
+        "rep": "ready",
+        "ctx": {
+          "created": 2,
+          "active": 1
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            280
+          ],
+          [
+            "indumoveis:geometry-available",
+            285
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            323
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            325
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2683
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            7116
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            11770
+          ],
+          [
+            "indumoveis:geometry-available",
+            11870
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            11897
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            11898
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            12796
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            13159
+          ],
+          [
+            "indumoveis-map:controls-ready",
+            13177
+          ],
+          [
+            "indumoveis:3d-interactive",
+            13177
+          ],
+          [
+            "indumoveis-map:landscape-compact",
+            17733
+          ],
+          [
+            "indumoveis-map:landscape-final",
+            17733
+          ]
+        ]
+      }
+    },
+    {
+      "map": "final4",
+      "warnings": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+      ],
+      "initial": {
+        "rep": "2d",
+        "ctx": {
+          "created": 1,
+          "active": 0
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            327
+          ],
+          [
+            "indumoveis:geometry-available",
+            332
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            368
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            371
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2726
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            8383
+          ]
+        ]
+      },
+      "retry": {
+        "rep": "ready",
+        "ctx": {
+          "created": 2,
+          "active": 1
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            327
+          ],
+          [
+            "indumoveis:geometry-available",
+            332
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            368
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            371
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            2726
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            8383
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            13532
+          ],
+          [
+            "indumoveis:geometry-available",
+            13649
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            13690
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            13691
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            14660
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            15246
+          ],
+          [
+            "indumoveis-map:controls-ready",
+            15261
+          ],
+          [
+            "indumoveis:3d-interactive",
+            15261
+          ],
+          [
+            "indumoveis-map:landscape-compact",
+            20953
+          ],
+          [
+            "indumoveis-map:landscape-final",
+            20953
+          ]
+        ]
+      }
+    },
+    {
+      "map": "final5",
+      "warnings": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+      ],
+      "initial": {
+        "rep": "2d",
+        "ctx": {
+          "created": 1,
+          "active": 0
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            303
+          ],
+          [
+            "indumoveis:geometry-available",
+            308
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            341
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            344
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            1727
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            4877
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            7861
+          ]
+        ]
+      },
+      "retry": {
+        "rep": "ready",
+        "ctx": {
+          "created": 2,
+          "active": 1
+        },
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "marks": [
+          [
+            "indumoveis:2d-interactive",
+            303
+          ],
+          [
+            "indumoveis:geometry-available",
+            308
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            341
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            344
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            1727
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            4877
+          ],
+          [
+            "indumoveis-map:renderer-disposed",
+            7861
+          ],
+          [
+            "indumoveis:geometry-available",
+            7973
+          ],
+          [
+            "indumoveis:renderer-chunk",
+            7986
+          ],
+          [
+            "indumoveis-map:renderer-start",
+            7987
+          ],
+          [
+            "indumoveis-map:essential-prepared",
+            8581
+          ],
+          [
+            "indumoveis-map:first-valid-draw",
+            8888
+          ],
+          [
+            "indumoveis-map:controls-ready",
+            8901
+          ],
+          [
+            "indumoveis:3d-interactive",
+            8901
+          ],
+          [
+            "indumoveis-map:landscape-compact",
+            11871
+          ],
+          [
+            "indumoveis-map:landscape-final",
+            11871
+          ]
+        ]
+      }
+    }
+  ],
+  "restore": {
+    "passed": 0,
+    "failed": 1
+  },
+  "failedStep": "locator.waitFor: Timeout 20000ms exceeded."
+}

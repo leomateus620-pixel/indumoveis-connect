@@ -142,8 +142,13 @@ function createLeafAtlasPixels(size: number) {
         if (along > 1) continue;
         const axis = -0.78 + pair * 0.43 + along * 0.36 + (u > midrib ? 0.065 : 0);
         veinDistance = Math.min(veinDistance, Math.abs(v - axis));
-        const halfWidth = Math.sin(Math.PI * along) ** 0.75 * 0.245;
-        shape = Math.max(shape, (halfWidth - Math.abs(v - axis)) * 8);
+        const halfWidth =
+          Math.sin(Math.PI * along) ** 0.82 * (0.213 + 0.017 * Math.sin(pair * 7 + u * 6));
+        // Small serrations break up the edge without adding geometry.
+        shape = Math.max(
+          shape,
+          (halfWidth + 0.008 * Math.sin(along * 72) - Math.abs(v - axis)) * 8,
+        );
       }
       const terminal = 1 - ((u - midrib) / 0.23) ** 2 - ((v - 0.68) / 0.32) ** 2;
       shape = Math.max(shape, terminal);
@@ -260,6 +265,8 @@ export function createVegetation(
         side: THREE.DoubleSide,
       }),
     );
+    leavesMaterial.emissive.set("#283919");
+    leavesMaterial.emissiveIntensity = 0.38;
     leavesMaterial.onBeforeCompile = (shader) => {
       shader.uniforms.canopyTime = time;
       shader.uniforms.canopyMotion = motion;
@@ -421,7 +428,7 @@ export function createVegetation(
           const index = lobe * 8 + shoot;
           const angle = shoot * 2.39996 + lobe * 1.71 + random(index, 13) * 0.6;
           const lift = ((shoot + 0.5) / 8) * 2 - 1;
-          const spread = Math.sqrt(1 - lift * lift) * (0.49 + 0.23 * random(index, 28));
+          const spread = Math.sqrt(1 - lift * lift) * (0.41 + 0.34 * random(index, 28));
           const offset = new THREE.Vector3(
             width * Math.cos(angle) * spread,
             lobeHeight * lift * 0.79,
@@ -512,7 +519,12 @@ export function createVegetation(
         });
       cells.get(key)!.points.push({ point, index });
     });
-    const lodPairs: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; centre: Point }[] = [];
+    const lodPairs: {
+      near: THREE.InstancedMesh;
+      far: THREE.InstancedMesh;
+      distanceSquared: number;
+      centre: Point;
+    }[] = [];
     let maximumHeight = 0;
     const instancePosition = new THREE.Vector3();
     const instanceScale = new THREE.Vector3();
@@ -543,10 +555,14 @@ export function createVegetation(
             matrix.compose(
               instancePosition.set(point[0], elevation, point[1]),
               rotation,
-              instanceScale.set(horizontal, vertical, horizontal),
+              instanceScale.set(
+                horizontal,
+                vertical,
+                horizontal * (0.83 + 0.17 * random(index, 81)),
+              ),
             );
             mesh.setMatrixAt(slot, matrix);
-            const lightness = 0.93 + random(index, 47) * 0.13;
+            const lightness = 0.87 + random(index, 47) * 0.25;
             const leafWarmth = kind === "wood" ? 0 : (random(index, 34) - 0.5) * 0.11;
             mesh.setColorAt(
               slot,
@@ -560,7 +576,7 @@ export function createVegetation(
           group.add(mesh);
           return mesh;
         });
-        lodPairs.push({ near: meshes[1], far: meshes[2], centre: cell.centre });
+        lodPairs.push({ distanceSquared: 0, near: meshes[1], far: meshes[2], centre: cell.centre });
       }
     const size = 64,
       pixels = new Uint8Array(size * size * 4);
@@ -640,18 +656,18 @@ export function createVegetation(
     const ordered = [...lodPairs];
     const updateLod = (distance: number, target?: Point) => {
       lastDistance = distance;
-      lastTarget = target;
       let trianglesLeft = VEGETATION.nearTriangleBudget;
-      if (target)
-        ordered.sort(
-          (a, b) =>
-            Math.hypot(a.centre[0] - target[0], a.centre[1] - target[1]) -
-            Math.hypot(b.centre[0] - target[0], b.centre[1] - target[1]),
-        );
+      if (target && (target[0] !== lastTarget?.[0] || target[1] !== lastTarget?.[1])) {
+        lastTarget = [target[0], target[1]];
+        for (const pair of ordered) {
+          pair.distanceSquared =
+            (pair.centre[0] - target[0]) ** 2 + (pair.centre[1] - target[1]) ** 2;
+        }
+        ordered.sort((a, b) => a.distanceSquared - b.distanceSquared);
+      } else if (!target) lastTarget = undefined;
+      const radiusSquared = (distance * 0.9 + 50) ** 2;
       for (const pair of ordered) {
-        const local =
-          !target ||
-          Math.hypot(pair.centre[0] - target[0], pair.centre[1] - target[1]) < distance * 0.9 + 50;
+        const local = !target || pair.distanceSquared < radiusSquared;
         const triangles = pair.near.count * VEGETATION.leavesPerTree * 2;
         const threshold = VEGETATION.nearDistances[quality] + (pair.near.visible ? 4 : -4);
         pair.near.visible = distance < threshold && local && triangles <= trianglesLeft;

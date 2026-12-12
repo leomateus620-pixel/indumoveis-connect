@@ -1,0 +1,78 @@
+[
+  {
+    "layout": "desktop-3d",
+    "representation": "ready",
+    "percent": "25,6%",
+    "size": {
+      "x": 549.8823852539062,
+      "y": 365.164794921875,
+      "width": 50.39520263671875,
+      "height": 50.39520263671875
+    },
+    "diagnostics": {
+      "frames": 8,
+      "calls": 64,
+      "textures": 15,
+      "context": 1
+    },
+    "anchors": {
+      "beforeMotion": {
+        "x": 575.0799560546875,
+        "y": 423.55999755859375,
+        "dx": 0.00006103515625,
+        "lift": 8,
+        "lightAngle": "-118deg",
+        "roof": "matrix(-0.469472, -0.882948, 0.882948, -0.469472, -3.2863, -6.18063)"
+      },
+      "afterMotion": {
+        "x": 594.4500122070312,
+        "y": 371.45001220703125,
+        "dx": 0,
+        "lift": 8,
+        "lightAngle": "-81deg",
+        "roof": "matrix(0.156434, -0.987688, 0.987688, 0.156434, 1.09504, -6.91382)"
+      }
+    },
+    "individualLots": [
+      "36",
+      "37",
+      "43",
+      "44"
+    ]
+  },
+  {
+    "layout": "mobile-2d",
+    "representation": "2d",
+    "percent": "25,6%",
+    "size": {
+      "x": 174.1199951171875,
+      "y": 447.739990234375,
+      "width": 41.760009765625,
+      "height": 41.760009765625
+    },
+    "anchors": {
+      "beforeMotion": {
+        "x": 195,
+        "y": 497.5,
+        "dx": 0,
+        "lift": 8,
+        "lightAngle": "0deg",
+        "roof": "none"
+      },
+      "afterMotion": {
+        "x": 195,
+        "y": 497.5,
+        "dx": 0,
+        "lift": 8,
+        "lightAngle": "0deg",
+        "roof": "none"
+      }
+    },
+    "individualLots": [
+      "36",
+      "37",
+      "43",
+      "44"
+    ]
+  }
+]

@@ -1,0 +1,515 @@
+{
+  "session": {
+    "warnings": [],
+    "widths": [
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2"
+    ],
+    "pick": {
+      "x": 707,
+      "y": 328,
+      "selected": "indumoveis:external:lot:36"
+    },
+    "search": "Pavilhão 3 · Comércio e mobiliário\nFaixa dos pavilhões · leste",
+    "park": {
+      "tier": "detailed",
+      "buffer": [
+        1368,
+        788
+      ],
+      "dpr": 1,
+      "ctx": {
+        "created": 1,
+        "active": 1
+      },
+      "position": [
+        107.61168258429569,
+        47.9115550461417,
+        107.98829827990826
+      ],
+      "texture": 136582521,
+      "frames": 38,
+      "level": "detail",
+      "shadows": {
+        "enabled": true,
+        "updates": 3,
+        "textureBytes": 8388608
+      },
+      "failures": [],
+      "pbr": {
+        "loaded": true,
+        "textureBytes": 2097264,
+        "source": "basis",
+        "compressed": true
+      },
+      "terrain": true,
+      "materials": {
+        "indumoveis-paintedSheet": [
+          1024,
+          1024,
+          1024,
+          1024,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ],
+        "urban-wall": [
+          1024,
+          1024,
+          1024,
+          1024,
+          true,
+          "indumoveis-pbr-atlas-v5-mineral:incident-sky-v1"
+        ],
+        "urban-roof": [
+          1024,
+          1024,
+          1024,
+          1024,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ]
+      },
+      "light": "natural"
+    },
+    "cycles": [
+      {
+        "ms": 255,
+        "same": true,
+        "ctx": {
+          "created": 1,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 251.40000000037253,
+        "same": true,
+        "ctx": {
+          "created": 2,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 268.09999999962747,
+        "same": true,
+        "ctx": {
+          "created": 3,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 266.6000000014901,
+        "same": true,
+        "ctx": {
+          "created": 4,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 254.39999999850988,
+        "same": true,
+        "ctx": {
+          "created": 5,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 257.30000000074506,
+        "same": true,
+        "ctx": {
+          "created": 6,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 263.59999999962747,
+        "same": true,
+        "ctx": {
+          "created": 7,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 259.5,
+        "same": true,
+        "ctx": {
+          "created": 8,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 263.09999999962747,
+        "same": true,
+        "ctx": {
+          "created": 9,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      },
+      {
+        "ms": 263.3999999985099,
+        "same": true,
+        "ctx": {
+          "created": 10,
+          "active": 1
+        },
+        "position": [
+          107.61168258429569,
+          47.9115550461417,
+          107.98829827990826
+        ],
+        "texture": 136582521
+      }
+    ]
+  },
+  "promotion": {
+    "warnings": [],
+    "widths": [
+      "surfaces-512-albedo.ktx2",
+      "surfaces-512-normal.ktx2",
+      "surfaces-512-orm.ktx2"
+    ],
+    "initial": {
+      "tier": "balanced",
+      "buffer": [
+        1368,
+        788
+      ],
+      "dpr": 1,
+      "ctx": {
+        "created": 1,
+        "active": 1
+      },
+      "position": [
+        21.431083654921423,
+        224.9500422332017,
+        193.5363064972766
+      ],
+      "texture": 126621049,
+      "frames": 14,
+      "level": "detail",
+      "shadows": {
+        "enabled": false,
+        "updates": 0,
+        "textureBytes": 0
+      },
+      "failures": [],
+      "pbr": {
+        "loaded": true,
+        "textureBytes": 524400,
+        "source": "basis",
+        "compressed": true
+      },
+      "terrain": true,
+      "materials": {
+        "indumoveis-paintedSheet": [
+          512,
+          512,
+          512,
+          512,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ],
+        "urban-wall": [
+          512,
+          512,
+          512,
+          512,
+          true,
+          "indumoveis-pbr-atlas-v5-mineral:incident-sky-v1"
+        ],
+        "urban-roof": [
+          512,
+          512,
+          512,
+          512,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ]
+      },
+      "light": "natural"
+    },
+    "final": {
+      "tier": "detailed",
+      "buffer": [
+        1368,
+        788
+      ],
+      "dpr": 1,
+      "ctx": {
+        "created": 1,
+        "active": 1
+      },
+      "position": [
+        21.431083654921423,
+        224.9500422332017,
+        193.5363064972766
+      ],
+      "texture": 135009657,
+      "frames": 55,
+      "level": "detail",
+      "shadows": {
+        "enabled": true,
+        "updates": 1,
+        "textureBytes": 8388608
+      },
+      "failures": [],
+      "pbr": {
+        "loaded": true,
+        "textureBytes": 524400,
+        "source": "basis",
+        "compressed": true
+      },
+      "terrain": true,
+      "materials": {
+        "indumoveis-paintedSheet": [
+          512,
+          512,
+          512,
+          512,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ],
+        "urban-wall": [
+          512,
+          512,
+          512,
+          512,
+          true,
+          "indumoveis-pbr-atlas-v5-mineral:incident-sky-v1"
+        ],
+        "urban-roof": [
+          512,
+          512,
+          512,
+          512,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ]
+      },
+      "light": "warm"
+    }
+  },
+  "motion": {
+    "warnings": [],
+    "widths": [
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2"
+    ],
+    "rest": [
+      {
+        "ms": 100,
+        "actual": 101.70000000111759,
+        "finished": 300,
+        "buffer": [
+          1464,
+          898
+        ]
+      },
+      {
+        "ms": 300,
+        "actual": 301.7000000011176,
+        "finished": 470.30000000074506,
+        "buffer": [
+          1464,
+          898
+        ]
+      },
+      {
+        "ms": 1000,
+        "actual": 1002.4000000003725,
+        "finished": 1216.300000000745,
+        "buffer": [
+          1464,
+          898
+        ]
+      }
+    ],
+    "state": {
+      "tier": "detailed",
+      "buffer": [
+        1464,
+        898
+      ],
+      "dpr": 1,
+      "ctx": {
+        "created": 1,
+        "active": 1
+      },
+      "position": [
+        132.50077687914663,
+        10.8842578206564,
+        107.34281447757948
+      ],
+      "texture": 136582521,
+      "frames": 140,
+      "level": "detail",
+      "shadows": {
+        "enabled": true,
+        "updates": 3,
+        "textureBytes": 8388608
+      },
+      "failures": [],
+      "pbr": {
+        "loaded": true,
+        "textureBytes": 2097264,
+        "source": "basis",
+        "compressed": true
+      },
+      "terrain": true,
+      "materials": {
+        "indumoveis-paintedSheet": [
+          1024,
+          1024,
+          1024,
+          1024,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ],
+        "urban-wall": [
+          1024,
+          1024,
+          1024,
+          1024,
+          true,
+          "indumoveis-pbr-atlas-v5-mineral:incident-sky-v1"
+        ],
+        "urban-roof": [
+          1024,
+          1024,
+          1024,
+          1024,
+          true,
+          "indumoveis-pbr-atlas-v5-paintedMetal:incident-sky-v1"
+        ]
+      },
+      "light": "natural"
+    }
+  },
+  "reentry": {
+    "warnings": [],
+    "widths": [
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2",
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2",
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2",
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2",
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2",
+      "surfaces-1024-albedo.ktx2",
+      "surfaces-1024-normal.ktx2",
+      "surfaces-1024-orm.ktx2"
+    ],
+    "visibility": [],
+    "trials": [
+      {
+        "controls": 249.2000000011176,
+        "dragCompleted": 568.2000000011176,
+        "full": 1665.5999999996275,
+        "ctx": {
+          "created": 2,
+          "active": 1
+        }
+      },
+      {
+        "controls": 232.19999999925494,
+        "dragCompleted": 568.0999999996275,
+        "full": 1666.5999999996275,
+        "ctx": {
+          "created": 3,
+          "active": 1
+        }
+      },
+      {
+        "controls": 215.59999999962747,
+        "dragCompleted": 555.5999999996275,
+        "full": 1649.300000000745,
+        "ctx": {
+          "created": 4,
+          "active": 1
+        }
+      },
+      {
+        "controls": 231.90000000037253,
+        "dragCompleted": 551.1000000014901,
+        "full": 1664.6000000014901,
+        "ctx": {
+          "created": 5,
+          "active": 1
+        }
+      },
+      {
+        "controls": 215.5,
+        "dragCompleted": 538.8999999985099,
+        "full": 1632.5,
+        "ctx": {
+          "created": 6,
+          "active": 1
+        }
+      }
+    ]
+  },
+  "errors": []
+}

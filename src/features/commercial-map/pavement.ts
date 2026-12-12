@@ -472,10 +472,14 @@ function surfaceGeometry(
 export function createPavement(
   entities: readonly MapEntity[],
   sharedSurfaces?: SurfaceMaterials,
-  options: { openSouthEdgesOf?: ReadonlySet<string>; onMaterialReady?: () => void } = {},
+  options: {
+    topology?: PavementTopology;
+    openSouthEdgesOf?: ReadonlySet<string>;
+    onMaterialReady?: () => void;
+  } = {},
 ) {
   const surfaces = sharedSurfaces ?? createSurfaceMaterials();
-  const topology = derivePavement(entities);
+  const topology = options.topology ?? derivePavement(entities);
   const group = new THREE.Group();
   group.name = "indumoveis-derived-pavement";
   const resources: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];

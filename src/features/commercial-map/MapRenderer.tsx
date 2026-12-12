@@ -104,6 +104,7 @@ import type {
 } from "./types";
 import { pavilionMarkerScale } from "./pavilionSalesProgress";
 import { createPavement } from "./pavement";
+import { parkSnapshot } from "./parkSnapshot";
 import { createArvoredo } from "./arvoredo";
 import {
   buildArchitecture,
@@ -126,6 +127,7 @@ function rebasePoseTarget(pose: Pose, target: Point) {
   pose.target.z = target[1];
 }
 type Diagnostic = {
+  phases: Record<string, number>;
   enabled: boolean;
   instance: string;
   active: boolean;
@@ -209,6 +211,9 @@ type Diagnostic = {
     ready: boolean;
     preparationMs: number;
     pbr: {
+      requestedWidth: number;
+      boundWidth: number;
+      peakBytes: number;
       loaded: boolean;
       compressed: boolean;
       source: string;
@@ -493,6 +498,7 @@ function initializeMapRuntime(
     (mesh) => renderer.compileAsync(mesh, camera, scene),
     invalidate,
     isNavigating,
+    () => (suspended() ? pauseWork() : undefined),
   );
   scene.add(landscape.group);
   rollback.push(() => landscape.dispose());
@@ -583,6 +589,7 @@ function initializeMapRuntime(
   let previousViewRevision = props().viewRevision;
   let previousQuality = props().quality;
   let previousSelection: string | null = null;
+  let originViewport: { width: number; height: number } | undefined;
   let selectionManuallyNavigated = false;
   let previousInsetRight = props().insets.right,
     previousInsetBottom = props().insets.bottom;
@@ -650,6 +657,7 @@ function initializeMapRuntime(
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let reportedLandscapeBytes = 0;
   const diag: Diagnostic = {
+    phases: {},
     enabled: new URLSearchParams(window.location.search).get("mapDiagnostics") === "1",
     instance: crypto.randomUUID(),
     active: true,
@@ -740,6 +748,7 @@ function initializeMapRuntime(
       return { x: ((projection.x + 1) * width) / 2, y: ((1 - projection.y) * height) / 2 };
     },
     resetSamples() {
+      diag.phases.labels = diag.phases.lod = diag.phases.progress = 0;
       diag.frameIntervals.length = 0;
       diag.renderDurations.length = 0;
       lastFrame = 0;
@@ -811,8 +820,18 @@ function initializeMapRuntime(
       : [PARK_NAVIGATION_FOOTPRINT],
     fov: camera.fov,
   });
-  const pavilionGround = derivePavilionGround(PARK_RENDER_ENTITIES);
-  let parkDetailsTopology: ReturnType<typeof deriveParkDetails> | undefined;
+  function timed<T>(key: string, work: () => T): T {
+    if (!diag.enabled) return work();
+    const start = performance.now();
+    try {
+      return work();
+    } finally {
+      diag.phases[key] = (diag.phases[key] ?? 0) + performance.now() - start;
+    }
+  }
+  const pavilionGround =
+    parkSnapshot?.details.pavilionGround ?? derivePavilionGround(PARK_RENDER_ENTITIES);
+  let parkDetailsTopology = parkSnapshot?.details;
   const getParkDetailsTopology = () =>
     (parkDetailsTopology ??= deriveParkDetails(PARK_RENDER_ENTITIES, pavilionGround));
   const terrain = createTerrain(ENTITIES, {
@@ -848,15 +867,24 @@ function initializeMapRuntime(
     statusOpacity: number[] = [];
   let lotGeometry: THREE.BufferGeometry | null = null;
   let lotBaseMesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material> | null = null;
-  const pavement = createPavement(PARK_RENDER_ENTITIES, surfaces, {
-    openSouthEdgesOf: new Set(["indumoveis:road:benvenuto", "indumoveis:road:imigrantes"]),
-    onMaterialReady: () => {
-      if (!disposed && !failed) invalidate();
-    },
-  });
+  const pavement = timed("pavement", () =>
+    createPavement(PARK_RENDER_ENTITIES, surfaces, {
+      topology: parkSnapshot?.base,
+      openSouthEdgesOf: new Set(["indumoveis:road:benvenuto", "indumoveis:road:imigrantes"]),
+      onMaterialReady: () => {
+        if (!disposed && !failed) invalidate();
+      },
+    }),
+  );
   commercialGroup.add(pavement.group);
   pavement.resources.forEach(track);
-  const arvoredo = createArvoredo();
+  // With a software GL driver, importing GPU-backed 2D canvases can block
+  // several shader links on readback. Keep the sign and label sources on the
+  // CPU in this case only. The hardware path retains browser defaults.
+  const inkContext: CanvasRenderingContext2DSettings | undefined = softwareRasterizer
+    ? { willReadFrequently: true }
+    : undefined;
+  const arvoredo = timed("arvoredo", () => createArvoredo(inkContext));
   commercialGroup.add(arvoredo.group);
   diag.textureBytes += arvoredo.textureBytes;
   solarShadows.includeCasters(arvoredo.group);
@@ -1025,9 +1053,12 @@ function initializeMapRuntime(
 
   // The registered Casa/Sede replaces the schematic support box. One model,
   // one commercial selection owner, with its current visual proxy and bounds.
-  const architecture = buildArchitecture(
-    ENTITIES.filter((e) => e.id !== "indumoveis:support:mao-na-massa"),
-    surfaces,
+  const architecture = timed("architecture", () =>
+    buildArchitecture(
+      ENTITIES.filter((e) => e.id !== "indumoveis:support:mao-na-massa"),
+      surfaces,
+      inkContext,
+    ),
   );
   commercialGroup.add(architecture.group);
   diag.textureBytes += architecture.textureBytes;
@@ -1198,7 +1229,7 @@ function initializeMapRuntime(
   // draw is already needed. No per-label DOM nodes or individual text textures.
   const atlasCanvas = document.createElement("canvas");
   atlasCanvas.width = atlasCanvas.height = 1024;
-  const atlas = atlasCanvas.getContext("2d");
+  const atlas = atlasCanvas.getContext("2d", inkContext);
   if (!atlas) throw new Error("label-atlas-unavailable");
   const labelPositions: number[] = [],
     labelUVs: number[] = [];
@@ -1413,6 +1444,9 @@ function initializeMapRuntime(
     bandY = [0, 0, 0, 0];
   const sortedLabels = [...labels];
   let labelSelection: string | null | undefined;
+  const labelWorld = new THREE.Matrix4(),
+    labelProjection = new THREE.Matrix4();
+  let labelsDirty = true;
   function updateLabels() {
     const state = props();
     collisionRects.length = 0;
@@ -1717,26 +1751,40 @@ function initializeMapRuntime(
         }));
   }
 
+  // Yield between batches. A long orbit does not starve the city. Suspension
+  // waits for a visibility change and disposal releases any paused generator.
+  const resumeWork = new Set<() => void>();
+  function wakeWork() {
+    for (const resume of resumeWork) resume();
+    resumeWork.clear();
+  }
+  async function pauseWork() {
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    while (suspended() && !disposed && !failed)
+      await new Promise<void>((resolve) => resumeWork.add(resolve));
+    if (disposed || failed) throw new Error("map-cancelled");
+  }
   async function addTrees() {
     optionalTask = 0;
     if (disposed || failed) return;
     if (suspended()) return;
-    if (activePointers.size || transition) {
-      optionalTask = window.setTimeout(addTrees, 100);
-      return;
-    }
+
     try {
-      vegetation = createVegetation({
-        quality: tier,
-        additionalPlanting: true,
-        replaceArvoredo: true,
-        photoPavilionTree: true,
-        parkLotTrees: selectParkLotTrees(
-          pavement.topology,
-          pavilionGround,
-          getParkDetailsTopology().concrete,
-        ),
-      });
+      vegetation = timed("trees", () =>
+        createVegetation({
+          quality: tier,
+          additionalPlanting: true,
+          replaceArvoredo: true,
+          photoPavilionTree: true,
+          parkLotTrees:
+            parkSnapshot?.lotTrees ??
+            selectParkLotTrees(
+              pavement.topology,
+              pavilionGround,
+              getParkDetailsTopology().concrete,
+            ),
+        }),
+      );
       rollback.push(() => vegetation?.dispose());
       try {
         photoPavilionSetting = createPhotoPavilionSetting(surfaces);
@@ -1764,10 +1812,7 @@ function initializeMapRuntime(
   async function prepareContext() {
     contextTask = 0;
     if (disposed || failed || contextAttempted || suspended()) return;
-    if (activePointers.size || transition || diag.environmentReadyAt === undefined) {
-      contextTask = window.setTimeout(prepareContext, 250);
-      return;
-    }
+    if (diag.environmentReadyAt === undefined) return;
     contextAttempted = true;
     const begin = performance.now();
     const complete = () => {
@@ -1797,14 +1842,11 @@ function initializeMapRuntime(
           if (disposed || failed) return;
           parkDetailsPrepared = true;
         }
-        if (activePointers.size || transition || suspended()) {
-          contextAttempted = false;
-          contextTask = window.setTimeout(prepareContext, 250);
-          return;
-        }
+        if (suspended()) await pauseWork();
         if (parkDetails) parkDetails.group.visible = true;
         invalidate();
       } catch {
+        if (disposed || failed) return;
         if (parkDetails) {
           softwareMaterials.release(parkDetails.group);
           commercialGroup.remove(parkDetails.group);
@@ -1835,11 +1877,7 @@ function initializeMapRuntime(
           if (disposed || failed) return;
           permanentParkPrepared = true;
         }
-        if (activePointers.size || transition || suspended()) {
-          contextAttempted = false;
-          contextTask = window.setTimeout(prepareContext, 250);
-          return;
-        }
+        if (suspended()) await pauseWork();
         if (!permanentPark.group.visible) pickables.push(permanentPark.gatePick);
         permanentPark.group.visible = true;
         solarShadows.includeCasters(permanentPark.group);
@@ -1862,6 +1900,7 @@ function initializeMapRuntime(
         }
         invalidate();
       } catch {
+        if (disposed || failed) return;
         if (permanentPark) {
           const index = pickables.indexOf(permanentPark.gatePick);
           if (index >= 0) pickables.splice(index, 1);
@@ -1875,30 +1914,43 @@ function initializeMapRuntime(
       // Layout required for navigation is lightweight and already available.
       // Parse the optional architecture/landscape/contact factory only after
       // the core 3D and the shared material/environment preparation are ready.
-      const { createUrbanContext } = await import("./urbanContext");
+      const { prepareUrbanContext } = await import("./urbanContext");
       if (disposed || failed) return;
-      // A gesture may have started during module download/parse. Do not claim
-      // the camera/input thread for static preparation until it is idle again.
-      if (activePointers.size || transition || suspended()) {
-        contextAttempted = false;
-        contextTask = window.setTimeout(prepareContext, 250);
-        return;
-      }
+
+      if (suspended()) await pauseWork();
       lotGrass = createLotGrass(ENTITIES, { quality: tier });
       lotGrass.group.visible = false;
       commercialGroup.add(lotGrass.group);
       diag.realism.grass = lotGrass.metadata;
       rollback.push(() => lotGrass?.dispose());
-      urban = createUrbanContext({
-        quality: tier,
-        sharedSurfaces: surfaces,
-        parkPavement: pavement.topology,
-      });
-      contextVegetation = createVegetation({
-        quality: tier,
-        contextPlanting: [...CONTEXT_WOODLAND, ...getRegisteredParkWoodland()],
-        contextGroundHeight: terrain.elevationAt,
-      });
+      const urbanStart = performance.now();
+      const district = await prepareUrbanContext(
+        {
+          pavement: parkSnapshot?.urban,
+          quality: tier,
+          sharedSurfaces: surfaces,
+          parkPavement: pavement.topology,
+        },
+        pauseWork,
+      );
+      if (disposed || failed) {
+        district.dispose();
+        return;
+      }
+      urban = district;
+      rollback.push(() => district.dispose());
+      diag.phases.urbanWall = performance.now() - urbanStart;
+      await pauseWork();
+      contextVegetation = timed("woodland", () =>
+        createVegetation({
+          quality: tier,
+          contextPlanting: [
+            ...CONTEXT_WOODLAND,
+            ...(parkSnapshot?.woodland ?? getRegisteredParkWoodland()),
+          ],
+          contextGroundHeight: terrain.elevationAt,
+        }),
+      );
       contextVegetation.group.visible = false;
       scene.add(contextVegetation.group);
       diag.realism.woodland = contextVegetation.metadata;
@@ -1909,15 +1961,15 @@ function initializeMapRuntime(
       urban.group.updateMatrixWorld(true);
       walkingLayer?.refreshGround();
       diag.realism.urban = urban.metadata;
-      rollback.push(() => urban?.dispose());
+
       softwareMaterials.sync(lotGrass.group);
       softwareMaterials.sync(urban.group);
       softwareMaterials.sync(contextVegetation.group);
-      await renderer.compileAsync(lotGrass.group, camera, scene);
-      if (disposed || failed) return;
-      await renderer.compileAsync(urban.group, camera, scene);
-      if (disposed || failed) return;
-      await renderer.compileAsync(contextVegetation.group, camera, scene);
+      await Promise.all(
+        [lotGrass.group, urban.group, contextVegetation.group].map((group) =>
+          renderer.compileAsync(group, camera, scene),
+        ),
+      );
       if (disposed || failed) return;
       const progressiveFloors = [
         {
@@ -1938,10 +1990,7 @@ function initializeMapRuntime(
       const publish = async () => {
         contextTask = 0;
         if (disposed || failed) return;
-        if (activePointers.size || transition || suspended()) {
-          contextTask = window.setTimeout(publish, 100);
-          return;
-        }
+        if (suspended()) await pauseWork();
         for (const floor of progressiveFloors) {
           if (!floor.mesh || floor.attempted) continue;
           floor.attempted = true;
@@ -1959,12 +2008,7 @@ function initializeMapRuntime(
             if (disposed || failed) return;
             diag.optionalFailures.push(floor.failure);
           }
-          // If input resumed during asynchronous compilation, keep Lambert
-          // until idle. The attempted flag prevents compiling again on retry.
-          if (activePointers.size || transition || suspended()) {
-            contextTask = window.setTimeout(publish, 100);
-            return;
-          }
+          if (suspended()) await pauseWork();
         }
         for (const floor of progressiveFloors) {
           if (!floor.mesh || !floor.prepared) continue;
@@ -1990,16 +2034,40 @@ function initializeMapRuntime(
     complete();
   }
 
+  let promotionRequested = false;
+  function promoteAtlas() {
+    if (
+      tier !== "detailed" ||
+      promotionRequested ||
+      !diag.environmentReadyAt ||
+      diag.realism.pbr?.requestedWidth !== 512 ||
+      !diag.realism.pbr.loaded
+    )
+      return;
+    promotionRequested = true;
+    const before = surfaces.textureBytes;
+    void surfaces
+      .prepareCompressed(renderer, { resolution: 1024, canCommit: () => !failed && !suspended() })
+      .then((result) => {
+        if (disposed || failed) return;
+        diag.realism.pbr = result;
+        if (!result.loaded) diag.optionalFailures.push("atlas-promotion");
+        diag.textureBytes += surfaces.textureBytes - before;
+        urban?.updateLod(camera.position.distanceTo(controls.target), [
+          controls.target.x,
+          controls.target.z,
+        ]);
+        softwareMaterials.update();
+        invalidate();
+      });
+  }
   // Deferred optional reflection: first navigation already works with local
   // albedo + direct daylight. No remote asset or probe per building/frame.
   async function prepareEnvironment() {
     environmentTask = 0;
     if (disposed || failed || environmentAttempted) return;
     if (suspended()) return;
-    if (activePointers.size || transition) {
-      environmentTask = window.setTimeout(prepareEnvironment, 250);
-      return;
-    }
+
     environmentAttempted = true;
     const skyBegin = performance.now();
     // Decode during the atlas load. Each request can fail independently, and
@@ -2014,16 +2082,15 @@ function initializeMapRuntime(
         return result;
       });
     const waitToPresent = async () => {
-      while (!disposed && !failed && (activePointers.size || transition || suspended())) {
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
-      }
+      while (!disposed && !failed && suspended())
+        await new Promise<void>((resolve) => resumeWork.add(resolve));
       return !disposed && !failed;
     };
     const surfaceBytesBefore = surfaces.textureBytes;
     diag.realism.pbr = await surfaces.prepareCompressed(renderer, {
       fail: diag.enabled && presentationParams.get("mapPbr") === "fail",
       resolution: tier === "detailed" ? 1024 : 512,
-      canCommit: () => !failed && !activePointers.size && !transition && !suspended(),
+      canCommit: () => !failed && !suspended(),
     });
     const richerSky = await pendingSky;
     if (!(await waitToPresent())) {
@@ -2105,7 +2172,11 @@ function initializeMapRuntime(
       diag.optionalFailures.push("environment-preparation");
     }
     diag.environmentPrepareMs = performance.now() - environmentBegin;
+    if (disposed || failed) return;
     diag.environmentReadyAt = performance.now();
+    promoteAtlas();
+    if (!suspended() && !contextAttempted && !contextTask)
+      contextTask = window.setTimeout(prepareContext, 0);
     diag.realism.ready = contextPrepared;
     if (disposed) return;
     invalidate();
@@ -2428,6 +2499,7 @@ function initializeMapRuntime(
       tier === "detailed" && !reduceMotion.matches && !ambientDisabled,
     );
     const lodDistance = camera.position.distanceTo(controls.target);
+    const lodStart = diag.enabled ? performance.now() : 0;
     architecture.updateLod(lodDistance);
     const lodTarget: Point = [controls.target.x, controls.target.z];
     arvoredo.updateLod(lodDistance, lodTarget, tier);
@@ -2438,16 +2510,27 @@ function initializeMapRuntime(
       tier === "detailed" && !reduceMotion.matches && !ambientDisabled,
     );
     lotGrass?.updateLod(lodDistance, lodTarget);
-    urban?.updateLod(lodDistance, lodTarget);
+
     lotGrass?.animate(now / 1000, tier === "detailed" && !reduceMotion.matches && !ambientDisabled);
-    surfaces.updateDetail(camera.position.distanceTo(controls.target));
-    terrain.updateDetail(camera.position.distanceTo(controls.target));
+    surfaces.updateDetail(lodDistance);
+    terrain.updateDetail(lodDistance);
+    urban?.updateLod(lodDistance, lodTarget);
+    if (diag.enabled) diag.phases.lod = (diag.phases.lod ?? 0) + performance.now() - lodStart;
     camera.near = Math.max(
       0.05,
       Math.min(camera.position.distanceTo(controls.target) / 280, camera.position.y * 0.2),
     );
     camera.updateProjectionMatrix();
-    updateLabels();
+    if (
+      labelsDirty ||
+      !labelWorld.equals(camera.matrixWorld) ||
+      !labelProjection.equals(camera.projectionMatrix)
+    ) {
+      timed("labels", updateLabels);
+      labelsDirty = false;
+      labelWorld.copy(camera.matrixWorld);
+      labelProjection.copy(camera.projectionMatrix);
+    }
     if (walkingLayer) {
       const marker = walkingLayer.frame(camera, height, polar, now, reduceMotion.matches);
       host.dataset.walkingMarker = marker.representation;
@@ -2462,10 +2545,29 @@ function initializeMapRuntime(
       return;
     }
     landscape.presented(performance.now());
+    if (
+      diag.enabled &&
+      !diag.phases.fullDraw &&
+      diag.realism.ready &&
+      diag.realism.pbr?.loaded &&
+      diag.terrain?.mapsReady &&
+      diag.realism.woodland &&
+      vegetation?.group.visible &&
+      !fadingSky &&
+      !lighting.transitioning &&
+      landscape.stats.finalAt &&
+      landscape.stats.level === landscape.stats.requested &&
+      !diag.optionalFailures.length
+    ) {
+      diag.phases.fullDraw = performance.now();
+      performance.mark("indumoveis-map:scene-drawn");
+    }
     diag.textureBytes += landscape.stats.textureBytes - reportedLandscapeBytes;
     reportedLandscapeBytes = landscape.stats.textureBytes;
     frame++;
     diag.frames = frame;
+    if (frame === 1 && renderer.info.render.calls > 0)
+      performance.mark("indumoveis-map:first-valid-draw");
     diag.drawCalls = renderer.info.render.calls;
     diag.triangles = renderer.info.render.triangles;
     diag.geometries = renderer.info.memory.geometries;
@@ -2560,15 +2662,14 @@ function initializeMapRuntime(
       ready = true;
       diag.readyAt = performance.now();
       canvas.dataset.mapReady = "true";
-      performance.mark("indumoveis-map:first-valid-draw");
+
       performance.mark("indumoveis-map:controls-ready");
       props().onReady();
       requestLandscape();
-      optionalTask = window.setTimeout(addTrees, 0);
-      contextTask = window.setTimeout(prepareContext, 160);
-      environmentTask = window.setTimeout(prepareEnvironment, 350);
+      optionalTask = window.setTimeout(addTrees, 128);
+      environmentTask = window.setTimeout(prepareEnvironment, 110);
     }
-    if (ready) projectPavilionProgress();
+    if (ready) timed("progress", projectPavilionProgress);
     if (
       (pendingTier || pendingSoftwareMode !== null) &&
       !activePointers.size &&
@@ -2606,6 +2707,7 @@ function initializeMapRuntime(
       pendingSoftwareMode = null;
     }
     surfaces.setQuality(tier);
+    promoteAtlas();
     terrain.setQuality(tier);
     vegetation?.setQuality(tier);
     contextVegetation?.setQuality(tier);
@@ -2618,8 +2720,8 @@ function initializeMapRuntime(
     softwareMaterials.update();
     solarShadows.setQuality(tier);
     sunShadows.mesh.visible = !solarShadows.enabled;
-    if (!environmentAttempted && !environmentTask)
-      environmentTask = window.setTimeout(prepareEnvironment, 350);
+    if (ready && !environmentAttempted && !environmentTask)
+      environmentTask = window.setTimeout(prepareEnvironment, 110);
     window.clearTimeout(ambientTimer);
     resizeBuffer();
   }
@@ -2882,6 +2984,7 @@ function initializeMapRuntime(
     invalidate();
   }
   function onVisibility() {
+    if (!suspended()) wakeWork();
     cancelPointers();
     if (suspended()) {
       window.clearTimeout(ambientTimer);
@@ -2896,15 +2999,16 @@ function initializeMapRuntime(
       lastFrame = 0;
       if (ready && !vegetation && !ambientDisabled) optionalTask = window.setTimeout(addTrees, 0);
       if (ready && !environmentAttempted)
-        environmentTask = window.setTimeout(prepareEnvironment, 350);
+        environmentTask = window.setTimeout(prepareEnvironment, 110);
       if (ready && !contextAttempted && !contextTask)
-        contextTask = window.setTimeout(prepareContext, 160);
+        contextTask = window.setTimeout(prepareContext, 0);
       invalidate();
     }
   }
   function fail(reason: string) {
     if (failed || disposed) return;
     failed = true;
+    wakeWork();
     diag.failureReason = reason;
     if (scheduled) cancelAnimationFrame(scheduled);
     scheduled = 0;
@@ -2958,13 +3062,20 @@ function initializeMapRuntime(
     if (!box || box.width < 1 || box.height < 1) return;
     const oldWidth = width,
       oldHeight = height;
+    labelsDirty = true;
     width = Math.round(box.width);
     height = Math.round(box.height);
     if (width === oldWidth && height === oldHeight) return;
     const fitRatio = camera.position.distanceTo(controls.target) / envelope.fitDistance;
-    cancelTransition();
+    // On compact headers the back button temporarily enlarges the legend.
+    // Its removal returns the original viewport. Fitting the already restored
+    // camera a second time would change zoom or interrupt the return flight.
+    const restoring =
+      !props().selectedId && originViewport?.width === width && originViewport.height === height;
+    if (!props().selectedId) originViewport = undefined;
+    if (!restoring) cancelTransition();
     refreshEnvelope();
-    if (!props().selectedId) {
+    if (!props().selectedId && !restoring) {
       scratch
         .subVectors(camera.position, controls.target)
         .setLength(envelope.fitDistance * fitRatio);
@@ -3054,6 +3165,7 @@ function initializeMapRuntime(
   let previousSoldGroup: MapRendererProps["soldGroup"];
   let previousWalkingContext = props().walkingContext;
   function update() {
+    labelsDirty = true;
     const state = props();
     permanentPark?.setEdition(state.editionYear);
     if (state.walkingContext !== previousWalkingContext) {
@@ -3071,7 +3183,10 @@ function initializeMapRuntime(
       solarShadows.invalidate();
       previousInspected = state.inspectedId;
     }
-    const selectionChange = selectionSession.change(state.selectedId, pose);
+    const selectionChange = selectionSession.change(state.selectedId, () => {
+      originViewport = { width, height };
+      return pose();
+    });
     if (selectionChange.kind !== "none") {
       cancelTransition();
       selectionManuallyNavigated = false;
@@ -3229,9 +3344,10 @@ function initializeMapRuntime(
   void (async () => {
     const started = performance.now();
     try {
-      await renderer.compileAsync(commercialGroup, camera, scene);
-      if (disposed || failed) return;
-      await renderer.compileAsync(terrain.group, camera, scene);
+      await Promise.all([
+        renderer.compileAsync(commercialGroup, camera, scene),
+        renderer.compileAsync(terrain.group, camera, scene),
+      ]);
     } catch {
       if (disposed || failed) return;
       // A driver without asynchronous compilation can use the normal draw path.
@@ -3363,6 +3479,7 @@ function initializeMapRuntime(
     update,
     dispose() {
       disposed = true;
+      wakeWork();
       diag.active = false;
       diag.contextCount = 0;
       observer.disconnect();

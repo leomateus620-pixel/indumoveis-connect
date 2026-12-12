@@ -148,10 +148,11 @@ export function createPhotoBuilder(
     }
     // The observer-right/inward basis is mirrored relative to world X/Z.
     // Reverse winding once here so every roof, reveal and underside is lit correctly.
-    const normal = new THREE.Vector3().crossVectors(
-      new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
-      new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
-    );
+    const normal = {
+      x: ab[1] * ac[2] - ab[2] * ac[1],
+      y: ab[2] * ac[0] - ab[0] * ac[2],
+      z: ab[0] * ac[1] - ab[1] * ac[0],
+    };
     const plane =
       Math.abs(normal.y) > Math.max(Math.abs(normal.x), Math.abs(normal.z))
         ? "ground"
@@ -163,7 +164,12 @@ export function createPhotoBuilder(
       target.positions.push(...wp);
       target.colors.push(...tint);
       // Physical drawing-unit UVs on vertical faces; roofs use their plan span.
-      target.uvs.push(plane === "side" ? p[2] : p[0], plane === "ground" ? p[2] : p[1]);
+      const acrossX = plane === "ground" && Math.abs(normal.x) > Math.abs(normal.z);
+      const repeat = f === "paintedSheet" ? 1.4 : 2.8;
+      target.uvs.push(
+        (plane === "side" || acrossX ? p[2] : p[0]) / repeat,
+        (plane === "ground" ? (acrossX ? p[0] : p[2]) : p[1]) / repeat,
+      );
       for (let k = 0; k < 3; k++) {
         min[k] = Math.min(min[k], wp[k]);
         max[k] = Math.max(max[k], wp[k]);
@@ -241,7 +247,7 @@ export function createPhotoBuilder(
           top = y0 + ((y1 - y0) * (row + 1)) / rows;
         // Discrete deterministic glazing variation represents differently aged
         // panes. Reflections still come from the one shared park environment.
-        const tint = ["#667773", "#73837b", "#7c8b82", "#61716f"][
+        const tint = ["#63797c", "#687e80", "#708485", "#637679"][
           (column * 3 + row + Math.floor(x0 * 7)) % 4
         ];
         // Both faces read during closed-roof navigation and inspection.

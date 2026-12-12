@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Parque Alfredo Leandro Carlson · Antes e depois</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #30232a;
+      background: #f6f4ef;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1440px;
+      margin: auto;
+      padding: 24px clamp(14px, 3vw, 46px) 46px;
+    }
+    header,
+    footer,
+    .caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #d4cdc8;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font:
+        500 clamp(25px, 3vw, 41px)/1.2 Georgia,
+        serif;
+      letter-spacing: -0.03em;
+    }
+    header p {
+      margin: 0 0 6px;
+      color: #7b2139;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    a {
+      color: #75213b;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+      font-weight: 550;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: 24px;
+    }
+    nav {
+      display: flex;
+      gap: 3px;
+      flex-direction: column;
+    }
+    button {
+      font: inherit;
+      text-align: left;
+      font-size: 14px;
+      border: 0;
+      background: none;
+      border-radius: 5px;
+      padding: 9px;
+      color: #34252c;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover {
+      background: #e7e1dc;
+    }
+    button[aria-pressed="true"] {
+      color: white;
+      background: #682036;
+    }
+    button b {
+      font:
+        12px ui-monospace,
+        monospace;
+      opacity: 0.75;
+      margin-right: 10px;
+    }
+    figure {
+      margin: 0;
+    }
+    #stage {
+      --split: 50%;
+      position: relative;
+      background: #d8d2c9;
+      overflow: hidden;
+      aspect-ratio: 1464/898;
+      border-radius: 6px;
+    }
+    #stage img,
+    #stage input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+    #new {
+      clip-path: inset(0 0 0 var(--split));
+    }
+    #line {
+      position: absolute;
+      left: var(--split);
+      height: 100%;
+      border-left: 2px solid white;
+      filter: drop-shadow(0 0 2px #22171a);
+    }
+    #line:after {
+      content: "↔";
+      display: grid;
+      place-items: center;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      color: #722842;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 21px;
+    }
+    .tag {
+      position: absolute;
+      top: 12px;
+      color: white;
+      font-size: 13px;
+      font-weight: 550;
+      background: #251721de;
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+    #stage input {
+      opacity: 0;
+      cursor: ew-resize;
+    }
+    #stage:focus-within {
+      outline: 3px solid #913556;
+      outline-offset: 3px;
+    }
+    .caption {
+      margin: 13px 0 6px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+    figcaption p {
+      margin: 0;
+      max-width: 78ch;
+    }
+    small {
+      color: #706068;
+    }
+    footer {
+      border-top: 1px solid #d4cdc8;
+      margin-top: 22px;
+      padding-top: 15px;
+      font-size: 14px;
+    }
+    #stage.busy img {
+      visibility: hidden;
+    }
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      nav {
+        flex-direction: row;
+        overflow: auto;
+        padding-bottom: 7px;
+      }
+      .tag {
+        top: 6px;
+        padding: 3px 6px;
+        font-size: 11px;
+      }
+      #line:after {
+        width: 27px;
+        height: 27px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <p>Indumóveis · Santa Rosa, RS</p>
+        <h1>Parque Alfredo Leandro Carlson</h1>
+      </div>
+      <a href="percurso.mp4">Ver percurso de 11,4 s ↗</a>
+    </header>
+    <div class="layout">
+      <nav aria-label="Escolha uma câmera"></nav>
+      <figure>
+        <div id="stage">
+          <img id="old" alt="Renderização anterior" /><img id="new" alt="Renderização atual" />
+          <span class="tag" style="left: 12px">Antes</span
+          ><span class="tag" style="right: 12px">Depois</span>
+          <div id="line"></div>
+          <input aria-label="Divisão entre antes e depois" type="range" value="50" />
+        </div>
+        <figcaption aria-live="polite">
+          <div class="caption">
+            <h2></h2>
+            <small
+              >Abrir imagem original &nbsp; <a id="left">Antes</a> &nbsp;
+              <a id="right">Depois</a></small
+            >
+          </div>
+          <p></p>
+        </figcaption>
+      </figure>
+    </div>
+    <footer>
+      <small
+        >Arraste a divisão ou use as setas. As duas imagens compartilham câmera, lente e
+        resolução.</small
+      ><a href="README.md">Método e medições ↗</a>
+    </footer>
+  </main>
+  <script>
+    const views = [
+      [
+        "avenida",
+        "Avenida",
+        "Na chapa mais próxima, as diagonais de sombra deram lugar a nervuras contínuas. Compare as vagas e a faixa de céu sobre a cidade.",
+      ],
+      [
+        "p3",
+        "Pavilhão 3",
+        "Observe as três elevações baixas, a borda dos vãos, os peitoris e a variação de luz de cima a baixo nos vidros. O reflexo usa uma representação aproximada da arborização.",
+      ],
+      [
+        "brasil",
+        "Rua Brasil",
+        "O tom terroso acompanha a Calçada. O piso ganha juntas e sombra sob os bancos, com a madeira e a cobertura ocre ainda visíveis.",
+      ],
+      [
+        "portico",
+        "Pórtico a pé",
+        "A câmera está a 1,78 unidade do solo. Observe a textura da madeira, os globos e as aberturas entre as folhas.",
+      ],
+      ["banco", "Bancos", "Confira os encostos em X, a passagem de luz e o contato com o passeio."],
+      ["corredor", "Fachadas", "O ângulo rasante evidencia os caixilhos, a chapa e os recuos."],
+      [
+        "pavilhoes",
+        "Pavilhões",
+        "Compare o brilho das coberturas e a continuidade da avenida além do parque.",
+      ],
+      [
+        "divisa",
+        "Divisa",
+        "A câmera alta expõe os limites do relevo, a rótula e o desenho do bosque.",
+      ],
+      [
+        "arena",
+        "Atrás da Arena",
+        "Observe a faixa superior direita. A conferência de profundidade reduz os fragmentos soltos sobre o campo. O detalhe da fotografia aérea ainda limita a transição.",
+      ],
+      [
+        "sem-legenda",
+        "Sem números",
+        "Com a numeração e os percentuais desligados, use as fachadas, os caminhos e a vegetação para reconhecer os setores.",
+      ],
+      [
+        "comercial",
+        "Comercial",
+        "Com os indicadores ligados, verifique hachuras, números e vendas agrupadas. Os percentuais de 30% são dados de teste.",
+      ],
+      [
+        "movimento",
+        "Durante o gesto",
+        "Captura durante um arrasto real. O instante de captura pode variar entre execuções.",
+      ],
+      ...["100", "300", "1000"].map((t) => [
+        "repouso-" + t,
+        t + " ms de repouso",
+        "A resolução do buffer foi registrada junto com os tempos reais de solicitação e de conclusão da captura.",
+      ]),
+    ];
+    const $ = (s) => document.querySelector(s);
+    const stage = $("#stage"),
+      slider = $("input");
+    let generation = 0;
+    slider.oninput = () => stage.style.setProperty("--split", slider.value + "%");
+    function select(i) {
+      const id = ++generation;
+      const [name, title, caption] = views[i];
+      document
+        .querySelectorAll("button")
+        .forEach((el, k) => el.setAttribute("aria-pressed", String(i === k)));
+      $("h2").textContent = title;
+      $("figcaption p").textContent = caption;
+      stage.classList.add("busy");
+      $("#left").href = $("#old").src = "antes/" + name + ".webp";
+      $("#right").href = $("#new").src = "depois/" + name + ".webp";
+      Promise.all([$("#old").decode(), $("#new").decode()])
+        .then(() => {
+          if (id !== generation) return;
+          stage.style.aspectRatio = $("#new").naturalWidth + "/" + $("#new").naturalHeight;
+          stage.classList.remove("busy");
+        })
+        .catch(() => {
+          if (id === generation)
+            $("figcaption p").textContent = "Não foi possível carregar o par de imagens.";
+        });
+    }
+    views.forEach(([, title], i) => {
+      const el = document.createElement("button");
+      el.innerHTML = "<b>" + String(i + 1).padStart(2, "0") + "</b>" + title;
+      el.onclick = () => select(i);
+      $("nav").appendChild(el);
+    });
+    select(0);
+  </script>
+</html>

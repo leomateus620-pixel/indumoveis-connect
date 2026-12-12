@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useMatches, useRouterState } from "@tanstack/react-router";
-import { lazy, Suspense, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { useEdition } from "@/lib/api";
 import {
@@ -8,9 +8,31 @@ import {
 } from "@/features/pavilion-interior/connections";
 import { ParkSessionContext, type ParkSearch } from "@/features/commercial-map/parkSession";
 
-const ParkPage = lazy(() =>
-  import("@/features/commercial-map/ParkPage").then((m) => ({ default: m.ParkPage })),
-);
+type Page = typeof import("@/features/commercial-map/ParkPage").ParkPage;
+
+// Loading this chunk via a nested Suspense boundary after the auth fallback
+// holds back the SVG for another reveal interval on cold direct navigation.
+// Keep lazy loading (including direct interior entry) and route error handling.
+function ParkEntry(props: Parameters<Page>[0]) {
+  const [Page, setPage] = useState<Page>();
+  const [failure, setFailure] = useState<Error>();
+  useEffect(() => {
+    let active = true;
+    import("@/features/commercial-map/ParkPage").then(
+      (module) => {
+        if (active) setPage(() => module.ParkPage);
+      },
+      (error) => {
+        if (active) setFailure(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (failure) throw failure;
+  return Page ? <Page {...props} /> : <p role="status">Carregando mapa…</p>;
+}
 
 export const Route = createFileRoute("/_authenticated/mapa")({
   validateSearch: (
@@ -75,9 +97,7 @@ function MapSession({ userId, editionId }: { userId: string; editionId?: string 
       {(active || lastPark) && (
         <div hidden={!active} inert={!active} aria-hidden={!active || undefined}>
           <AppShell userId={userId}>
-            <Suspense fallback={<p role="status">Carregando mapa…</p>}>
-              <ParkPage userId={userId} active={active} search={active ? search : lastPark!} />
-            </Suspense>
+            <ParkEntry userId={userId} active={active} search={active ? search : lastPark!} />
           </AppShell>
         </div>
       )}

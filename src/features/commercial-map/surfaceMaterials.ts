@@ -53,7 +53,7 @@ export interface SurfaceMaterials {
   /** RGBA8 + full mip chain, shared maps counted once. No compressed-file estimate. */
   textureBytes: number;
   setQuality(tier: SurfaceQuality): void;
-  /** Presentation camera distance: fades surface relief before it can shimmer. */
+  /** Only the procedural fallback needs a global fade. Atlas relief is pixel filtered. */
   updateDetail(distance: number): void;
   setEnvironment(texture: THREE.Texture | null): void;
   /** Automatic software-only shader policy. Full maps remain owned for restore. */
@@ -62,6 +62,9 @@ export interface SurfaceMaterials {
     renderer: THREE.WebGLRenderer,
     options?: { fail?: boolean; resolution?: 512 | 1024; canCommit?: () => boolean },
   ): Promise<{
+    requestedWidth: number;
+    boundWidth: number;
+    peakBytes: number;
     loaded: boolean;
     textureBytes: number;
     source: "basis" | "procedural";
@@ -130,7 +133,10 @@ export function createSurfaceMaterials(
   let compressed = false;
   let atlasReady = false;
   let preparation: ReturnType<SurfaceMaterials["prepareCompressed"]> | null = null;
-  const controller = new AbortController();
+  let requestedWidth = 0,
+    boundWidth = 0,
+    peakBytes = 0;
+  const lifetime = new AbortController();
   if (options.maps !== false) {
     try {
       textures.push(surfaceMap("mineral", false));
@@ -163,7 +169,7 @@ export function createSurfaceMaterials(
     whitePaint: make("whitePaint", 0.87),
     paintedSheet: make("paintedSheet", 0.59),
     exposedMetal: make("exposedMetal", 0.43, 0.67),
-    glass: make("glass", 0.23),
+    glass: make("glass", 0.115),
     warmAccent: make("warmAccent", 0.84),
     masonryBrick: make("masonryBrick", 0.94),
     paintedMasonry: make("paintedMasonry", 0.91),
@@ -179,6 +185,65 @@ export function createSurfaceMaterials(
     materials[family].onBeforeCompile = (shader) => patchGroundVariation(shader, family);
     materials[family].customProgramCacheKey = () => `indumoveis-procedural-ground-v3-${family}`;
   }
+  // Offset only the receiver of upward sheet faces. The two-sided depth
+  // caster stays at the real eave, so the ground shadow and access edges stay put.
+  function bindSheetShadow() {
+    const sheet = materials.paintedSheet;
+    const compile = sheet.onBeforeCompile;
+    const key = sheet.customProgramCacheKey();
+    sheet.onBeforeCompile = (shader, renderer) => {
+      compile.call(sheet, shader, renderer);
+      const chunk = THREE.ShaderChunk.shadowmap_vertex.replace(
+        "directionalLightShadows[ i ].shadowNormalBias",
+        "(directionalLightShadows[ i ].shadowNormalBias + 0.29 * smoothstep(0.65,0.93,shadowWorldNormal.y))",
+      );
+      shader.vertexShader = shader.vertexShader.replace("#include <shadowmap_vertex>", chunk);
+    };
+    sheet.customProgramCacheKey = () => key + ":folded-metal-shadow-v1";
+  }
+  bindSheetShadow();
+  // The low transmittance behind the frame reads as a shaded interior. The
+  // outside reflection remains Three's angle-dependent specular PMREM term.
+  materials.glass.onBeforeCompile = (shader) => {
+    shader.uniforms.parkPaneLight = { value: options.skyRadiance ?? new THREE.Color(1, 1, 1) };
+    shader.vertexShader =
+      "varying vec3 pane;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\npane=(modelMatrix*vec4(position,1.)).xyz;",
+      );
+    shader.fragmentShader =
+      "uniform vec3 parkPaneLight; varying vec3 pane;\n" +
+      shader.fragmentShader
+        .replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+      float daylightInRoom = smoothstep(.35,3.6,pane.y);
+      diffuseColor.rgb *= mix(vec3(.22,.29,.34),vec3(.68,.78,.82),daylightInRoom);`,
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `
+        #ifdef USE_ENVMAP
+          // Local parallax on the shared probe. Intersect a virtual plane
+          // along the facade normal, without another camera or render pass.
+          if (dot(vViewPosition,vViewPosition) < 95.*95.) {
+          vec3 worldN=transformDirectionByInverseViewMatrix(normal,viewMatrix);
+          vec3 reflected=reflect(normalize(pane-cameraPosition),worldN);
+          vec3 hit=reflected*11.+vec3(pane.x, pane.y-1.7, pane.z);
+          vec2 tangent=vec2(-worldN.z,worldN.x);
+          float az=dot(hit.xz,tangent)*.16;
+          vec3 probe=normalize(vec3(cos(az),hit.y*.16,sin(az)));
+          vec3 treeLine=textureCubeUV(envMap,probe,.07).rgb;
+          float nearGlass=1.-smoothstep(45.,95.,length(vViewPosition));
+          float edge=1.-abs(dot(normalize(vViewPosition),normal));
+          outgoingLight+=nearGlass*(.105+.135*edge)*treeLine*parkPaneLight;
+          }
+        #endif
+        #include <opaque_fragment>`,
+        );
+  };
+  materials.glass.customProgramCacheKey = () => "park-fenestration-v1";
   function bindReflectionRadiance(material: THREE.MeshStandardMaterial) {
     const radiance = options.skyRadiance;
     if (!radiance || material === materials.grass) return;
@@ -278,7 +343,7 @@ export function createSurfaceMaterials(
     // The atlas normal already encodes corrugations. A large multiplier turns
     // them into dark blue stripes on curved and oblique roofs; retain a subtle
     // filtered relief without a new texture, shader or extra draw.
-    paintedSheet: 0.025,
+    paintedSheet: 0.038,
     exposedMetal: 0.075,
     warmAccent: 0.1,
     masonryBrick: 0.13,
@@ -295,7 +360,7 @@ export function createSurfaceMaterials(
     if (atlasReady)
       for (const [key, value] of Object.entries(normals))
         materials[key as SurfaceFamily].normalScale.setScalar(
-          value * (1 - fade) * (quality === "light" ? 0.55 : 1),
+          value * (quality === "light" ? 0.55 : 1),
         );
   }
   function setQuality(tier: SurfaceQuality) {
@@ -307,7 +372,7 @@ export function createSurfaceMaterials(
       whitePaint: 0.075,
       paintedSheet: 0.3,
       exposedMetal: 0.47,
-      glass: 0.64,
+      glass: tier === "light" ? 0.67 : 1.05,
       warmAccent: 0.09,
       masonryBrick: 0.045,
       paintedMasonry: 0.065,
@@ -340,10 +405,19 @@ export function createSurfaceMaterials(
       }
     },
     prepareCompressed(renderer, preparationOptions = {}) {
-      if (preparation) return preparation;
-      preparation = (async () => {
+      const width = preparationOptions.resolution ?? (quality === "detailed" ? 1024 : 512);
+      // One decoder per owner. Promotion is monotonic, so a stale 512 response
+      // cannot replace 1024, and returning to Detailed never re-downloads it.
+      if (preparation && requestedWidth >= width) return preparation;
+      requestedWidth = width;
+      const load = async () => {
+        const controller = new AbortController();
+        const signal = controller.signal;
         const result = (loaded: boolean, reason?: string) => ({
           loaded,
+          requestedWidth: width,
+          boundWidth,
+          peakBytes,
           textureBytes,
           source: atlasReady ? ("basis" as const) : ("procedural" as const),
           compressed,
@@ -351,31 +425,30 @@ export function createSurfaceMaterials(
         });
         if (disposed || options.maps === false)
           return result(false, disposed ? "disposed" : "maps-disabled");
-        const timeout = setTimeout(() => controller.abort(), 20_000);
+        const cancel = () => controller.abort();
+        lifetime.signal.addEventListener("abort", cancel, { once: true });
+        const timeout = setTimeout(cancel, 20_000);
         try {
           if (preparationOptions.fail) throw new Error("Laboratory surface atlas failure");
-          const atlas = await loadPbrAtlas(
-            renderer,
-            preparationOptions.resolution ?? (quality === "detailed" ? 1024 : 512),
-            controller.signal,
-          );
+          const atlas = await loadPbrAtlas(renderer, width, signal);
+          peakBytes = Math.max(peakBytes, textureBytes + atlas.textureBytes);
           if (preparationOptions.canCommit) {
             try {
               await new Promise<void>((resolve, reject) => {
                 let timer: ReturnType<typeof setTimeout>;
                 const finish = (error?: Error) => {
                   clearTimeout(timer);
-                  controller.signal.removeEventListener("abort", abort);
+                  signal.removeEventListener("abort", abort);
                   if (error) reject(error);
                   else resolve();
                 };
                 const abort = () => finish(new Error("surface-atlas-aborted"));
                 const check = () => {
-                  if (controller.signal.aborted) abort();
+                  if (signal.aborted) abort();
                   else if (preparationOptions.canCommit!()) finish();
                   else timer = setTimeout(check, 80);
                 };
-                controller.signal.addEventListener("abort", abort, { once: true });
+                signal.addEventListener("abort", abort, { once: true });
                 check();
               });
             } catch (error) {
@@ -383,9 +456,9 @@ export function createSurfaceMaterials(
               throw error;
             }
           }
-          if (disposed) {
+          if (disposed || signal.aborted || atlas.width !== width) {
             atlas.textures.forEach((texture) => texture.dispose());
-            return result(false, "disposed");
+            return result(false, disposed ? "disposed" : "invalid-atlas");
           }
           const families: Partial<Record<SurfaceFamily, AtlasFamily>> = {
             paintedWall: "mineral",
@@ -407,6 +480,7 @@ export function createSurfaceMaterials(
           for (const [family, cell] of Object.entries(families)) {
             const material = materials[family as SurfaceFamily];
             bindPbrAtlas(material, cell, atlas);
+            if (family === "paintedSheet") bindSheetShadow();
             if (family === "masonryBrick") applyMasonryFinish(material);
             if (family === "paintedMasonry") applyMasonryFinish(material, true);
             bindReflectionRadiance(material);
@@ -421,6 +495,7 @@ export function createSurfaceMaterials(
           textureBytes = atlas.textureBytes;
           compressed = atlas.compressed;
           atlasReady = true;
+          boundWidth = atlas.width;
           updateDetail(lastDistance);
           return result(true);
         } catch (error) {
@@ -429,15 +504,17 @@ export function createSurfaceMaterials(
             error instanceof Error ? error.message : "surface-atlas-preparation",
           );
         } finally {
+          lifetime.signal.removeEventListener("abort", cancel);
           clearTimeout(timeout);
         }
-      })();
+      };
+      preparation = preparation ? preparation.then(load) : load();
       return preparation;
     },
     dispose() {
       if (disposed) return;
       disposed = true;
-      controller.abort();
+      lifetime.abort();
       for (const material of Object.values(materials)) material.dispose();
       for (const texture of textures) texture.dispose();
     },
