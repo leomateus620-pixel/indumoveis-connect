@@ -1,0 +1,106 @@
+{
+  "workerBytes": 1493593,
+  "workerGzip": 625080,
+  "samples": [
+    {
+      "decode": 1.699999999254942,
+      "geometryMs": 436.7000000011176,
+      "exact": false,
+      "maxDelta": 1.4210854715202004e-14,
+      "nonNumeric": 0,
+      "maxPath": "park.urban.asphalt.472.1.1",
+      "matches": true,
+      "totalMs": 538.4000000003725,
+      "buffers": 4315770,
+      "times": {
+        "base": 16,
+        "details": 82.90000000037253,
+        "woodland": 245.40000000037253,
+        "cached": 0,
+        "urbanPavement": 14.799999998882413,
+        "lots": 17.5,
+        "city": 102
+      }
+    },
+    {
+      "decode": 1.099999999627471,
+      "geometryMs": 442.2000000011176,
+      "exact": false,
+      "maxDelta": 1.4210854715202004e-14,
+      "nonNumeric": 0,
+      "maxPath": "park.urban.asphalt.472.1.1",
+      "matches": true,
+      "totalMs": 531.4000000003725,
+      "buffers": 4315770,
+      "times": {
+        "base": 15.5,
+        "details": 82.60000000149012,
+        "woodland": 254.69999999925494,
+        "cached": 0,
+        "urbanPavement": 13.900000000372529,
+        "lots": 16.299999998882413,
+        "city": 89.60000000149012
+      }
+    },
+    {
+      "decode": 1.199999999254942,
+      "geometryMs": 428.40000000037253,
+      "exact": false,
+      "maxDelta": 1.4210854715202004e-14,
+      "nonNumeric": 0,
+      "maxPath": "park.urban.asphalt.472.1.1",
+      "matches": true,
+      "totalMs": 517.9000000003725,
+      "buffers": 4315770,
+      "times": {
+        "base": 14.799999998882413,
+        "details": 81.79999999888241,
+        "woodland": 245,
+        "cached": 0,
+        "urbanPavement": 13.800000000745058,
+        "lots": 17.59999999962747,
+        "city": 89.70000000111759
+      }
+    },
+    {
+      "decode": 1,
+      "geometryMs": 423.30000000074506,
+      "exact": false,
+      "maxDelta": 1.4210854715202004e-14,
+      "nonNumeric": 0,
+      "maxPath": "park.urban.asphalt.472.1.1",
+      "matches": true,
+      "totalMs": 517.0999999996275,
+      "buffers": 4315770,
+      "times": {
+        "base": 14.599999999627471,
+        "details": 78.79999999888241,
+        "woodland": 245.2000000011176,
+        "cached": 0,
+        "urbanPavement": 13.699999999254942,
+        "lots": 16.300000000745058,
+        "city": 94.29999999888241
+      }
+    },
+    {
+      "decode": 1.1000000014901161,
+      "geometryMs": 425.59999999962747,
+      "exact": false,
+      "maxDelta": 1.4210854715202004e-14,
+      "nonNumeric": 0,
+      "maxPath": "park.urban.asphalt.472.1.1",
+      "matches": true,
+      "totalMs": 515.2999999988824,
+      "buffers": 4315770,
+      "times": {
+        "base": 14.700000001117587,
+        "details": 80.90000000037253,
+        "woodland": 243.09999999962747,
+        "cached": 0,
+        "urbanPavement": 14.599999999627471,
+        "lots": 16.300000000745058,
+        "city": 90
+      }
+    }
+  ]
+}

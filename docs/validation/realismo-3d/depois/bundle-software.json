@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-12-12T20:10:37.365Z",
+  "kind": "static production artifacts; not observed network transfer",
+  "renderer": "MapRenderer--R0iSnUB.js",
+  "map": "mapa-BCwcF8r9.js",
+  "featureAssets": [
+    {
+      "file": "BufferGeometryUtils-C6zYh8-0.js",
+      "bytes": 4759,
+      "gzipBytes": 1392
+    },
+    {
+      "file": "MapRenderer--R0iSnUB.js",
+      "bytes": 847406,
+      "gzipBytes": 218405
+    },
+    {
+      "file": "OrbitControls-CKOLqWMz.js",
+      "bytes": 19878,
+      "gzipBytes": 4437
+    },
+    {
+      "file": "architectureOrientation-DVYidYDq.js",
+      "bytes": 39814,
+      "gzipBytes": 13606
+    },
+    {
+      "file": "commercialPresentation-BYhgheKP.js",
+      "bytes": 5847,
+      "gzipBytes": 2982
+    },
+    {
+      "file": "mapa-BCwcF8r9.js",
+      "bytes": 3163,
+      "gzipBytes": 1587
+    },
+    {
+      "file": "parkDetails-dU-PPd33.js",
+      "bytes": 10375,
+      "gzipBytes": 4347
+    },
+    {
+      "file": "parkSession-enp2B7w4.js",
+      "bytes": 105,
+      "gzipBytes": 115
+    },
+    {
+      "file": "pavement-CpftKEiP.js",
+      "bytes": 128672,
+      "gzipBytes": 47069
+    },
+    {
+      "file": "pavilionSalesProgress-DJIKqWE5.js",
+      "bytes": 46945,
+      "gzipBytes": 17986
+    },
+    {
+      "file": "sunShadows-eBLtZn47.js",
+      "bytes": 49497,
+      "gzipBytes": 19036
+    },
+    {
+      "file": "three.module-D0pSCSWm.js",
+      "bytes": 613020,
+      "gzipBytes": 153196
+    },
+    {
+      "file": "urbanLandscape-B80vItZt.js",
+      "bytes": 16115,
+      "gzipBytes": 7111
+    }
+  ],
+  "compressedBytes": 491269,
+  "budgetBytes": 3145728,
+  "financeStaticFiles": [
+    "financeiro-DPsc1FI9.js",
+    "jsx-runtime-XJQuzvpZ.js",
+    "button-D4hCru77.js",
+    "useNavigate-B9FXucuf.js",
+    "useSelector-CHU8u_Wj.js",
+    "api-DLR3qFrs.js",
+    "shared-Czj-UENl.js",
+    "link-BiQ-9537.js",
+    "dist-yrrT0W42.js",
+    "check-B-OC-00y.js",
+    "loader-circle-QXoJj-0t.js",
+    "ui-CjdI36Wh.js",
+    "chevron-right-BCWBA2kJ.js",
+    "input-BTMXFpag.js",
+    "x-BUOrz5L2.js",
+    "index-BPAuG4Mx.js",
+    "createMiddleware-HJ1mvvWM.js",
+    "not-found-DIgawKw1.js",
+    "invariant-CgFvOqN2.js",
+    "matchContext-BIE8S2yt.js",
+    "fileRoute-rzeUyT_u.js",
+    "lazyRouteComponent-D_vKJgbq.js",
+    "textarea-CBc0Ib_o.js",
+    "dist-BqXs68lR.js",
+    "dialog-BtQJGhCP.js",
+    "popover-DyfowkZo.js",
+    "sheet-oMB6KsNM.js",
+    "AttachedDocuments-o0no4idj.js",
+    "UploadDialog-q0DJG84W.js",
+    "auth-middleware-IJuTxPaN.js",
+    "external-link-B1A17cQD.js",
+    "history-us08aen6.js",
+    "plus-BbOhr7hZ.js",
+    "document-summary-D87dhFPK.js",
+    "types-BICF8mkz.js",
+    "use-unit-terms-CC4wlKCl.js",
+    "terminology-D3tQ10Bh.js",
+    "tabs-E1ctqze2.js",
+    "journey-C1hNQu8H.js"
+  ],
+  "documentsStaticFiles": [
+    "documentos-DHLIStkB.js",
+    "jsx-runtime-XJQuzvpZ.js",
+    "button-D4hCru77.js",
+    "useNavigate-B9FXucuf.js",
+    "useSelector-CHU8u_Wj.js",
+    "api-DLR3qFrs.js",
+    "shared-Czj-UENl.js",
+    "link-BiQ-9537.js",
+    "dist-yrrT0W42.js",
+    "check-B-OC-00y.js",
+    "loader-circle-QXoJj-0t.js",
+    "ui-CjdI36Wh.js",
+    "chevron-right-BCWBA2kJ.js",
+    "input-BTMXFpag.js",
+    "x-BUOrz5L2.js",
+    "index-BPAuG4Mx.js",
+    "createMiddleware-HJ1mvvWM.js",
+    "not-found-DIgawKw1.js",
+    "invariant-CgFvOqN2.js",
+    "matchContext-BIE8S2yt.js",
+    "fileRoute-rzeUyT_u.js",
+    "lazyRouteComponent-D_vKJgbq.js",
+    "textarea-CBc0Ib_o.js",
+    "dist-BqXs68lR.js",
+    "dialog-BtQJGhCP.js",
+    "popover-DyfowkZo.js",
+    "chevron-left-DKoyTraW.js",
+    "UploadDialog-q0DJG84W.js",
+    "auth-middleware-IJuTxPaN.js",
+    "external-link-B1A17cQD.js",
+    "history-us08aen6.js",
+    "plus-BbOhr7hZ.js",
+    "document-summary-D87dhFPK.js",
+    "types-BICF8mkz.js",
+    "use-unit-terms-CC4wlKCl.js",
+    "terminology-D3tQ10Bh.js",
+    "tabs-E1ctqze2.js",
+    "sheet-oMB6KsNM.js"
+  ],
+  "engineIsolated": true
+}

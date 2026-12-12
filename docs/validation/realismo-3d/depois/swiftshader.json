@@ -1,0 +1,122 @@
+{
+  "map": "depois",
+  "warnings": [
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+  ],
+  "initial": {
+    "rep": "2d",
+    "ctx": {
+      "created": 1,
+      "active": 0
+    },
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "marks": [
+      [
+        "indumoveis:2d-interactive",
+        171
+      ],
+      [
+        "indumoveis:geometry-available",
+        173
+      ],
+      [
+        "indumoveis:renderer-chunk",
+        192
+      ],
+      [
+        "indumoveis-map:renderer-start",
+        193
+      ],
+      [
+        "indumoveis-map:essential-prepared",
+        1246
+      ],
+      [
+        "indumoveis-map:first-valid-draw",
+        5083
+      ],
+      [
+        "indumoveis-map:renderer-disposed",
+        5126
+      ]
+    ]
+  },
+  "retry": {
+    "rep": "ready",
+    "ctx": {
+      "created": 2,
+      "active": 1
+    },
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "marks": [
+      [
+        "indumoveis:2d-interactive",
+        171
+      ],
+      [
+        "indumoveis:geometry-available",
+        173
+      ],
+      [
+        "indumoveis:renderer-chunk",
+        192
+      ],
+      [
+        "indumoveis-map:renderer-start",
+        193
+      ],
+      [
+        "indumoveis-map:essential-prepared",
+        1246
+      ],
+      [
+        "indumoveis-map:first-valid-draw",
+        5083
+      ],
+      [
+        "indumoveis-map:renderer-disposed",
+        5126
+      ],
+      [
+        "indumoveis:geometry-available",
+        7511
+      ],
+      [
+        "indumoveis:renderer-chunk",
+        7527
+      ],
+      [
+        "indumoveis-map:renderer-start",
+        7527
+      ],
+      [
+        "indumoveis-map:essential-prepared",
+        7908
+      ],
+      [
+        "indumoveis-map:first-valid-draw",
+        9636
+      ],
+      [
+        "indumoveis-map:controls-ready",
+        9641
+      ],
+      [
+        "indumoveis:3d-interactive",
+        9641
+      ],
+      [
+        "indumoveis-map:landscape-compact",
+        10344
+      ],
+      [
+        "indumoveis-map:landscape-final",
+        10344
+      ],
+      [
+        "indumoveis-map:scene-drawn",
+        12969
+      ]
+    ]
+  }
+}

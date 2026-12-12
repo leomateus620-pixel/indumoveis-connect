@@ -1,0 +1,38 @@
+{
+  "phase": "after",
+  "conditions": {
+    "os": "darwin 25.6.0",
+    "cpu": "Apple M5",
+    "logicalCores": 10,
+    "systemMemoryGiB": 16,
+    "renderer": "host GPU requested; inspect renderer evidence",
+    "authAndData": "Local intercepted fixtures, active edition, zero persisted commercial spaces. No production session or database mutation.",
+    "physicalDevices": "Automated local host browser; no physical Android/iPhone or manual touch/trackpad validation",
+    "rendererAssets": [
+      "/assets/MapRenderer-MRbQG_aS.js"
+    ],
+    "optionalContextAssets": [
+      "/assets/urbanContext-ClRyp4qG.js"
+    ],
+    "usabilityParticipants": "None; scripted objective journeys only",
+    "httpCache": "Disabled by Playwright request routing; warm means SPA/module reentry in the same document, not a cached HTTP load",
+    "browser": "158.0.8127.108"
+  },
+  "entries": [
+    {
+      "changes": [
+        {
+          "state": "1318×704 detail/detail balanced",
+          "atMs": 1172
+        },
+        {
+          "state": "1186×633 detail/detail balanced",
+          "atMs": 9107
+        }
+      ],
+      "statesDuringOrbit": 1,
+      "finalLevel": "detail"
+    }
+  ],
+  "errors": []
+}

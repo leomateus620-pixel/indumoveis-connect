@@ -1,0 +1,94 @@
+[
+  {
+    "pref": "low-power",
+    "cache": "cold",
+    "renderer": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "gpuTimerQueryAvailable": true,
+      "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+    },
+    "buffer": [
+      1464,
+      898
+    ],
+    "gpu50": 9.834833,
+    "cpu50": 0.900000000372529,
+    "interval95": 17.59999999962747,
+    "interval99": 17.700000001117587,
+    "gesture95": 31.699999999254942,
+    "full": 1326.800000000745
+  },
+  {
+    "pref": "low-power",
+    "cache": "warm",
+    "renderer": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "gpuTimerQueryAvailable": true,
+      "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+    },
+    "buffer": [
+      1464,
+      898
+    ],
+    "gpu50": 7.753458,
+    "cpu50": 1.300000000745058,
+    "interval95": 17.5,
+    "interval99": 17.59999999962747,
+    "gesture95": 31.40000000037253,
+    "full": 1394.699999999255
+  },
+  {
+    "pref": "high-performance",
+    "cache": "cold",
+    "renderer": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "gpuTimerQueryAvailable": true,
+      "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+    },
+    "buffer": [
+      1464,
+      898
+    ],
+    "gpu50": 6.01,
+    "cpu50": 1.3999999985098839,
+    "interval95": 17,
+    "interval99": 17.09999999962747,
+    "gesture95": 31.299999998882413,
+    "full": 1211.7999999988824
+  },
+  {
+    "pref": "high-performance",
+    "cache": "warm",
+    "renderer": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "gpuTimerQueryAvailable": true,
+      "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+    },
+    "buffer": [
+      1464,
+      898
+    ],
+    "gpu50": 6.129125,
+    "cpu50": 1.400000000372529,
+    "interval95": 16.90000000037253,
+    "interval99": 17.09999999962747,
+    "gesture95": 31.40000000037253,
+    "full": 1145.4000000003725
+  }
+]

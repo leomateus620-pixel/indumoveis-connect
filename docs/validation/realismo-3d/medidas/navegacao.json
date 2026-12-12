@@ -1,0 +1,1244 @@
+{
+  "kind": "local production build with intercepted fixtures; simulated touch, not physical-device or performance certification",
+  "findings": [
+    {
+      "name": "primary-orbit-help-closed",
+      "before": {
+        "position": [
+          21.048993091403574,
+          226.1104654261077,
+          194.2509573660785
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.6096180191001339,
+        "azimuth": -0.49098454725863055,
+        "distance": 275.7892748681216,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 212,
+        "triangles": 535341,
+        "geometries": 133,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          17.724054290046425,
+          256.14178411344284,
+          121.34766636731909
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.37974538591063717,
+        "azimuth": -0.8645275761915637,
+        "distance": 275.78927486812154,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 210,
+        "triangles": 535230,
+        "geometries": 133,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "secondary-pan",
+      "before": {
+        "position": [
+          17.724054290046425,
+          256.14178411344284,
+          121.34766636731909
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.37974538591063717,
+        "azimuth": -0.8645275761915637,
+        "distance": 275.78927486812154,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 210,
+        "triangles": 535230,
+        "geometries": 133,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          14.831651819617562,
+          256.14178411344284,
+          102.78969665038056
+        ],
+        "target": [
+          92.60759752957107,
+          36.442030283061534
+        ],
+        "polar": 0.3797453859106364,
+        "azimuth": -0.8645275761915635,
+        "distance": 275.7892748681215,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 206,
+        "triangles": 529274,
+        "geometries": 133,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "shift-primary-pan",
+      "before": {
+        "position": [
+          14.831651819617562,
+          256.14178411344284,
+          102.78969665038056
+        ],
+        "target": [
+          92.60759752957107,
+          36.442030283061534
+        ],
+        "polar": 0.3797453859106364,
+        "azimuth": -0.8645275761915635,
+        "distance": 275.7892748681215,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 206,
+        "triangles": 529274,
+        "geometries": 133,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          11.939249349188628,
+          256.14178411344284,
+          84.23172693344209
+        ],
+        "target": [
+          89.71519505914213,
+          17.88406056612307
+        ],
+        "polar": 0.3797453859106364,
+        "azimuth": -0.8645275761915637,
+        "distance": 275.7892748681215,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 198,
+        "triangles": 512545,
+        "geometries": 133,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "top-primary-orbit-help-closed",
+      "before": {
+        "position": [
+          89.71519505914213,
+          275.37308757713583,
+          33.02958038286585
+        ],
+        "target": [
+          89.71519505914213,
+          17.88406056612307
+        ],
+        "polar": 0.05494464210656251,
+        "azimuth": 0,
+        "distance": 275.7892748681215,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 215,
+        "triangles": 535089,
+        "geometries": 138,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          54.09647029332129,
+          250.8565884296717,
+          126.79688175705203
+        ],
+        "target": [
+          89.71519505914213,
+          17.88406056612307
+        ],
+        "polar": 0.42848767103949525,
+        "azimuth": -0.3160748706355582,
+        "distance": 275.7892748681215,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 203,
+        "triangles": 524489,
+        "geometries": 138,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "cursor-wheel-single-owner",
+      "before": {
+        "position": [
+          78,
+          120,
+          135
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 0.5982375423150978,
+        "azimuth": -0.2093853929534955,
+        "distance": 145.2205219657332,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 195,
+        "triangles": 515586,
+        "geometries": 138,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          66.77509495940102,
+          165.25533172031487,
+          166.10563977135365
+        ],
+        "target": [
+          90.18626695311227,
+          55.935418624477116
+        ],
+        "polar": 0.5982375423150976,
+        "azimuth": -0.20938539295349537,
+        "distance": 199.98721275037093,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 211,
+        "triangles": 534777,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "delivered": {
+        "x": 796,
+        "y": 413
+      },
+      "anchorError": 8.526512829121202e-14
+    },
+    {
+      "name": "wheel-equivalent-deltaModes-first-response",
+      "samples": [
+        {
+          "deltaMode": 0,
+          "deltaY": 100,
+          "first32ms": {
+            "position": [
+              69.28561253017637,
+              155.13370440639193,
+              159.14867622344426
+            ],
+            "target": [
+              91.26288732108188,
+              55.726206619182946
+            ],
+            "polar": 0.5982375423150978,
+            "azimuth": -0.20938539295349531,
+            "distance": 187.73831273645,
+            "cameraState": "transition",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 210,
+            "triangles": 534277,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "before": {
+            "position": [
+              78,
+              120,
+              135
+            ],
+            "target": [
+              95,
+              55
+            ],
+            "polar": 0.5982375423150978,
+            "azimuth": -0.2093853929534955,
+            "distance": 145.2205219657332,
+            "cameraState": "idle",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 196,
+            "triangles": 515610,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "after": {
+            "position": [
+              66.77509495940102,
+              165.25533172031487,
+              166.10563977135365
+            ],
+            "target": [
+              90.18626695311227,
+              55.935418624477116
+            ],
+            "polar": 0.5982375423150976,
+            "azimuth": -0.20938539295349537,
+            "distance": 199.98721275037093,
+            "cameraState": "idle",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 211,
+            "triangles": 534777,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "dispatchedAt": 7552.0999999996275
+        },
+        {
+          "deltaMode": 1,
+          "deltaY": 6.25,
+          "first32ms": {
+            "position": [
+              68.2367281260432,
+              159.36248063867424,
+              162.05526833435766
+            ],
+            "target": [
+              90.81307954985539,
+              55.81361457524146
+            ],
+            "polar": 0.5982375423150976,
+            "azimuth": -0.20938539295349543,
+            "distance": 192.8558551675194,
+            "cameraState": "transition",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 210,
+            "triangles": 534273,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "before": {
+            "position": [
+              78,
+              120,
+              135
+            ],
+            "target": [
+              95,
+              55
+            ],
+            "polar": 0.5982375423150978,
+            "azimuth": -0.2093853929534955,
+            "distance": 145.2205219657332,
+            "cameraState": "idle",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 196,
+            "triangles": 515610,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "after": {
+            "position": [
+              66.77509495940102,
+              165.25533172031487,
+              166.10563977135365
+            ],
+            "target": [
+              90.18626695311227,
+              55.935418624477116
+            ],
+            "polar": 0.5982375423150976,
+            "azimuth": -0.20938539295349537,
+            "distance": 199.98721275037093,
+            "cameraState": "idle",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 211,
+            "triangles": 534777,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "dispatchedAt": 8793.900000000373
+        },
+        {
+          "deltaMode": 2,
+          "deltaY": 0.1524390243902439,
+          "first32ms": {
+            "position": [
+              68.85788139591705,
+              156.85818352652706,
+              160.3339736075326
+            ],
+            "target": [
+              91.07945739550836,
+              55.76185125651465
+            ],
+            "polar": 0.5982375423150975,
+            "azimuth": -0.20938539295349537,
+            "distance": 189.8252273859919,
+            "cameraState": "transition",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 210,
+            "triangles": 534275,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "before": {
+            "position": [
+              78,
+              120,
+              135
+            ],
+            "target": [
+              95,
+              55
+            ],
+            "polar": 0.5982375423150978,
+            "azimuth": -0.2093853929534955,
+            "distance": 145.2205219657332,
+            "cameraState": "idle",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 196,
+            "triangles": 515610,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "after": {
+            "position": [
+              66.77509495940102,
+              165.25533172031487,
+              166.10563977135365
+            ],
+            "target": [
+              90.18626695311227,
+              55.935418624477116
+            ],
+            "polar": 0.5982375423150976,
+            "azimuth": -0.20938539295349537,
+            "distance": 199.98721275037093,
+            "cameraState": "idle",
+            "selectedId": null,
+            "contexts": 1,
+            "draws": 211,
+            "triangles": 534777,
+            "geometries": 139,
+            "textures": 31,
+            "optionalFailures": []
+          },
+          "dispatchedAt": 10032.400000000373
+        }
+      ]
+    },
+    {
+      "name": "precision-trackpad-stream-no-tail",
+      "before": {
+        "position": [
+          78,
+          120,
+          135
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 0.5982375423150978,
+        "azimuth": -0.2093853929534955,
+        "distance": 145.2205219657332,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 196,
+        "triangles": 515610,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "end": {
+        "position": [
+          85.66168717149114,
+          89.11045632644289,
+          113.76849021570973
+        ],
+        "target": [
+          98.28566848440389,
+          54.36151933141446
+        ],
+        "polar": 0.5982375423150981,
+        "azimuth": -0.20938539295349545,
+        "distance": 107.83889150275591,
+        "cameraState": "transition",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 155,
+        "triangles": 418536,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "settled": {
+        "position": [
+          86.15095398647455,
+          87.13788444884297,
+          112.41266963247043
+        ],
+        "target": [
+          98.4954876167273,
+          54.32074666657509
+        ],
+        "polar": 0.5982375423150981,
+        "azimuth": -0.20938539295349543,
+        "distance": 105.45174218875603,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 155,
+        "triangles": 418536,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "later": {
+        "position": [
+          86.15095398647455,
+          87.13788444884297,
+          112.41266963247043
+        ],
+        "target": [
+          98.4954876167273,
+          54.32074666657509
+        ],
+        "polar": 0.5982375423150981,
+        "azimuth": -0.20938539295349543,
+        "distance": 105.45174218875603,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 155,
+        "triangles": 418536,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "rapid-wheel-and-trackpad-direction-reversal",
+      "samples": [
+        {
+          "firstDelta": -100,
+          "reverseDelta": 5,
+          "beforeReversal": 132.4945124371005,
+          "afterReversal": 133.1783403760227
+        },
+        {
+          "firstDelta": 100,
+          "reverseDelta": -5,
+          "beforeReversal": 162.74586301681728,
+          "afterReversal": 161.26270344400882
+        },
+        {
+          "firstDelta": -20,
+          "reverseDelta": 0.5,
+          "beforeReversal": 142.33957914096092,
+          "afterReversal": 142.4737147794521
+        },
+        {
+          "firstDelta": 20,
+          "reverseDelta": -0.5,
+          "beforeReversal": 148.29187321248943,
+          "afterReversal": 148.1523517617267
+        }
+      ]
+    },
+    {
+      "name": "zoom-buttons-immediate-reversal",
+      "beforeReversal": 145.2205219657332,
+      "afterReversal": 145.49494266608892
+    },
+    {
+      "name": "horizon-stable-target",
+      "before": {
+        "position": [
+          95,
+          25.000000000000007,
+          165
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 1.3473197256542635,
+        "azimuth": 0,
+        "distance": 112.80514172678478,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 168,
+        "triangles": 431723,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          95,
+          18.153725926842277,
+          134.876394078106
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 1.3473197256542635,
+        "azimuth": 0,
+        "distance": 81.91334504186598,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 129,
+        "triangles": 374916,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "A-B-Escape-return",
+      "before": {
+        "position": [
+          95,
+          81.78973148515733,
+          59.49843523168375
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 0.05494464210656251,
+        "azimuth": 0,
+        "distance": 81.91334504186598,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 116,
+        "triangles": 364169,
+        "geometries": 139,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "A": {
+        "position": [
+          73.55227500000001,
+          15.823945517828442,
+          61.07860200348061
+        ],
+        "target": [
+          73.55227500000001,
+          60.208285
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 15.847861162874638,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 61,
+        "triangles": 323514,
+        "geometries": 146,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "B": {
+        "position": [
+          89.03436131021101,
+          44.82215228014131,
+          82.13602881362387
+        ],
+        "target": [
+          89.03436131021101,
+          79.67081043821604
+        ],
+        "polar": 0.05494464210656251,
+        "azimuth": 0,
+        "distance": 44.88989459402445,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:pavilion:12",
+        "contexts": 1,
+        "draws": 74,
+        "triangles": 309936,
+        "geometries": 146,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "pavilionContext": {
+        "left": 168.267165846181,
+        "right": 756.267165846181,
+        "span": 588,
+        "freeWidth": 950,
+        "fraction": 0.6189473684210526
+      },
+      "after": {
+        "position": [
+          95,
+          81.78973148515733,
+          59.49843523168375
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 0.05494464210656251,
+        "azimuth": 0,
+        "distance": 81.91334504186598,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 116,
+        "triangles": 364175,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "close-button-return",
+      "after": {
+        "position": [
+          95,
+          81.78973148515733,
+          59.49843523168375
+        ],
+        "target": [
+          95,
+          55
+        ],
+        "polar": 0.05494464210656251,
+        "azimuth": 0,
+        "distance": 81.91334504186598,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 116,
+        "triangles": 364177,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "repeat-selection-and-hover-leave",
+      "before": {
+        "position": [
+          73.55227500000001,
+          15.823945517828442,
+          61.07860200348061
+        ],
+        "target": [
+          73.55227500000001,
+          60.208285
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 15.847861162874638,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 61,
+        "triangles": 323514,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "after": {
+        "position": [
+          73.55227500000001,
+          15.823945517828442,
+          61.07860200348061
+        ],
+        "target": [
+          73.55227500000001,
+          60.208285
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 15.847861162874638,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 61,
+        "triangles": 323514,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "manual-cancels-live-focus",
+      "after": {
+        "position": [
+          73.55227500000001,
+          15.823945517828442,
+          61.07860200348061
+        ],
+        "target": [
+          73.55227500000001,
+          60.208285
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 15.847861162874638,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 61,
+        "triangles": 323514,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "later": {
+        "position": [
+          73.55227500000001,
+          15.823945517828442,
+          61.07860200348061
+        ],
+        "target": [
+          73.55227500000001,
+          60.208285
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 15.847861162874638,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 61,
+        "triangles": 323514,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "wheel-cancels-live-focus",
+      "after": {
+        "position": [
+          93.83950534014264,
+          58.19056154589289,
+          59.50549737514112
+        ],
+        "target": [
+          93.83950534014264,
+          56.30501649011683
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 58.278508310712226,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 95,
+        "triangles": 346407,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "later": {
+        "position": [
+          93.83950534014264,
+          58.19056154589289,
+          59.50549737514112
+        ],
+        "target": [
+          93.83950534014264,
+          56.30501649011683
+        ],
+        "polar": 0.05494464210656454,
+        "azimuth": 0,
+        "distance": 58.278508310712226,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 95,
+        "triangles": 346407,
+        "geometries": 149,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "touch-and-panel-390x844",
+      "before": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.6096180191001341,
+        "azimuth": -0.4909845472586305,
+        "distance": 635.7597251512359,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 214,
+        "triangles": 535049,
+        "geometries": 137,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "one": {
+        "position": [
+          -85.06409756516832,
+          521.2382802843233,
+          359.32436520381856
+        ],
+        "target": [
+          86.56314106503568,
+          38.31786332139994
+        ],
+        "polar": 0.6096180191001341,
+        "azimuth": -0.4909845472586305,
+        "distance": 635.7597251512359,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 214,
+        "triangles": 535049,
+        "geometries": 137,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "two": {
+        "position": [
+          37.54380744502254,
+          308.0149950917472,
+          166.54454750271574
+        ],
+        "target": [
+          85.18335058544241,
+          25.548590226136497
+        ],
+        "polar": 0.45010132582900225,
+        "azimuth": -0.32583586984400337,
+        "distance": 342.0856957552244,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 147,
+        "triangles": 401183,
+        "geometries": 137,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "nativeTap": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.6096180191001341,
+        "azimuth": -0.4909845472586305,
+        "distance": 635.7597251512359,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 215,
+        "triangles": 535075,
+        "geometries": 138,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "tapPoint": {
+        "x": 167.25286037897317,
+        "y": 374.42507116659624
+      },
+      "pavilion": {
+        "position": [
+          41.49316483204091,
+          101.76202278079545,
+          154.13545702789628
+        ],
+        "target": [
+          75.00017233303454,
+          91.46494299826009
+        ],
+        "polar": 0.6096180191001339,
+        "azimuth": -0.4909845472586306,
+        "distance": 124.12019239773036,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:pavilion:12",
+        "contexts": 1,
+        "draws": 103,
+        "triangles": 359476,
+        "geometries": 138,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "restored": {
+        "position": [
+          -76.127238630204,
+          521.2382802843233,
+          376.0065018824186
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.6096180191001341,
+        "azimuth": -0.4909845472586305,
+        "distance": 635.7597251512359,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 214,
+        "triangles": 535049,
+        "geometries": 138,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    },
+    {
+      "name": "touch-and-panel-844x390",
+      "before": {
+        "position": [
+          17.20999291425612,
+          237.7696511492963,
+          201.4313095492617
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.6096180191001339,
+        "azimuth": -0.49098454725863055,
+        "distance": 290.0101043644093,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 216,
+        "triangles": 536241,
+        "geometries": 137,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "one": {
+        "position": [
+          5.875265642430151,
+          237.7696511492963,
+          180.27315197518658
+        ],
+        "target": [
+          84.16527272817403,
+          33.84184242592487
+        ],
+        "polar": 0.6096180191001339,
+        "azimuth": -0.49098454725863055,
+        "distance": 290.0101043644093,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 211,
+        "triangles": 535246,
+        "geometries": 137,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "two": {
+        "position": [
+          77.36147664436656,
+          159.22579033684016,
+          35.44094016122054
+        ],
+        "target": [
+          85.90598606981243,
+          10.152257556761931
+        ],
+        "polar": 0.1660990562403978,
+        "azimuth": -0.32583586984400353,
+        "distance": 161.447757548942,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 152,
+        "triangles": 466552,
+        "geometries": 137,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "nativeTap": {
+        "position": [
+          75.48308754009965,
+          13.663076919620213,
+          72.06036516238713
+        ],
+        "target": [
+          79.9819055502185,
+          63.64590925457226
+        ],
+        "polar": 0.6096180191001336,
+        "azimuth": -0.49098454725863133,
+        "distance": 16.664996328358097,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:external:lot:01",
+        "contexts": 1,
+        "draws": 74,
+        "triangles": 353947,
+        "geometries": 143,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "tapPoint": {
+        "x": 363.7540160469918,
+        "y": 143.47472097984308
+      },
+      "pavilion": {
+        "position": [
+          88.37637411421186,
+          50.06105849118413,
+          122.18256231150468
+        ],
+        "target": [
+          104.8598933735042,
+          91.35227628949502
+        ],
+        "polar": 0.6096180191001334,
+        "azimuth": -0.490984547258632,
+        "distance": 61.05999116138279,
+        "cameraState": "idle",
+        "selectedId": "indumoveis:pavilion:12",
+        "contexts": 1,
+        "draws": 143,
+        "triangles": 429373,
+        "geometries": 144,
+        "textures": 31,
+        "optionalFailures": []
+      },
+      "restored": {
+        "position": [
+          17.20999291425612,
+          237.7696511492963,
+          201.4313095492617
+        ],
+        "target": [
+          95.5,
+          55
+        ],
+        "polar": 0.6096180191001339,
+        "azimuth": -0.49098454725863055,
+        "distance": 290.0101043644093,
+        "cameraState": "idle",
+        "selectedId": null,
+        "contexts": 1,
+        "draws": 216,
+        "triangles": 536241,
+        "geometries": 144,
+        "textures": 31,
+        "optionalFailures": []
+      }
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:4320/mapa?mapDiagnostics=1",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ]
+}

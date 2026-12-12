@@ -1,0 +1,152 @@
+{
+  "terrain": {
+    "summary": {
+      "passed": 2,
+      "failed": 0
+    },
+    "generatedAt": "2026-12-12T19:56:10.190Z",
+    "errors": [],
+    "names": [
+      "available desktop GPU gestures selection fullscreen three warm reentries",
+      "early gesture optional preparation light idle stable sun"
+    ],
+    "renderer": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+    },
+    "reentries": [
+      {
+        "iteration": 1,
+        "usefulMs": 66.31520799999998,
+        "ready3DMs": 359.4667499999996,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytes": 28120441,
+        "contexts": {
+          "created": 2,
+          "active": 1
+        }
+      },
+      {
+        "iteration": 2,
+        "usefulMs": 60.57995800000026,
+        "ready3DMs": 354.672958000001,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytes": 28120441,
+        "contexts": {
+          "created": 3,
+          "active": 1
+        }
+      },
+      {
+        "iteration": 3,
+        "usefulMs": 204.9696669999994,
+        "ready3DMs": 424.5020420000001,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytes": 28120441,
+        "contexts": {
+          "created": 4,
+          "active": 1
+        }
+      }
+    ],
+    "frames": [
+      182,
+      182
+    ],
+    "sun": [
+      [
+        -0.5,
+        0.7071067811865476,
+        0.5
+      ],
+      [
+        -0.5,
+        0.7071067811865476,
+        0.5
+      ]
+    ],
+    "environmentPreparations": 1
+  },
+  "realism": {
+    "summary": {
+      "passed": 2,
+      "failed": 0
+    },
+    "generatedAt": "2026-12-12T19:55:51.934Z",
+    "errors": [],
+    "names": [
+      "available desktop GPU gestures selection fullscreen three warm reentries",
+      "early gesture optional preparation light idle stable sun"
+    ],
+    "renderer": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "unmaskedVendor": "Google Inc. (Apple)",
+      "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "gpuTimerQueryAvailable": true,
+      "gpuMemoryMeasurement": "unavailable through WebGL; resource bytes are estimates"
+    },
+    "reentries": [
+      {
+        "iteration": 1,
+        "usefulMs": 187.46387499999946,
+        "ready3DMs": 374.75424999999996,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytes": 28120441,
+        "contexts": {
+          "created": 2,
+          "active": 1
+        }
+      },
+      {
+        "iteration": 2,
+        "usefulMs": 172.78179199999977,
+        "ready3DMs": 351.64891700000044,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytes": 28120441,
+        "contexts": {
+          "created": 3,
+          "active": 1
+        }
+      },
+      {
+        "iteration": 3,
+        "usefulMs": 174.19845800000076,
+        "ready3DMs": 354.16100000000006,
+        "textures": 31,
+        "geometries": 133,
+        "textureBytes": 28120441,
+        "contexts": {
+          "created": 4,
+          "active": 1
+        }
+      }
+    ],
+    "frames": [
+      193,
+      193
+    ],
+    "sun": [
+      [
+        -0.5,
+        0.7071067811865476,
+        0.5
+      ],
+      [
+        -0.5,
+        0.7071067811865476,
+        0.5
+      ]
+    ],
+    "environmentPreparations": 1
+  }
+}
