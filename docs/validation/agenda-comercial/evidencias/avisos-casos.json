@@ -1,0 +1,10 @@
+[
+  "Chave simultânea, principal repetido e lista regravada sem reinclusão",
+  "Inclusão retida após remoção, cancelamento ou conclusão. Mudança só para B",
+  "Revogação durante a fila e token UNREGISTERED terminal",
+  "Aparelho transferido, autor incluído no lembrete, remoção e estados fechados respeitados",
+  "Leitura revogada antes do envio e RPC de serviço inacessível ao usuário",
+  "Mudança antes da janela, na fila e depois do primeiro aceite, um lembrete por início e dispositivo",
+  "Dia inteiro segue a janela de 60 min antes da meia-noite. Sem data não gera lembrete",
+  "Nenhum dispositivo em espera ou em processamento"
+]

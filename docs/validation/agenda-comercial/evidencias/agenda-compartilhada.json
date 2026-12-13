@@ -1,0 +1,213 @@
+{
+  "clock": "13/12/2026 16h, America/Sao_Paulo",
+  "provider": "FCM e Google simulados",
+  "steps": [
+    {
+      "name": "Cadastro confirmado só para o perfil B. Outra conta não reconhece o dispositivo"
+    },
+    {
+      "name": "Uma atividade persistida, dois responsáveis, versão 1",
+      "id": "3a1d9346-3f21-4048-abde-a1c71a5ebe40",
+      "start": "2026-12-14T12:00:00.000Z",
+      "end": "2026-12-14T13:00:00.000Z",
+      "dueMatches": true,
+      "primary": "A",
+      "participant": "B"
+    },
+    {
+      "name": "Fila de inclusão exclusiva de B",
+      "google": 1
+    },
+    {
+      "name": "B encontrou ao refocar, abriu por teclado e recarregou o mesmo ID"
+    },
+    {
+      "name": "C sem papel, rota bloqueada e RLS sem linhas"
+    },
+    {
+      "name": "Dois workers de inclusão, um aceite e uma falha transitória",
+      "first": [
+        {
+          "push": {
+            "events": 0,
+            "queued": 0,
+            "failed": 0,
+            "accepted": 0,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "reminders": {
+            "reminders": 0,
+            "accepted": 0,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "google": {
+            "items": 1,
+            "done": 1
+          }
+        },
+        {
+          "push": {
+            "events": 1,
+            "queued": 1,
+            "failed": 0,
+            "accepted": 1,
+            "retry": 1,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "reminders": {
+            "reminders": 0,
+            "accepted": 0,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "google": {
+            "items": 0,
+            "done": 0
+          }
+        }
+      ],
+      "google": [
+        {
+          "method": "GET"
+        },
+        {
+          "method": "POST",
+          "event": "3a1d9346-3f21-4048-abde-a1c71a5ebe40"
+        },
+        {
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "name": "Repetição somente para o dispositivo que falhou"
+    },
+    {
+      "name": "07h59 sem lembretes"
+    },
+    {
+      "name": "08h00 elegível, queda após reserva e antes do envio",
+      "recipients": 2,
+      "devices": 3,
+      "sent": [
+        {
+          "push": {
+            "events": 0,
+            "queued": 0,
+            "failed": 0,
+            "accepted": 0,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "reminders": {
+            "reminders": 0,
+            "accepted": 0,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "google": {
+            "items": 0,
+            "done": 0
+          }
+        },
+        {
+          "push": {
+            "events": 0,
+            "queued": 0,
+            "failed": 0,
+            "accepted": 0,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "reminders": {
+            "reminders": 0,
+            "accepted": 2,
+            "retry": 0,
+            "terminal": 0,
+            "skipped": 0,
+            "unconfirmed": 0
+          },
+          "google": {
+            "items": 0,
+            "done": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "08h03 retomada, concessão antiga recusada e sucessos preservados",
+      "queue": [
+        {
+          "kind": "added",
+          "status": "accepted",
+          "devices": 2,
+          "attempts": 3,
+          "receipts": 2
+        },
+        {
+          "kind": "reminder",
+          "status": "accepted",
+          "devices": 3,
+          "attempts": 4,
+          "receipts": 3
+        }
+      ]
+    },
+    {
+      "name": "Mensagem simulada no SDK do navegador com a aba visível. Clique levou ao mesmo ID"
+    },
+    {
+      "name": "Nova sessão B abriu o link do lembrete simulado",
+      "physicalDelivery": "não ensaiada"
+    },
+    {
+      "name": "Conflito preservou o rascunho, recarga explícita, B assumiu sem reinclusão"
+    },
+    {
+      "name": "Conclusão, reabertura, cancelamento, exclusão simulada no Google",
+      "versions": [
+        {
+          "version": 1,
+          "status": "aberta"
+        },
+        {
+          "version": 2,
+          "status": "aberta"
+        },
+        {
+          "version": 3,
+          "status": "aberta"
+        },
+        {
+          "version": 4,
+          "status": "concluida"
+        },
+        {
+          "version": 5,
+          "status": "aberta"
+        },
+        {
+          "version": 6,
+          "status": "cancelada"
+        }
+      ],
+      "total": 1
+    }
+  ]
+}

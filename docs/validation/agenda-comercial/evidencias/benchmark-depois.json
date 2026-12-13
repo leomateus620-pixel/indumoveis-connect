@@ -1,0 +1,450 @@
+{
+  "browser": "158.0.8127.108",
+  "node": "v24.24.0",
+  "cpu": "Apple M5",
+  "cores": 10,
+  "phase": "after",
+  "samples": {
+    "mes": {
+      "passes": 12,
+      "p75Dom": 20,
+      "p75Frame": 32,
+      "measures": [
+        {
+          "dom": 17,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 22,
+          "frame": 29,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 20,
+          "frame": 37,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 17,
+          "frame": 23,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 20,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 20,
+          "frame": 34,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 22,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 27,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 17,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 19,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        }
+      ]
+    },
+    "filtro": {
+      "passes": 12,
+      "p75Dom": 26,
+      "p75Frame": 31,
+      "measures": [
+        {
+          "dom": 12,
+          "frame": 28,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 26,
+          "frame": 29,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 6,
+          "frame": 20,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 27,
+          "frame": 39,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 11,
+          "frame": 29,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 28,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 9,
+          "frame": 27,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 14,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 25,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 7,
+          "frame": 21,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 27,
+          "frame": 41,
+          "pass": true,
+          "network": []
+        }
+      ]
+    },
+    "ficha": {
+      "passes": 12,
+      "p75Dom": 16,
+      "p75Frame": 30,
+      "measures": [
+        {
+          "dom": 16,
+          "frame": 24,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 27,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 17,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 33,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 19,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 22,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 25,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 30,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 19,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 22,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        }
+      ]
+    },
+    "navegacao": {
+      "passes": 12,
+      "p75Dom": 30,
+      "p75Frame": 44,
+      "measures": [
+        {
+          "dom": 32,
+          "frame": 46,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 30,
+          "frame": 33,
+          "pass": true,
+          "network": [
+            [
+              "get_agenda_people",
+              3
+            ]
+          ]
+        },
+        {
+          "dom": 28,
+          "frame": 39,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 31,
+          "frame": 40,
+          "pass": true,
+          "network": [
+            [
+              "get_agenda_people",
+              4
+            ]
+          ]
+        },
+        {
+          "dom": 28,
+          "frame": 45,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 29,
+          "frame": 46,
+          "pass": true,
+          "network": [
+            [
+              "get_agenda_people",
+              4
+            ]
+          ]
+        },
+        {
+          "dom": 28,
+          "frame": 37,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 31,
+          "frame": 37,
+          "pass": true,
+          "network": [
+            [
+              "get_agenda_people",
+              4
+            ]
+          ]
+        },
+        {
+          "dom": 27,
+          "frame": 41,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 28,
+          "frame": 44,
+          "pass": true,
+          "network": [
+            [
+              "get_agenda_people",
+              5
+            ]
+          ]
+        },
+        {
+          "dom": 28,
+          "frame": 30,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 29,
+          "frame": 35,
+          "pass": true,
+          "network": [
+            [
+              "get_agenda_people",
+              3
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "initial": {
+    "edicao": {
+      "rpc": "get_commercial_details",
+      "p75Ready": 1176,
+      "p75Rpc": 29,
+      "measures": [
+        {
+          "ready": 1170,
+          "rpc": 29
+        },
+        {
+          "ready": 1176,
+          "rpc": 29
+        },
+        {
+          "ready": 1176,
+          "rpc": 30
+        },
+        {
+          "ready": 1177,
+          "rpc": 26
+        },
+        {
+          "ready": 1157,
+          "rpc": 24
+        },
+        {
+          "ready": 1174,
+          "rpc": 27
+        }
+      ]
+    },
+    "p3": {
+      "rpc": "get_commercial_details",
+      "p75Ready": 1173,
+      "p75Rpc": 18,
+      "measures": [
+        {
+          "ready": 1173,
+          "rpc": 18
+        },
+        {
+          "ready": 1173,
+          "rpc": 18
+        },
+        {
+          "ready": 1158,
+          "rpc": 17
+        },
+        {
+          "ready": 1159,
+          "rpc": 16
+        },
+        {
+          "ready": 1158,
+          "rpc": 17
+        },
+        {
+          "ready": 1157,
+          "rpc": 17
+        }
+      ]
+    },
+    "contrato": {
+      "rpc": "get_commercial_sale",
+      "p75Ready": 1234,
+      "p75Rpc": 22,
+      "measures": [
+        {
+          "ready": 1189,
+          "rpc": 20
+        },
+        {
+          "ready": 1238,
+          "rpc": 22
+        },
+        {
+          "ready": 1197,
+          "rpc": 20
+        },
+        {
+          "ready": 1202,
+          "rpc": 27
+        },
+        {
+          "ready": 1234,
+          "rpc": 21
+        },
+        {
+          "ready": 1207,
+          "rpc": 19
+        }
+      ]
+    }
+  }
+}

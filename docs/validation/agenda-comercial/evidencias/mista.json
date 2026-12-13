@@ -1,0 +1,40 @@
+[
+  {
+    "scenario": "P8 coletivo com seis ocupantes e documento pendente. Importações sem eventos artificiais"
+  },
+  {
+    "scenario": "Dois códigos 23. Um contrato no consolidado e valores atribuíveis por segmento",
+    "spaces": 310003,
+    "fees": 31003,
+    "contract": 341006,
+    "segments": [
+      110001,
+      200002
+    ]
+  },
+  {
+    "scenario": "Cancelamento, nova venda, cinco situações, reserva de valor zero e série de três datas",
+    "total": 566,
+    "sold": 400,
+    "available": 163,
+    "reserved": 1,
+    "negotiating": 1,
+    "blocked": 1,
+    "soldPercent": 70.67,
+    "areaKnownCount": 563,
+    "soldAreaKnownCount": 400,
+    "knownAreaM2": 18352.32,
+    "soldAreaM2": 8298.55,
+    "soldAreaPercent": 45.22,
+    "pricedCount": 539,
+    "availablePricedCount": 148,
+    "grossCents": 99671900,
+    "availableGrossCents": 34548500
+  },
+  {
+    "scenario": "Navegação explícita P3 → P13 → P3, série por teclado e tabela"
+  },
+  {
+    "scenario": "Rollback confirmado"
+  }
+]

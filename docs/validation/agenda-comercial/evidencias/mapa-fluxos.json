@@ -1,0 +1,64 @@
+[
+  {
+    "scenario": "P3 · termo configurado, artigo feminino e leitura da cena, da ficha e do conjunto"
+  },
+  {
+    "scenario": "P3 pelo parque · Enter e clique, composição, cache, contorno, histórico e troca rápida",
+    "space": 170,
+    "overflow": 0
+  },
+  {
+    "scenario": "Tela cheia, perspectiva, planta, mesmo canvas ao voltar e recarga no interior"
+  },
+  {
+    "scenario": "Área externa · contrato, referência, validação, empresa única, grupo e Voltar",
+    "space": 64,
+    "overflow": 0
+  },
+  {
+    "scenario": "Salão do Automóvel · preço ausente, livre e vendido",
+    "space": 120,
+    "overflow": 0
+  },
+  {
+    "scenario": "P1 · 04, seleção visível",
+    "space": 223,
+    "overflow": 0
+  },
+  {
+    "scenario": "P1 · 01, seleção visível",
+    "space": 205,
+    "overflow": 0
+  },
+  {
+    "scenario": "P8 · 03, seleção visível",
+    "space": 149,
+    "overflow": 0
+  },
+  {
+    "scenario": "P8 · 08, seleção visível",
+    "space": 248,
+    "overflow": 0
+  },
+  {
+    "scenario": "P13 · 36, seleção visível",
+    "space": 252,
+    "overflow": 0
+  },
+  {
+    "scenario": "P13 · 01, seleção visível",
+    "space": 153,
+    "overflow": 0
+  },
+  {
+    "scenario": "P12 · 121, seleção visível",
+    "space": 132,
+    "overflow": 0
+  },
+  {
+    "scenario": "Consulta · 2D, grupo opaco, sem empresa, preço ou consulta de venda"
+  },
+  {
+    "scenario": "Carrinho da venda guiada · inclusão e remoção sem gravar negócio"
+  }
+]
