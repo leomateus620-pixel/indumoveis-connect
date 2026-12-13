@@ -372,7 +372,7 @@ function ActivityActions({
     { success: "Situação da atividade atualizada" },
   );
   return (
-    <div className="activity-details__actions" aria-label="Ações da atividade">
+    <div className="activity-details__actions" role="group" aria-label="Ações da atividade">
       {activity.status !== "cancelada" && (
         <Button
           variant="ghost"

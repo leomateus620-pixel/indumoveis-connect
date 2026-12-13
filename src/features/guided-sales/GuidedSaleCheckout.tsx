@@ -450,6 +450,7 @@ export function GuidedSaleCheckout({
             <>
               <div
                 className="guided-price-list"
+                role="group"
                 aria-label={`Valores por ${unitTerms.unit(lots[0]?.segmentKey).toLowerCase()}`}
               >
                 {lots.map((lot) => {

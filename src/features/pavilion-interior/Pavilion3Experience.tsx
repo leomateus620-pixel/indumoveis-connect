@@ -559,7 +559,7 @@ export function Pavilion3Experience({
             )}
           </Suspense>
           <div className="p3-display-controls">
-            <div className="p3-view-switch" aria-label="Visualização">
+            <div className="p3-view-switch" role="group" aria-label="Visualização">
               <button
                 aria-pressed={view === "perspective"}
                 disabled={unavailable}
@@ -599,7 +599,7 @@ export function Pavilion3Experience({
             </p>
           )}
 
-          <div className="p3-view-tools" aria-label="Controles do interior">
+          <div className="p3-view-tools" role="group" aria-label="Controles do interior">
             <button
               className="p3-icon"
               aria-label="Aproximar"
@@ -649,7 +649,7 @@ export function Pavilion3Experience({
             </button>
           </div>
           {tour != null ? (
-            <div className="p3-tour-controls" aria-label="Percurso do interior">
+            <div className="p3-tour-controls" role="group" aria-label="Percurso do interior">
               <button
                 className="p3-icon"
                 aria-label="Ponto anterior"

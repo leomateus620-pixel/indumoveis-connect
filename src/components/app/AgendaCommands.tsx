@@ -267,7 +267,7 @@ function AgendaFilters({
         </FormRow>
       </div>
       {criteria.length > 0 && (
-        <div className="agenda-selected-criteria" aria-label="Critérios selecionados">
+        <div className="agenda-selected-criteria" role="group" aria-label="Critérios selecionados">
           {criteria.map((label, i) => (
             <span key={i}>{label}</span>
           ))}

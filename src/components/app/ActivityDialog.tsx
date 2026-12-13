@@ -99,6 +99,7 @@ export function ActivityDialog({
   const idempotency = useRef(crypto.randomUUID());
   const session = useRef<EditorSession | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const submitting = useRef(false);
   const [dirty, setDirty] = useState(false);
   const [form, setForm] = useState(() => blankForm(defaults, related));
@@ -294,7 +295,18 @@ export function ActivityDialog({
         className="activity-editor"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
+          const trigger = document.activeElement;
+          triggerRef.current =
+            trigger instanceof HTMLElement && trigger !== document.body ? trigger : null;
           titleRef.current?.focus();
+        }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          // O editor também abre a partir de fichas e painéis sem DialogTrigger.
+          // Um detalhe reaberto tem seu próprio destino de foco.
+          const trigger = triggerRef.current;
+          if (trigger?.isConnected && document.activeElement === document.body)
+            trigger.focus({ preventScroll: true });
         }}
       >
         <DialogHeader className="activity-editor__header">

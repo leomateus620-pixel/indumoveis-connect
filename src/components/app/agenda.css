@@ -558,7 +558,10 @@
 .agenda-seven button[aria-pressed="true"] :is(strong, span, small) {
   color: white;
 }
-.agenda-seven button[aria-pressed="true"] :is(small, i) {
+.agenda-seven button[aria-pressed="true"] small {
+  background: #5d0c2359;
+}
+.agenda-seven button[aria-pressed="true"] i {
   background: #ffffff40;
 }
 .agenda-seven button[aria-pressed="true"] i i {

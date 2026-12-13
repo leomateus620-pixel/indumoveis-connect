@@ -5,6 +5,62 @@ const phase = process.env.PHASE ?? "after";
 const b = await launch(),
   log = [];
 const before = phase === "before";
+// O axe pode ignorar um único dígito, gradientes ou texto sobre placas SVG.
+// Compor as camadas da amostra em sRGB inclui a transparência do contador.
+function sampleContrast(view) {
+  const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  function light(...colors) {
+    canvas.clearRect(0, 0, 1, 1);
+    for (const color of colors) {
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+    }
+    const [r, g, b, alpha] = canvas.getImageData(0, 0, 1, 1).data;
+    if (alpha !== 255) throw Error("Fundo incompleto para medição");
+    const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
+  }
+  const samples = {};
+  function measure(label, ink, ...layers) {
+    const a = light(...layers);
+    const b = light(...layers, ink);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    samples[label] = Math.min(samples[label] ?? Infinity, ratio);
+  }
+  if (view === "agenda" || view === "calendario") {
+    const badge = document.querySelector('.agenda-seven button[aria-pressed="true"] small');
+    const style = getComputedStyle(badge);
+    measure(
+      "dia",
+      style.color,
+      getComputedStyle(badge.parentElement).backgroundColor,
+      style.backgroundColor,
+    );
+  }
+  if (view === "dashboard") {
+    const tile = document.querySelector(".cd-contract");
+    const stops = getComputedStyle(tile).backgroundImage.match(/rgb\([^)]+\)/g);
+    for (const stop of stops) {
+      for (const node of tile.querySelectorAll("span, strong, b"))
+        measure("valor e composição", getComputedStyle(node).color, stop);
+    }
+  }
+  if (view === "p3" || view === "p8") {
+    for (const group of document.querySelectorAll("g[data-environment]")) {
+      const face = group.querySelector(view === "p3" ? ".p3-plan-lot" : ".arq-p8-plate-face");
+      if (!face) continue;
+      measure(
+        "códigos",
+        getComputedStyle(group.querySelector("text")).fill,
+        getComputedStyle(face).fill,
+      );
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(samples).map(([key, value]) => [key, Number(value.toFixed(3))]),
+  );
+}
+
 const check = async (p, name, w) => {
   if (!(await p.evaluate(() => !!window.axe)))
     await p.addScriptTag({
@@ -30,6 +86,14 @@ const check = async (p, name, w) => {
     };
   });
   console.log(w, name, res.passes, ...res.issues.map((r) => r.id + " x" + r.n));
+  if (!before) {
+    res.contrast = await p.evaluate(sampleContrast, name);
+    if (["agenda", "calendario", "dashboard", "p3", "p8"].includes(name))
+      assert.ok(Object.keys(res.contrast).length, name);
+    for (const [label, contrast] of Object.entries(res.contrast))
+      assert.ok(contrast >= 4.5, name + " · " + label + " — " + contrast);
+    assert.ok(!res.review.includes("aria-prohibited-attr"), name);
+  }
   log.push({ name, w, ...res });
   save(process.env.LABEL ?? "acessibilidade", log);
 };

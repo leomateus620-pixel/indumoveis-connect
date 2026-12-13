@@ -1326,6 +1326,7 @@ export function PavilionInterior({
           <div
             ref={viewControls}
             className="arq-view-controls"
+            role="group"
             aria-label={showingModel ? "Controles da maquete" : "Controles da planta"}
           >
             {showingModel && (

@@ -179,7 +179,7 @@ function AgendaRow({
           </div>
         </div>
         {assignees.length > 0 && (
-          <div className="agenda-people" aria-label="Equipe">
+          <div className="agenda-people" role="group" aria-label="Equipe">
             <span className="agenda-avatars" aria-hidden>
               {assignees.slice(0, 3).map((row) => (
                 <span key={row.profile_id}>{initials(personName(row))}</span>
@@ -255,7 +255,7 @@ export function AgendaProgram({
   const rows = (list: AgendaItem[]) =>
     list.map((row) => <AgendaRow key={row.key} item={byId.get(row.key)!} {...actions} />);
   return (
-    <div className="agenda-timeline" aria-label="Eventos da Agenda">
+    <div className="agenda-timeline" role="group" aria-label="Eventos da Agenda">
       {Object.entries(groups).map(([date, list]) => (
         <section key={date}>
           {grouped && (

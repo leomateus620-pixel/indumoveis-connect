@@ -51,8 +51,26 @@ try {
     await create.click();
     await p.locator("#activity-title:focus").waitFor();
     assert.equal((await p.locator("#activity-start").inputValue()).slice(0, 10), "2028-02-28");
+    const dialog = p.getByRole("dialog");
+    const visited = new Set();
+    for (const direction of ["Tab", "Shift+Tab"]) {
+      for (let i = 0; i < 30; i++) {
+        await p.keyboard.press(direction);
+        const focus = await dialog.evaluate((el) => ({
+          inside: el.contains(document.activeElement),
+          control: [...el.querySelectorAll("*")].indexOf(document.activeElement),
+        }));
+        assert.ok(focus.inside, "O foco deve continuar no editor");
+        visited.add(focus.control);
+      }
+    }
+    assert.ok(visited.size > 8, "Os controles devem estar acessíveis por teclado");
     await p.keyboard.press("Escape");
     await p.getByRole("dialog").waitFor({ state: "hidden" });
+    await create.and(p.locator(":focus")).waitFor({ timeout: 2000 });
+    pass(
+      "Editor · Tab e Shift+Tab contidos em 60 movimentos, Escape devolve o foco ao botão de origem",
+    );
     await button(p, "Hoje").click();
     await p.waitForURL((u) => u.searchParams.get("day") === "2026-12-13");
     pass("Vazia · três visões, ano digitado, setas, 31/01 → 29/02, criar no dia e Hoje");

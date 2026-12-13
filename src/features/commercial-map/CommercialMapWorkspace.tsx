@@ -1190,7 +1190,7 @@ export function CommercialMapWorkspace({
                     ))}
                   </select>
                   {landmarkNotice && <p role="status">{landmarkNotice}</p>}
-                  <div className="im-map-results" aria-label="Resultados da busca">
+                  <div className="im-map-results" role="group" aria-label="Resultados da busca">
                     {results.length ? (
                       results.map((result) => (
                         <button
