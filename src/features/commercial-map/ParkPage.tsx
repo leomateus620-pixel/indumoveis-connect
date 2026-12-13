@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useEffect, useRef } from "react";
-import { Restricted } from "@/components/app/ui";
+import { ErrorBox, Restricted } from "@/components/app/ui";
 import {
   useCan,
   useCommercialLots,
@@ -40,7 +40,8 @@ export function ParkPage({
   const canReadCommercial = can.read && isAdmin;
 
   const navigate = useNavigate({ from: "/mapa" });
-  const { data: edition } = useEdition();
+  const editionQuery = useEdition();
+  const edition = editionQuery.data;
   const editionId = edition?.id;
   const lots = useCommercialLots(undefined, can.read, true);
   const overview = useCommercialOverview(canReadCommercial);
@@ -76,7 +77,14 @@ export function ParkPage({
     previouslyActive.current = active;
   }, [active, can.read, canReadCommercial, editionId, refetch, refreshOverview]);
   if (!can.read) return <Restricted />;
-  if (!editionId) return <p role="status">Carregando mapa…</p>;
+  if (editionQuery.isLoading) return <p role="status">Carregando mapa…</p>;
+  if (!editionId || editionQuery.isError)
+    return (
+      <ErrorBox
+        error={editionQuery.error ?? "Nenhuma edição ativa"}
+        onRetry={() => void editionQuery.refetch()}
+      />
+    );
   const pavilionNumber = parkPavilionNumber(search.pavilhao);
   const savedPavilion = interiorPavilionNumber(pavilionNumber);
   const saved =
@@ -104,7 +112,16 @@ export function ParkPage({
           search: (current) => ({ ...current, pavilhao: String(pavilion) as ParkPavilionSearch }),
           replace: true,
         });
-        await navigate(pavilionDestination(pavilion));
+        await navigate({
+          ...pavilionDestination(pavilion),
+          state: {
+            parkOrigin: {
+              userId,
+              editionId,
+              search: { ...search, pavilhao: String(pavilion) as ParkPavilionSearch },
+            },
+          },
+        });
       }}
       statuses={resolution.statuses}
       lotsByGeometry={resolution.lotsByGeometry}
@@ -132,6 +149,13 @@ export function ParkPage({
             : lots.data
               ? "confirmed"
               : "unavailable"
+      }
+      onChooseMember={(space) =>
+        void navigate({
+          to: ".",
+          search: (p) => ({ ...p, space, pavilhao: undefined }),
+          resetScroll: false,
+        })
       }
       onCloseExternal={() => {
         if (search.space)

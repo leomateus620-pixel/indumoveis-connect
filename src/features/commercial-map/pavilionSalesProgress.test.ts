@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { placePavilionMarkers, stepPavilionMarkerScale } from "./pavilionSalesProgress";
+import {
+  pavilionSalesCount,
+  placePavilionMarkers,
+  stepPavilionMarkerScale,
+} from "./pavilionSalesProgress";
+
+it("anuncia o progresso com o termo e a concordância do segmento da edição", () => {
+  const group = { key: "p3", total: 142, sold: 78 } as const;
+  const terms = { p3: { singular: "Sala", plural: "Salas", article: "a" } } as const;
+  expect(pavilionSalesCount(group, {})).toBe("78 de 142 módulos vendidos");
+  expect(pavilionSalesCount(group, terms)).toBe("78 de 142 salas vendidas");
+  expect(pavilionSalesCount({ ...group, total: 1, sold: 1 }, terms)).toBe("1 de 1 sala vendida");
+  expect(pavilionSalesCount({ ...group, total: 0, sold: 0 }, terms)).toBe(
+    "Sem inventário comercial confirmado",
+  );
+});
 
 describe("roof marker placement", () => {
   it("keeps the selected pavilion over a conflicting roof and excludes the detail panel and stage edges", () => {

@@ -9,25 +9,32 @@ export type AgendaSearch = {
   assignee?: string;
   activity?: string;
   day?: string;
+  range?: "week";
 };
 
 export function validateAgendaSearch(search: Record<string, unknown>): AgendaSearch {
   const string = (key: string) =>
     typeof search[key] === "string" ? (search[key] as string) : undefined;
+  const identifier = (key: string) => {
+    const raw = string(key);
+    return raw && /^[A-Za-z0-9_-]{1,128}$/.test(raw) ? raw : undefined;
+  };
+  const day = isCivilDate(search.day) ? search.day : undefined;
   return {
-    view: ["timeline", "panel", "calendar"].includes(String(search.view))
-      ? (search.view as AgendaView)
+    view: (["timeline", "panel", "calendar"] as const).find((v) => v === search.view),
+    month: /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(string("month") ?? "")
+      ? (day?.slice(0, 7) ?? string("month"))
       : undefined,
-    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(String(search.month)) ? String(search.month) : undefined,
-    q: string("q"),
-    status: ["todas", "aberta", "minhas", "concluida", "cancelada"].includes(String(search.status))
+    q: string("q")?.slice(0, 256),
+    status: ["todas", "aberta", "minhas", "concluida", "cancelada"].includes(string("status") ?? "")
       ? string("status")
       : undefined,
-    category: string("category"),
-    commission: string("commission"),
-    assignee: string("assignee"),
-    activity: string("activity"),
-    day: isCivilDate(search.day) ? search.day : undefined,
+    category: identifier("category"),
+    commission: identifier("commission"),
+    assignee: identifier("assignee"),
+    activity: identifier("activity"),
+    day,
+    range: search.range === "week" ? "week" : undefined,
   };
 }
 
@@ -51,7 +58,10 @@ export const clearedAgendaCriteria = {
 };
 
 function isCivilDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value))
+  if (
+    typeof value !== "string" ||
+    !/^[1-9]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value)
+  )
     return false;
   const date = new Date(`${value}T12:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;

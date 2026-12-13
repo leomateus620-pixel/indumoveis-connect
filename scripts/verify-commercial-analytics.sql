@@ -46,8 +46,13 @@ begin
   before_sales := (pavilion->>'sold')::int;
   if (pavilion->>'total')::int <> 254 or (pavilion->>'knownAreaM2')::numeric <> 848
     or (pavilion->>'grossCents')::bigint <> 22896000 then raise exception 'P12 area, lots or table price mismatch: %', pavilion; end if;
-  if (select (value->>'soldPercent') is not null from jsonb_array_elements(rollup->'segments')
-    where value->>'key'='p3') then raise exception 'P3 has invented denominator'; end if;
+  if not exists (select from jsonb_array_elements(rollup->'segments') s
+    where s->>'key'='p14' and (s->>'total')::int=0 and s->>'soldPercent' is null)
+    then raise exception 'P14 must have no commercial denominator'; end if;
+  if not exists (select from jsonb_array_elements(rollup->'segments') s
+    where s->>'key'='p3' and (s->>'total')::int=142 and (s->>'knownAreaM2')::numeric=710
+      and s->>'soldPercent' is not null)
+    then raise exception 'P3 must use measured commercial area and its current inventory'; end if;
   if (public.get_commercial_overview(other_ed)->'overall'->>'total')::int <> 0 then raise exception 'edition inventory leaked'; end if;
 
   details := public.get_commercial_details(ed,'p12');

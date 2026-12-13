@@ -18,21 +18,21 @@ export function saleSegmentLabel(segment: CommercialSegmentKey) {
 
 export function saleLotProblem(lot: CommercialLot): string | null {
   if (lot.status !== "disponivel")
-    return `Lote ${lot.code}: ${SPACE_STATUS[lot.status]?.label ?? "indisponível"}.`;
+    return `Unidade ${lot.code} · ${SPACE_STATUS[lot.status]?.label ?? "indisponível"}.`;
   if (
     lot.areaM2 == null ||
     lot.areaM2 <= 0 ||
     lot.areaPending ||
     lot.pricingState === "area_pending"
   )
-    return `O lote ${lot.code} aguarda confirmação de metragem.`;
+    return `A unidade ${lot.code} aguarda confirmação de metragem.`;
   if (lot.cornerState === "pending" || lot.pricingState === "corner_pending")
-    return `O lote ${lot.code} aguarda a classificação de esquina.`;
+    return `A unidade ${lot.code} aguarda a classificação de esquina.`;
   if (
     !(lot.pricingState === "priced" && (lot.grossCents ?? 0) > 0) &&
     !(lot.pricingState === "no_tariff" && lot.segmentKey === "automobile")
   )
-    return `O lote ${lot.code} aguarda um valor de tabela.`;
+    return `A unidade ${lot.code} aguarda um valor de tabela.`;
   return null;
 }
 

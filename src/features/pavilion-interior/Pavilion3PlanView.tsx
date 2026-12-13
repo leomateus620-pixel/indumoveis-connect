@@ -287,6 +287,7 @@ export function Pavilion3PlanView({
           y="750"
           width="62"
           height="30"
+          role="img"
           aria-label="Entrada"
         />
         <a

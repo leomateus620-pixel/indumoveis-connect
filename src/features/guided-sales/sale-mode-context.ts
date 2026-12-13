@@ -6,6 +6,7 @@ export type SaleModeContextValue = {
   active: boolean;
   selectedIds: ReadonlySet<string>;
   toggleMode(): void;
+  startWithLot?(lot: CommercialLot): void;
   toggleLot(lot: CommercialLot): boolean;
   resumeSale(dealId: string, intent?: "attachment"): void;
 };

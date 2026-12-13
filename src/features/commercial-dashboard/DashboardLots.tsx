@@ -1,8 +1,15 @@
 import { useUnitTerms } from "@/lib/use-unit-terms";
-import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, FilterX } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { DataList, EmptyState, Field, SearchInput, StatusBadge } from "@/components/app/ui";
+import {
+  DataList,
+  EmptyState,
+  Field,
+  NativeSelect,
+  SearchInput,
+  StatusBadge,
+} from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -17,17 +24,18 @@ import type {
   CommercialLotStatus,
   CommercialSegmentAggregate,
 } from "@/lib/commercial";
-import { count } from "./presentation";
+import {
+  count,
+  selectLots,
+  statusSeries,
+  issueLabels,
+  type UnitIssue,
+  type UnitOrder,
+} from "./presentation";
+import { useResultsPage } from "./ResultsPager";
 import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
 import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 
-const PAGE_SIZE = 25;
-const lotCodes = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
-const normalize = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 const interiorRoutes = {
   p3: "/mapa/pavilhoes/3/interior",
   p8: "/mapa/pavilhoes/8/interior",
@@ -56,7 +64,7 @@ const pendingPrice: Record<string, string> = {
 
 const cornerLabel: Record<string, string> = {
   corner: "Esquina confirmada",
-  regular: "Lote regular",
+  regular: "Unidade regular",
   pending: "Classificação a confirmar",
 };
 
@@ -106,7 +114,7 @@ function LotSheet({
               <StatusBadge map={SPACE_STATUS} value={lot.status} />
             </div>
             <section className="cd-sheet-section" aria-labelledby="cd-sheet-lot">
-              <h3 id="cd-sheet-lot">Dados do {lot ? unitTerms.unit(lot.segmentKey).toLowerCase() : "lote"}</h3>
+              <h3 id="cd-sheet-lot">Dados da unidade</h3>
               <dl className="cd-sheet-fields">
                 <Field label="Localização">{segment?.label}</Field>
                 <Field label="Área confirmada">
@@ -120,7 +128,7 @@ function LotSheet({
                   )}
                 </Field>
                 {lot.cornerState && cornerLabel[lot.cornerState] && (
-                  <Field label="Classificação do lote">{cornerLabel[lot.cornerState]}</Field>
+                  <Field label="Classificação">{cornerLabel[lot.cornerState]}</Field>
                 )}
                 {financial && (
                   <>
@@ -132,9 +140,11 @@ function LotSheet({
                         lot.pricingBasis === "fixed" ? "Preço por espaço" : "Valor bruto de tabela"
                       }
                     >
-                      {brl(lot.grossCents ?? lot.referenceCents)}
+                      {lot.grossCents == null ? "A confirmar" : brl(lot.grossCents)}
                       {lot.grossCents == null && lot.referenceCents != null && (
-                        <small className="cd-field-note">Referência do controle de vendas</small>
+                        <small className="cd-field-note">
+                          Controle de vendas · {brl(lot.referenceCents)}
+                        </small>
                       )}
                       {lot.grossCents == null && pendingPrice[lot.pricingState] && (
                         <small className="cd-field-note">{pendingPrice[lot.pricingState]}</small>
@@ -162,7 +172,9 @@ function LotSheet({
                     <StatusBadge map={DEAL_STATUS} value={lot.deal.status} />
                   </Field>
                   {financial && (
-                    <Field label="Valor negociado do lote">{brl(lot.deal.spacePriceCents)}</Field>
+                    <Field label="Valor negociado da unidade">
+                      {brl(lot.deal.spacePriceCents)}
+                    </Field>
                   )}
                 </dl>
                 <Button variant="outline" asChild>
@@ -196,7 +208,7 @@ function LotSheet({
           </>
         ) : (
           <p className="cd-sheet-missing" role="status">
-            Este lote não está disponível no recorte atual.
+            Esta unidade não está disponível no recorte atual.
           </p>
         )}
       </SheetContent>
@@ -208,51 +220,52 @@ export function DashboardLots({
   lots,
   segments,
   status,
+  issue,
   selected,
   financial,
   onSelect,
+  onFilter,
 }: {
   lots: CommercialLot[];
   segments: CommercialSegmentAggregate[];
   status?: CommercialLotStatus;
+  issue?: UnitIssue;
   selected?: string;
   financial: boolean;
   onSelect: (id?: string) => void;
+  onFilter: (status?: CommercialLotStatus, issue?: UnitIssue) => void;
 }) {
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(0);
-  const trigger = useRef<HTMLElement | null>(null);
-  const resultsHeading = useRef<HTMLHeadingElement>(null);
-  const segmentByKey = useMemo(
-    () => new Map(segments.map((segment, index) => [segment.key, { ...segment, order: index }])),
-    [segments],
+  const [q, setQ] = useState("");
+  const [order, setOrder] = useState<UnitOrder>("segmento");
+  const terms = useUnitTerms();
+  const segmentByKey = useMemo(() => new Map(segments.map((s) => [s.key, s])), [segments]);
+  const results = useMemo(
+    () => selectLots(lots, { q, status, issue, order, financial }),
+    [lots, q, status, issue, order, financial],
   );
-  const matchingLots = useMemo(() => {
-    const q = normalize(query.trim());
-    return lots
-      .filter((lot) => {
-        if (status && lot.status !== status) return false;
-        if (!q) return true;
-        const segment = segmentByKey.get(lot.segmentKey);
-        return [lot.code, segment?.label, lot.deal?.companyName].some(
-          (value) => value && normalize(value).includes(q),
-        );
-      })
-      .sort(
-        (a, b) =>
-          (segmentByKey.get(a.segmentKey)?.order ?? 0) -
-            (segmentByKey.get(b.segmentKey)?.order ?? 0) || lotCodes.compare(a.code, b.code),
-      );
-  }, [lots, query, segmentByKey, status]);
-  const maxPage = Math.max(0, Math.ceil(matchingLots.length / PAGE_SIZE) - 1);
-  const currentPage = Math.min(page, maxPage);
-  const start = currentPage * PAGE_SIZE;
-  const visibleLots = matchingLots.slice(start, start + PAGE_SIZE);
-  const selectedLot = lots.find((lot) => lot.id === selected);
-  const tableColumns = [
+  const page = useResultsPage(results, 25, (l) => l.id, selected);
+  const selectedLot = lots.find((l) => l.id === selected);
+  const singular = results.length === 1;
+  const label =
+    issue === "disponivel" && singular
+      ? "disponível sem preço"
+      : issue
+        ? issueLabels[issue].toLowerCase()
+        : status
+          ? singular
+            ? SPACE_STATUS[status]?.label.toLowerCase()
+            : statusSeries.find((s) => s.status === status)?.label.toLowerCase()
+          : singular
+            ? "unidade"
+            : "unidades";
+  const columns = [
     {
-      header: "Lote",
-      cell: (lot: CommercialLot) => <span className="font-semibold tnum">{lot.code}</span>,
+      header: "Unidade",
+      cell: (lot: CommercialLot) => (
+        <span className="font-semibold tnum">
+          {terms.unit(lot.segmentKey)} {lot.code}
+        </span>
+      ),
     },
     {
       header: "Localização",
@@ -261,24 +274,28 @@ export function DashboardLots({
     {
       header: "Área confirmada",
       cell: (lot: CommercialLot) => (
-        <span className="tnum whitespace-nowrap">{area(lot.areaM2)}</span>
+        <span className="tnum whitespace-nowrap">
+          {lot.areaM2 == null ? "A confirmar" : area(lot.areaM2)}
+        </span>
       ),
     },
     ...(financial
       ? [
           {
-            header: "Preço de referência",
+            header: "Preço de tabela",
             cell: (lot: CommercialLot) => (
-              <span className="tnum whitespace-nowrap">
-                {brl(commercialUnitPrice(lot))}
-                <small className="cd-field-note">{commercialPriceLabel(lot)}</small>
+              <span className="tnum">
+                {lot.grossCents == null ? "A confirmar" : brl(lot.grossCents)}
+                <small className="cd-field-note">
+                  {lot.grossCents == null
+                    ? (pendingPrice[lot.pricingState] ?? "Sem preço de tabela")
+                    : lot.pricingBasis === "fixed"
+                      ? commercialPriceLabel(lot)
+                      : lot.tariffCents != null
+                        ? `${brl(commercialUnitPrice(lot))}/m²`
+                        : null}
+                </small>
               </span>
-            ),
-          },
-          {
-            header: "Valor bruto",
-            cell: (lot: CommercialLot) => (
-              <span className="tnum whitespace-nowrap">{brl(lot.grossCents)}</span>
             ),
           },
         ]
@@ -292,91 +309,102 @@ export function DashboardLots({
       cell: (lot: CommercialLot) => <DealSummary lot={lot} financial={financial} />,
     },
   ];
-
-  function movePage(next: number) {
-    setPage(next);
-    resultsHeading.current?.focus({ preventScroll: true });
-    resultsHeading.current?.scrollIntoView({ block: "start" });
-  }
-
   return (
-    <>
+    <div className="cd-lots">
       <div className="cd-results-toolbar">
-        <h3 tabIndex={-1} ref={resultsHeading}>
-          Resultados
-        </h3>
         <SearchInput
-          value={query}
-          onChange={(next) => {
-            setQuery(next);
-            setPage(0);
+          value={q}
+          onChange={(v) => {
+            setQ(v);
+            page.reset();
           }}
-          placeholder="Buscar por lote, segmento ou expositor"
+          placeholder="Código, segmento ou expositor"
         />
+        <NativeSelect
+          id="cd-status-filter"
+          aria-label="Situação das unidades"
+          value={status ?? ""}
+          onChange={(e) => {
+            page.reset();
+            onFilter(
+              statusSeries.find((s) => s.status === e.target.value)?.status,
+              issue === "disponivel" ? undefined : issue,
+            );
+          }}
+        >
+          <option value="">Todas as situações</option>
+          {statusSeries.map(({ status, label }) => (
+            <option key={status} value={status}>
+              {label}
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          aria-label="Ordenar unidades"
+          value={order}
+          onChange={(e) => {
+            setOrder(e.target.value as UnitOrder);
+            page.reset();
+          }}
+        >
+          <option value="segmento">Por segmento</option>
+          <option value="codigo">Por código</option>
+          <option value="area">Maior área</option>
+          {financial && <option value="preco">Maior preço</option>}
+        </NativeSelect>
+        {!!(issue || status || q) && (
+          <button
+            type="button"
+            className="cd-text-button"
+            onClick={() => {
+              page.reset();
+              setQ("");
+              onFilter();
+            }}
+          >
+            <FilterX size={18} aria-hidden="true" /> Limpar filtros
+          </button>
+        )}
       </div>
       <div className="cd-results-meta" role="status">
-        {matchingLots.length === 0
-          ? "0 lotes"
-          : `${count(start + 1)}–${count(start + visibleLots.length)} de ${count(matchingLots.length)} lotes`}
+        <h3 ref={page.heading} tabIndex={-1}>
+          {count(results.length)} {q ? (singular ? "resultado" : "resultados") : label} de{" "}
+          {count(lots.length)}
+          {issue &&
+            status &&
+            issue !== "disponivel" &&
+            ` · ${statusSeries.find((s) => s.status === status)?.label}`}
+          {issue && q && ` · ${issueLabels[issue]}`}
+        </h3>
+        <span>{page.range}</span>
       </div>
-      {visibleLots.length ? (
-        <>
-          <DataList
-            rows={visibleLots}
-            columns={tableColumns}
-            rowKey={(lot) => lot.id}
-            selectedKey={selected}
-            onRowClick={(lot) => {
-              trigger.current =
-                document.activeElement instanceof HTMLElement &&
-                document.activeElement !== document.body
-                  ? document.activeElement
-                  : null;
-              onSelect(lot.id);
-            }}
-          />
-          {maxPage > 0 && (
-            <nav className="cd-pagination" aria-label="Páginas de lotes">
-              <Button
-                variant="outline"
-                className="min-h-11"
-                disabled={currentPage === 0}
-                onClick={() => movePage(currentPage - 1)}
-              >
-                <ArrowLeft aria-hidden="true" /> Anterior
-              </Button>
-              <span>
-                Página {count(currentPage + 1)} de {count(maxPage + 1)}
-              </span>
-              <Button
-                variant="outline"
-                className="min-h-11"
-                disabled={currentPage === maxPage}
-                onClick={() => movePage(currentPage + 1)}
-              >
-                Próxima <ArrowRight aria-hidden="true" />
-              </Button>
-            </nav>
-          )}
-        </>
+      {page.rows.length ? (
+        <DataList
+          readWholeRow
+          rows={page.rows}
+          columns={columns}
+          rowKey={(l) => l.id}
+          selectedKey={page.currentKey}
+          onRowClick={(l) => {
+            page.recordTrigger();
+            onSelect(l.id);
+          }}
+        />
       ) : (
         <EmptyState
-          title={lots.length ? "Nenhum lote encontrado" : "Nenhum lote cadastrado neste recorte"}
+          title={lots.length ? "Nenhuma unidade encontrada" : "Sem inventário comercial confirmado"}
           text={lots.length ? "Ajuste os filtros ou revise a busca." : undefined}
         />
       )}
+      {page.pager}
       <LotSheet
         selected={selected}
         lot={selectedLot}
         segment={selectedLot ? segmentByKey.get(selectedLot.segmentKey) : undefined}
         financial={financial}
-        onClose={() => onSelect(undefined)}
-        restoreFocus={() =>
-          (trigger.current?.isConnected ? trigger.current : resultsHeading.current)?.focus({
-            preventScroll: true,
-          })
-        }
+        onClose={() => onSelect()}
+        restoreFocus={page.restore}
       />
-    </>
+    </div>
   );
 }

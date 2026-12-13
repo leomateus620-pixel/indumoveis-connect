@@ -8,8 +8,8 @@ import { fmtDateTime } from "@/lib/format";
 import type { CommercialCornerReview, CornerClassification } from "./cornerReview";
 
 const labels: Record<CornerClassification, string> = {
-  corner: "Lote de esquina",
-  regular: "Lote comum",
+  corner: "Esquina",
+  regular: "Posição regular",
   pending: "Classificação pendente",
 };
 

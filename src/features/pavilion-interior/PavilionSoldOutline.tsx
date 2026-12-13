@@ -33,15 +33,21 @@ export function PavilionSoldOutline({
         .find((member) => member.code === selectedCode)
         ?.parts.filter((part) => part.kind === "interior")
         .map((part) => (
-          <path
-            key={part.id}
-            d={part.path}
-            fill="none"
-            stroke="#224f66"
-            strokeWidth={2}
-            strokeDasharray="4 3"
-            vectorEffect="non-scaling-stroke"
-          />
+          <g key={part.id} fill="none">
+            <path
+              d={part.path}
+              stroke="#fffef8"
+              strokeWidth={4}
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d={part.path}
+              stroke="#164d69"
+              strokeWidth={2.5}
+              strokeDasharray="6 3"
+              vectorEffect="non-scaling-stroke"
+            />
+          </g>
         ))}
       {labelPlacement && (
         <text

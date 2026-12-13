@@ -138,7 +138,7 @@ describe("modo comercialização", () => {
     const dialog = screen.getByRole("dialog", { name: "Trocar área da seleção?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Trocar área" }));
     expect(screen.queryByLabelText("Remover lote 15")).toBeNull();
-    expect(screen.getByLabelText("Remover lote 16")).toBeInTheDocument();
+    expect(screen.getByLabelText("Remover módulo 16")).toBeInTheDocument();
   });
 
   it("does not offer activation to non-admins", () => {

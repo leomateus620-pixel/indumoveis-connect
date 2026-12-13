@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   useMe: vi.fn(),
   useEdition: vi.fn(),
   useCommercialOverview: vi.fn(),
+  useHistoricalSalePending: vi.fn(() => ({ data: [] })),
   useCommercialDetails: vi.fn(),
 }));
 vi.mock("@/lib/api", () => api);
@@ -72,7 +73,13 @@ function stub(financial: boolean, admin = true) {
   api.useMe.mockReturnValue({
     data: {
       roles: admin ? ["admin"] : ["comercial", "financeiro"],
-      perms: { mapa: { read: true }, comercial: { read: true }, financeiro: { read: financial } },
+      perms: {
+        empresas: { read: true },
+        contratos: { read: true },
+        mapa: { read: true },
+        comercial: { read: true },
+        financeiro: { read: financial },
+      },
     },
     isSuccess: true,
   });
@@ -90,6 +97,24 @@ function stub(financial: boolean, admin = true) {
 }
 
 describe("commercial dashboard", () => {
+  it("mostra as cinco contagens por toque sem trocar o segmento ou inventar dados para linhas vazias", () => {
+    stub(true);
+    const onSearch = vi.fn();
+    render(<CommercialDashboard search={{ segmento: "p12" }} onSearch={onSearch} />);
+    const toggle = screen.getByRole("button", { name: "Contagens" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const matrix = within(screen.getByRole("region", { name: "Ocupação por segmento" }));
+    const full = matrix.getByRole("button", { name: /Pavilhão 12/ });
+    expect(full).toHaveAccessibleDescription(/Reservados 0 de 2/);
+    expect(full).toHaveTextContent("Em negociação 0 de 2");
+    expect(full).toHaveTextContent("Disponíveis 1 de 2");
+    expect(matrix.getByRole("button", { name: /Pavilhão 3/ })).not.toHaveTextContent(/de 0/);
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(onSearch).not.toHaveBeenCalled();
+  });
   it("shows P1's complete fixed-price potential and documentary lot prices", () => {
     stub(true);
     const p1 = {
@@ -133,7 +158,7 @@ describe("commercial dashboard", () => {
     });
     render(<CommercialDashboard search={{ segmento: "p1" }} onSearch={vi.fn()} />);
     expect(screen.getAllByText(/132\.000,00/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("15 lotes com preço de tabela").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("15 de 15 com preço de tabela").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Preço por espaço").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/4\.500,00/).length).toBeGreaterThan(0);
   });
@@ -148,23 +173,136 @@ describe("commercial dashboard", () => {
     stub(true);
     const onSearch = vi.fn();
     const { rerender } = render(<CommercialDashboard search={{}} onSearch={onSearch} />);
-    expect(screen.getByText("Parcial · 1 de 2 lotes com preço de tabela")).toBeVisible();
-    expect(screen.getByText("50%", { selector: ".cd-ring-value strong" })).toBeVisible();
+    expect(screen.getByText("1 de 2 com preço de tabela")).toBeVisible();
+    expect(screen.getByText("50%", { selector: ".cd-sold strong" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Pavilhão 3.*sem inventário/i }));
-    expect(onSearch).toHaveBeenCalledWith({ segmento: "p3", lote: undefined });
+    expect(onSearch).toHaveBeenCalledWith({ segmento: "p3", lote: undefined, venda: undefined });
     rerender(<CommercialDashboard search={{ segmento: "p3" }} onSearch={onSearch} />);
-    expect(screen.getByText("—", { selector: ".cd-ring-value strong" })).toBeVisible();
+    expect(screen.getAllByText("Sem inventário comercial confirmado").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("region", { name: "Indicadores do recorte" })).toBeNull();
   });
 
   it("shows status counts and removes price columns without financial access", () => {
     stub(false);
     render(<CommercialDashboard search={{}} onSearch={vi.fn()} />);
-    const status = screen.getByRole("list", { name: "Filtrar lotes por situação comercial" });
-    expect(within(status).getByRole("button", { name: "Vendidos 1" })).toBeVisible();
+    const status = screen.getByRole("combobox", { name: "Situação das unidades" });
+    expect(within(status).getByRole("option", { name: "Vendidos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /1 vendido de 2/ })).toBeVisible();
+    expect(screen.queryByRole("columnheader", { name: "Preço de tabela" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Potencial de tabela" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Movimentação comercial" })).toBeNull();
     expect(screen.getByRole("columnheader", { name: "Área confirmada" })).toBeVisible();
     expect(screen.queryByRole("columnheader", { name: "Preço de referência" })).toBeNull();
     expect(screen.queryByText(/1\.080,00/)).toBeNull();
+  });
+
+  it("não indexa empresas ou referências de módulos ocultos em uma projeção mais ampla", () => {
+    stub(false);
+    const { data: me } = api.useMe();
+    me.perms.empresas.read = false;
+    me.perms.contratos.read = false;
+    api.useCommercialDetails.mockReturnValue({
+      data: {
+        lots: [
+          {
+            ...lot,
+            deal: {
+              id: "X",
+              companyName: "Oficina privada",
+              spacePriceCents: 43117,
+              status: "contratada",
+            },
+          },
+        ],
+        sales: [
+          {
+            id: "X",
+            lotCount: 1,
+            companyName: "Oficina privada",
+            contractNumber: "XYZ/2027",
+            contractCents: 43117,
+            documentState: "signed",
+          },
+        ],
+        events: [],
+        totals: null,
+      },
+    });
+    const { rerender } = render(<CommercialDashboard search={{}} onSearch={vi.fn()} />);
+    expect(document.body).not.toHaveTextContent(/Oficina privada|XYZ|431,17|Assinatura registrada/);
+    expect(screen.queryByRole("tab", { name: "Conciliação" })).toBeNull();
+    const query = screen.getByPlaceholderText("Buscar por código");
+    for (const value of ["Oficina", "XYZ"]) {
+      fireEvent.change(query, { target: { value } });
+      expect(screen.getByText(/Nenhuma venda corresponde/)).toBeVisible();
+    }
+    rerender(<CommercialDashboard search={{ aba: "unidades" }} onSearch={vi.fn()} />);
+    expect(document.body).not.toHaveTextContent(/Oficina privada|XYZ|431,17/);
+    fireEvent.change(screen.getByPlaceholderText(/Código, segmento/), {
+      target: { value: "Oficina" },
+    });
+    expect(screen.getByText("Nenhuma unidade encontrada")).toBeVisible();
+  });
+  it("mantém o denominador e deixa a situação restrita ao explorador", () => {
+    stub(true);
+    const onSearch = vi.fn();
+    const lots = [
+      lot,
+      { ...lot, id: "other", status: "disponivel", code: "02", grossCents: null, areaM2: null },
+    ];
+    api.useCommercialDetails.mockReturnValue({ data: { lots, events: [], totals: null } });
+    render(<CommercialDashboard search={{ situacao: "disponivel" }} onSearch={onSearch} />);
+    expect(screen.getByText("1 vendido de 2")).toBeVisible();
+    expect(screen.getByText("1 disponível de 2")).toBeVisible();
+    expect(screen.getAllByRole("button", { name: /Módulo 02/ })[0]).toBeInTheDocument();
+    const region = screen.getByRole("region", { name: "Indicadores do recorte" });
+    fireEvent.click(within(region).getByRole("button", { name: /Disponíveis/ }));
+    expect(onSearch).toHaveBeenCalledWith(
+      expect.objectContaining({ aba: "unidades", situacao: "disponivel" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /disponível sem preço/i }));
+    expect(onSearch).toHaveBeenCalledWith(
+      expect.objectContaining({ aba: "unidades", pendencia: "disponivel", situacao: "disponivel" }),
+    );
+  });
+  it("explica uma venda mista sem inferir recebimento e sem atribuir taxas ao segmento", () => {
+    stub(true);
+    const data = {
+      lots: [lot],
+      events: [],
+      sales: [
+        {
+          id: "one",
+          lotCount: 1,
+          companyName: "A",
+          origin: "historical",
+          completeScope: false,
+          contractNumber: null,
+          contractCents: 0,
+          documentState: "pending_document",
+        },
+      ],
+      totals: {
+        contractedCents: 0,
+        spaceCents: 0,
+        feesCents: null,
+        receivedCents: null,
+        openCents: null,
+        negotiatingCents: null,
+        mixedDealsExcluded: 1,
+        paymentCount: 0,
+        installmentCount: 0,
+        negotiationCount: 0,
+      },
+    };
+    api.useCommercialDetails.mockReturnValue({ data });
+    render(<CommercialDashboard search={{ segmento: "p12" }} onSearch={vi.fn()} />);
+    expect(screen.getByText("Valor atribuível")).toBeVisible();
+    expect(screen.getByText(/Taxas e pagamentos dessas vendas/)).toBeVisible();
+    expect(screen.getByText("Sem pagamentos")).toBeVisible();
+    expect(screen.getByText("Sem parcelas")).toBeVisible();
+    expect(screen.getByText("Sem negociações")).toBeVisible();
+    expect(screen.getAllByText(/R\$\s*0,00/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Ver vendas importadas" })).toBeVisible();
   });
 });

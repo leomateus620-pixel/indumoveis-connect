@@ -1,3 +1,4 @@
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouterState } from "@tanstack/react-router";
@@ -52,6 +53,7 @@ function SaleSession({
   editionTimezone?: string;
   children: ReactNode;
 }) {
+  const terms = useUnitTerms();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const isMap = path === "/mapa" || path.startsWith("/mapa/");
   const [mode, setMode] = useState(false);
@@ -144,6 +146,20 @@ function SaleSession({
     active,
     selectedIds,
     toggleMode,
+    startWithLot(lot: CommercialLot) {
+      if (
+        !canUse ||
+        !sameSession ||
+        !isMap ||
+        active ||
+        lotsRef.current.length ||
+        saleLotProblem(lot)
+      )
+        return;
+      replaceLots([lot]);
+      setMode(true);
+      setNotice("");
+    },
     toggleLot,
     resumeSale: (id: string, intent?: "attachment") => {
       if (canUse) {
@@ -179,13 +195,13 @@ function SaleSession({
           <span>
             <strong>
               {lots.length
-                ? `${lots.length} ${lots.length === 1 ? "lote selecionado" : "lotes selecionados"}`
+                ? `Seleção · ${terms.unit(lots[0].segmentKey, lots.length)}`
                 : "Modo comercialização"}
             </strong>
             <small>
               {lots.length
                 ? `${area(totals.areaM2)} · ${totals.pricedCount ? brl(totals.tableCents) : "Valor a definir"}`
-                : "Selecione os lotes no mapa"}
+                : "Selecione as unidades no mapa"}
             </small>
           </span>
           <ArrowRight aria-hidden="true" />
@@ -221,7 +237,7 @@ function SaleSession({
       {active && discard && (
         <SaleDialog
           title="Sair da comercialização?"
-          description="Os lotes selecionados serão removidos da seleção atual."
+          description="As unidades serão removidas da seleção atual."
           host={fullscreenHost}
           onClose={() => setDiscard(false)}
         >
@@ -236,7 +252,7 @@ function SaleSession({
       {active && replacement && (
         <SaleDialog
           title="Trocar área da seleção?"
-          description={`Para selecionar o lote ${replacement.code} de ${saleSegmentLabel(replacement.segmentKey)}, substitua os lotes da área atual.`}
+          description={`Para incluir ${terms.unit(replacement.segmentKey)} ${replacement.code} de ${saleSegmentLabel(replacement.segmentKey)}, substitua a seleção atual.`}
           host={fullscreenHost}
           onClose={() => setReplacement(undefined)}
         >
@@ -300,6 +316,7 @@ function CartContents({
   embedded?: boolean;
 }) {
   const totals = saleSelectionTotals(lots);
+  const terms = useUnitTerms();
   return (
     <>
       {!embedded && (
@@ -309,7 +326,9 @@ function CartContents({
           </span>
           <div>
             <h2>Comercialização</h2>
-            <p>{lots[0] ? saleSegmentLabel(lots[0].segmentKey) : "Selecione os lotes no mapa"}</p>
+            <p>
+              {lots[0] ? saleSegmentLabel(lots[0].segmentKey) : "Selecione as unidades no mapa"}
+            </p>
           </div>
           <Button
             type="button"
@@ -332,7 +351,9 @@ function CartContents({
           {lots.map((lot) => (
             <li key={lot.id}>
               <span>
-                <strong>Lote {lot.code}</strong>
+                <strong>
+                  {terms.unit(lot.segmentKey)} {lot.code}
+                </strong>
                 <small>{area(lot.areaM2)}</small>
               </span>
               <span>{lot.grossCents == null ? "A definir" : brl(lot.grossCents)}</span>
@@ -340,7 +361,7 @@ function CartContents({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={`Remover lote ${lot.code}`}
+                aria-label={`Remover ${terms.unit(lot.segmentKey, undefined, true)} ${lot.code}`}
                 onClick={() => onRemove(lot.id)}
               >
                 <X aria-hidden="true" />
@@ -351,7 +372,7 @@ function CartContents({
       ) : (
         <div className="guided-cart-empty">
           <Layers3 aria-hidden="true" />
-          <p>Selecione um ou mais lotes disponíveis na mesma área para iniciar.</p>
+          <p>Selecione uma ou mais unidades disponíveis na mesma área para iniciar.</p>
         </div>
       )}
       {lots.length > 0 && (

@@ -5,7 +5,7 @@ import {
   CalendarDays,
   ListTree,
   Search,
-  Settings2,
+  Settings,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -40,6 +40,10 @@ type Props = {
   count: number;
   canWrite: boolean;
   onCatalog: () => void;
+  period?: React.ReactNode;
+  create?: React.ReactNode;
+  notifications?: React.ReactNode;
+  partial?: boolean;
 };
 
 export function AgendaCommands(props: Props) {
@@ -64,62 +68,71 @@ export function AgendaCommands(props: Props) {
   );
   return (
     <div className="agenda-commands">
-      <div className="agenda-view-switch" role="group" aria-label="Visualização da Agenda">
-        {(
-          [
-            { value: "timeline", label: "Linha do tempo", icon: ListTree },
-            { value: "panel", label: "Painel", icon: BarChart3 },
-            { value: "calendar", label: "Calendário", icon: CalendarDays },
-          ] as const
-        ).map(({ value, label, icon: Icon }) => (
-          <CommandTip key={value} label={label}>
+      <div className="agenda-axis">
+        {props.period}
+        <div className="agenda-view-switch" role="group" aria-label="Visualização da Agenda">
+          {(
+            [
+              { value: "timeline", label: "Linha do tempo", icon: ListTree },
+              { value: "panel", label: "Painel", icon: BarChart3 },
+              { value: "calendar", label: "Calendário", icon: CalendarDays },
+            ] as const
+          ).map(({ value, label, icon: Icon }) => (
+            <CommandTip key={value} label={label}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label={label}
+                aria-pressed={view === value}
+                onClick={() => onChange({ view: value })}
+              >
+                <Icon className="size-4" aria-hidden />
+                <span>{label}</span>
+              </Button>
+            </CommandTip>
+          ))}
+        </div>
+        {props.create}
+      </div>
+      <div className="agenda-tools">
+        {mobile ? (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={search.q ? `Pesquisa ativa: ${search.q}` : "Buscar na Agenda"}
+                data-active={!!search.q}
+              >
+                <Search className="size-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="agenda-search-panel" align="start">
+              {searchField}
+            </PopoverContent>
+          </Popover>
+        ) : (
+          searchField
+        )}
+        <AgendaFilters {...props} />
+        {props.notifications}
+        {props.canWrite && (
+          <CommandTip label="Configurar categorias e comissões">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={label}
-              aria-pressed={view === value}
-              onClick={() => onChange({ view: value })}
+              aria-label="Configurar categorias e comissões"
+              onClick={props.onCatalog}
             >
-              <Icon className="size-4" aria-hidden />
+              <Settings className="size-4" aria-hidden />
+              <span>Configurar</span>
             </Button>
           </CommandTip>
-        ))}
+        )}
       </div>
-      {mobile ? (
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={search.q ? `Pesquisa ativa: ${search.q}` : "Buscar na Agenda"}
-              data-active={!!search.q}
-            >
-              <Search className="size-4" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="agenda-search-panel" align="start">
-            {searchField}
-          </PopoverContent>
-        </Popover>
-      ) : (
-        searchField
-      )}
-      <AgendaFilters {...props} />
-      {props.canWrite && (
-        <CommandTip label="Configurar categorias e comissões">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Configurar categorias e comissões"
-            onClick={props.onCatalog}
-          >
-            <Settings2 className="size-4" aria-hidden />
-          </Button>
-        </CommandTip>
-      )}
     </div>
   );
 }
@@ -133,7 +146,15 @@ function CommandTip({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-function AgendaFilters({ search, onChange, categories, commissions, people, count }: Props) {
+function AgendaFilters({
+  search,
+  onChange,
+  categories,
+  commissions,
+  people,
+  count,
+  partial,
+}: Props) {
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const active = activeAgendaCriteria(search);
@@ -147,6 +168,7 @@ function AgendaFilters({ search, onChange, categories, commissions, people, coun
       data-active={active > 0}
     >
       <SlidersHorizontal className="size-4" aria-hidden />
+      <span>Filtros</span>
       {active > 0 && <span className="agenda-filter-count">{active}</span>}
     </Button>
   );
@@ -169,7 +191,8 @@ function AgendaFilters({ search, onChange, categories, commissions, people, coun
     <>
       <div className="agenda-filter-summary">
         <span role="status">
-          {count} {count === 1 ? "resultado" : "resultados"}
+          {partial && "Parcial · "}
+          {count} {count === 1 ? "resultado" : "resultados"} no período
         </span>
         <Button
           type="button"
@@ -276,7 +299,12 @@ function AgendaFilters({ search, onChange, categories, commissions, people, coun
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent className="agenda-filter-panel" align="center" sideOffset={10}>
+      <PopoverContent
+        className="agenda-filter-panel"
+        aria-label="Filtros da Agenda"
+        align="center"
+        sideOffset={10}
+      >
         <h2>Filtros da Agenda</h2>
         {fields}
       </PopoverContent>

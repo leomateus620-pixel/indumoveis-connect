@@ -465,3 +465,26 @@
     transition-duration: 0.01ms;
   }
 }
+
+.activity-details__history {
+  padding-block: 12px;
+  border-block: 1px solid var(--border);
+}
+.activity-details__history summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 8px;
+  color: var(--primary);
+}
+.activity-details__history li {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 6px;
+  font-size: 13px;
+}
+.activity-details__history time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}

@@ -1,32 +1,76 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, BellOff, CalendarCheck2, ExternalLink, Loader2, RefreshCw, Share } from "lucide-react";
+import {
+  Bell,
+  BellOff,
+  CalendarCheck2,
+  ExternalLink,
+  Loader2,
+  RefreshCw,
+  Share,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { notificationsApi, useGoogleCalendarStatus } from "@/lib/api";
-import { detectPushState, dropPushToken, platformLabel, requestPushToken, storedToken, type PushState } from "@/lib/push-client";
-import { disconnectGoogleCalendar, startGoogleCalendarConnect } from "@/lib/google-calendar.functions";
+import {
+  confirmPushToken,
+  detectPushState,
+  dropPushToken,
+  platformLabel,
+  requestPushToken,
+  storedToken,
+  type PushState,
+} from "@/lib/push-client";
+import {
+  disconnectGoogleCalendar,
+  startGoogleCalendarConnect,
+} from "@/lib/google-calendar.functions";
 import { errMsg } from "@/lib/format";
 
 const PUSH_TEXT: Record<PushState, string> = {
   enabled: "Avisos ativados neste aparelho.",
-  available: "Receba avisos quando for incluído(a), quando uma atividade mudar e 1 hora antes do início.",
+  available:
+    "Receba avisos quando for incluído(a), quando uma atividade mudar e até 60 minutos antes do início.",
   denied: "As notificações estão bloqueadas. Libere-as nas configurações do site no navegador.",
   unsupported: "Este navegador não permite notificações.",
-  "open-in-new-tab": "Abra o sistema em uma aba própria (fora da pré-visualização) para ativar os avisos.",
-  "ios-install": "Para receber avisos no iPhone, toque em Compartilhar › Adicionar à Tela de Início e abra pelo ícone (iOS 16.4 ou mais recente).",
+  "open-in-new-tab":
+    "Abra o sistema em uma aba própria (fora da pré-visualização) para ativar os avisos.",
+  "ios-install":
+    "Para receber avisos no iPhone, toque em Compartilhar › Adicionar à Tela de Início e abra pelo ícone (iOS 16.4 ou mais recente).",
 };
 
 export function PushSection() {
-  const [state, setState] = useState<PushState | null>(null);
+  const [state, setState] = useState<PushState | "error" | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => void detectPushState().then(setState), []);
+  const inspect = useCallback(async () => {
+    setState(null);
+    try {
+      setState(await detectPushState(notificationsApi.isPushActive));
+    } catch {
+      setState("error");
+    }
+  }, []);
+  useEffect(() => void inspect(), [inspect]);
 
   const enable = async () => {
     setBusy(true);
@@ -34,11 +78,12 @@ export function PushSection() {
       const r = await requestPushToken();
       if ("token" in r) {
         await notificationsApi.registerPushDevice(r.token, platformLabel());
+        confirmPushToken(r.token);
         setState("enabled");
         toast.success("Notificações ativadas neste aparelho.");
       } else setState(r.state);
-    } catch (e) {
-      toast.error("Não foi possível ativar: " + errMsg(e));
+    } catch {
+      toast.error("Não foi possível ativar os avisos neste aparelho. Tente novamente.");
     } finally {
       setBusy(false);
     }
@@ -49,10 +94,10 @@ export function PushSection() {
       const t = storedToken();
       if (t) await notificationsApi.revokePushDevice(t);
       await dropPushToken();
-      setState(await detectPushState());
+      await inspect();
       toast.success("Notificações desativadas neste aparelho.");
-    } catch (e) {
-      toast.error("Não foi possível desativar: " + errMsg(e));
+    } catch {
+      toast.error("Não foi possível desativar os avisos neste aparelho. Tente novamente.");
     } finally {
       setBusy(false);
     }
@@ -64,12 +109,22 @@ export function PushSection() {
         <Bell className="size-4 text-primary" aria-hidden /> Avisos neste aparelho
       </h3>
       <p className="text-sm text-muted-foreground" role="status">
-        {state ? PUSH_TEXT[state] : "Verificando…"}
+        {state === "error"
+          ? "Não foi possível confirmar o cadastro deste aparelho."
+          : state
+            ? PUSH_TEXT[state]
+            : "Verificando…"}
       </p>
+      {state === "error" && (
+        <Button size="sm" variant="outline" onClick={inspect}>
+          Tentar novamente
+        </Button>
+      )}
       {state === "ios-install" && <Share className="size-4 text-muted-foreground" aria-hidden />}
       {state === "available" && (
         <Button size="sm" onClick={enable} disabled={busy}>
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Bell className="size-4" />} Ativar notificações
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <Bell className="size-4" />} Ativar
+          notificações
         </Button>
       )}
       {state === "enabled" && (
@@ -134,7 +189,7 @@ export function GoogleCalendarSection() {
     }
   };
 
-  const s = status.data as any;
+  const s = status.data;
   const st: string | undefined = s?.status;
   const connected = st === "connected" || st === "synchronizing";
   return (
@@ -154,19 +209,29 @@ export function GoogleCalendarSection() {
                 : st === "reconnect_required"
                   ? "O Google pediu uma nova autorização. Reconecte para continuar sincronizando."
                   : st === "error"
-                    ? ERROR_TEXT[s.error_code] ?? "A conexão falhou. Tente novamente."
+                    ? (ERROR_TEXT[s.error_code] ?? "A conexão falhou. Tente novamente.")
                     : st === "preparing_calendar"
                       ? "Preparando sua agenda no Google…"
                       : "Copie automaticamente para a sua conta Google as atividades em que você participa ou que criou."}
       </p>
       <div className="flex flex-wrap gap-2">
         {status.isError && (
-          <Button size="sm" variant="outline" onClick={() => void status.refetch()}>Tentar novamente</Button>
+          <Button size="sm" variant="outline" onClick={() => void status.refetch()}>
+            Tentar novamente
+          </Button>
         )}
         {!status.isLoading && !status.isError && !connected && (
           <Button size="sm" onClick={connect} disabled={busy}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : st === "reconnect_required" || st === "error" ? <RefreshCw className="size-4" /> : <CalendarCheck2 className="size-4" />}
-            {st === "reconnect_required" || st === "error" ? "Reconectar" : "Conectar Google Agenda"}
+            {busy ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : st === "reconnect_required" || st === "error" ? (
+              <RefreshCw className="size-4" />
+            ) : (
+              <CalendarCheck2 className="size-4" />
+            )}
+            {st === "reconnect_required" || st === "error"
+              ? "Reconectar"
+              : "Conectar Google Agenda"}
           </Button>
         )}
         {connected && (
@@ -179,13 +244,16 @@ export function GoogleCalendarSection() {
         {s && st !== "waiting_authorization" && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button size="sm" variant="ghost" disabled={busy}>Desconectar</Button>
+              <Button size="sm" variant="ghost" disabled={busy}>
+                Desconectar
+              </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Desconectar o Google Agenda?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  O acesso será revogado e novas mudanças deixam de ser copiadas. Os eventos já criados permanecem na sua agenda do Google.
+                  O acesso será revogado e novas mudanças deixam de ser copiadas. Os eventos já
+                  criados permanecem na sua agenda do Google.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

@@ -2663,6 +2663,10 @@ function initializeMapRuntime(
       diag.readyAt = performance.now();
       canvas.dataset.mapReady = "true";
 
+      // A ficha de um link direto pode ganhar largura enquanto o SVG ainda
+      // controla a câmera. Confira a área útil na entrega do primeiro quadro
+      // 3D, sem desfazer um gesto no SVG ou uma câmera restaurada.
+      if (props().selectedId && !props().readInitialTarget?.()) keepSelectionVisible();
       performance.mark("indumoveis-map:controls-ready");
       props().onReady();
       requestLandscape();

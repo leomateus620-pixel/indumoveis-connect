@@ -1,3 +1,4 @@
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BadgeCheck, CalendarDays, FileText, LockKeyhole, UploadCloud } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -111,6 +112,7 @@ function LoadedDetails({
   const historical = view.origin === "historical";
   const awaitingAttestation = reserved || (historical && contracted && !view.signature);
   const { policy, lots } = view.quote;
+  const terms = useUnitTerms();
   const schedule = view.schedule ?? view.quote.schedule ?? [];
   const editionId = view.editionId;
   const latestAttachment = view.attachments.at(-1);
@@ -303,7 +305,7 @@ function LoadedDetails({
   return (
     <SaleDialog
       title={statusLabel}
-      description={`Comercialização de ${lots.length} ${lots.length === 1 ? "lote" : "lotes"}`}
+      description={`Comercialização de ${terms.unit(view.quote.segmentKey, lots.length)}`}
       host={host}
       busy={busy || !!verifying}
       onClose={() => {
@@ -324,9 +326,9 @@ function LoadedDetails({
               <strong>{statusLabel}</strong>
               <p>
                 {contracted
-                  ? "Os lotes constam como vendidos no mapa."
+                  ? "As unidades constam como vendidas no mapa."
                   : reserved
-                    ? "Os lotes ficam reservados até o registro da assinatura."
+                    ? "As unidades ficam reservadas até o registro da assinatura."
                     : "Consulte o histórico e os contratos vinculados."}
               </p>
             </div>

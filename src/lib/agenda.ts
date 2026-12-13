@@ -21,10 +21,12 @@ export type AgendaItem = {
   link?: { type: string; id: string };
 };
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
 const parts = (value: Date | string, timeZone: string) => {
   const date = typeof value === "string" ? new Date(value) : value;
-  return Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
+  let formatter = formatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-CA", {
       timeZone,
       year: "numeric",
       month: "2-digit",
@@ -32,7 +34,11 @@ const parts = (value: Date | string, timeZone: string) => {
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23",
-    })
+    });
+    formatters.set(timeZone, formatter);
+  }
+  return Object.fromEntries(
+    formatter
       .formatToParts(date)
       .filter((part) => part.type !== "literal")
       .map((part) => [part.type, part.value]),
@@ -52,11 +58,8 @@ export function localInputInZone(value: string | null | undefined, timeZone = AG
 
 export function timeInZone(value: string | null, timeZone = AGENDA_TIME_ZONE) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("pt-BR", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
+  const p = parts(value, timeZone);
+  return `${p.hour}:${p.minute}`;
 }
 
 export function monthKeyInZone(value = new Date(), timeZone = AGENDA_TIME_ZONE) {
@@ -94,7 +97,7 @@ export function buildAgendaItems({
   installments: any[];
   timeZone: string;
 }): AgendaItem[] {
-  return [
+  const rows: AgendaItem[] = [
     ...activities.map((activity) => {
       const assignees = activity.activity_assignees ?? [];
       const commissions = activity.activity_commissions ?? [];
@@ -103,14 +106,22 @@ export function buildAgendaItems({
         (row: any) => row.profiles?.full_name || row.profiles?.email || "",
       );
       const commissionNames = commissions.map((row: any) => row.commissions?.name || "");
+      const start = Date.parse(activity.start_at);
+      const end = Date.parse(activity.end_at);
+      const first = Number.isFinite(start) ? dateKeyInZone(new Date(start), timeZone) : null;
+      // O último dia de uma atividade de dia inteiro é uma data inclusiva.
+      const last =
+        first && end >= start
+          ? dateKeyInZone(new Date(end - (!activity.all_day && end > start ? 1 : 0)), timeZone)
+          : null;
       return {
         key: activity.id,
         source: "activity" as const,
         title: activity.title,
-        date: activity.start_at ? dateKeyInZone(activity.start_at, timeZone) : null,
-        endDate: activity.end_at ? dateKeyInZone(activity.end_at, timeZone) : null,
-        startAt: activity.start_at,
-        endAt: activity.end_at,
+        date: first,
+        endDate: last,
+        startAt: first ? activity.start_at : null,
+        endAt: last ? activity.end_at : null,
         allDay: activity.all_day,
         status: activity.status,
         assigneeIds: assignees.map((row: any) => row.profile_id),
@@ -171,15 +182,21 @@ export function buildAgendaItems({
         ),
       link: { type: "installment", id: item.id },
     })),
-  ].sort((a, b) =>
-    (a.startAt ?? `${a.date ?? "9999"}T23:59`).localeCompare(
-      b.startAt ?? `${b.date ?? "9999"}T23:59`,
-    ),
+  ];
+  return distinctAgendaItems(rows).sort(
+    (a, b) =>
+      (a.date ?? "9999").localeCompare(b.date ?? "9999") ||
+      Number(b.allDay) - Number(a.allDay) ||
+      (a.startAt && b.startAt ? Date.parse(a.startAt) - Date.parse(b.startAt) : 0),
   );
 }
 
+export function distinctAgendaItems(items: AgendaItem[]) {
+  return Array.from(new Map(items.map((item) => [`${item.source}:${item.key}`, item])).values());
+}
+
 export type AgendaFilters = {
-  month: string;
+  month?: string;
   query?: string;
   status?: string;
   category?: string;
@@ -188,10 +205,14 @@ export type AgendaFilters = {
 };
 
 export function filterAgendaItems(items: AgendaItem[], filters: AgendaFilters) {
-  const bounds = monthBounds(filters.month);
+  const bounds = filters.month && monthBounds(filters.month);
   const query = filters.query?.trim().toLocaleLowerCase("pt-BR") ?? "";
   return items.filter((item) => {
-    if (item.date && ((item.endDate ?? item.date) < bounds.start || item.date > bounds.end))
+    if (
+      bounds &&
+      item.date &&
+      ((item.endDate ?? item.date) < bounds.start || item.date > bounds.end)
+    )
       return false;
     if (query && !item.searchable.includes(query)) return false;
     if (filters.status && filters.status !== "todas") {
@@ -240,3 +261,14 @@ export function groupAgendaItemsAcrossDays(items: AgendaItem[]) {
     return groups;
   }, {});
 }
+
+export const activitySources = {
+  company: { label: "Empresa", module: "empresas" },
+  space: { label: "Espaço", module: "mapa" },
+  deal: { label: "Negociação", module: "comercial" },
+  contract: { label: "Contrato", module: "contratos" },
+  inspection: { label: "Vistoria", module: "vistorias" },
+  installment: { label: "Parcela", module: "financeiro" },
+} as const;
+
+export type ActivitySource = keyof typeof activitySources;

@@ -45,10 +45,19 @@ import {
   useEdition,
   useMe,
 } from "@/lib/api";
-import { localInputInZone } from "@/lib/agenda";
+import {
+  activitySources,
+  dateKeyInZone,
+  localInputInZone,
+  type ActivitySource,
+} from "@/lib/agenda";
+import { civilOffset, durationLabel } from "@/lib/agenda-week";
+import { errMsg } from "@/lib/format";
+import { ActivityOriginPicker } from "./ActivityOriginPicker";
 import { cn } from "@/lib/utils";
 import "./ActivityDialog.css";
 
+type ActivityDefaults = { title?: string; description?: string; date?: string };
 type Related = { type: string; id: string };
 type ActivityForm = ReturnType<typeof blankForm>;
 type EditorSession = {
@@ -58,6 +67,7 @@ type EditorSession = {
   timeZone?: string;
   title?: string;
   description?: string;
+  date?: string;
   relatedType?: string;
   relatedId?: string;
   userId?: string;
@@ -70,12 +80,16 @@ export function ActivityDialog({
   related,
   defaults,
   activity,
+  onSaved,
+  onReload,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   related?: Related;
-  defaults?: { title?: string; description?: string };
+  defaults?: ActivityDefaults;
   activity?: any;
+  onSaved?: (id: string, date?: string) => void;
+  onReload?: () => Promise<any>;
 }) {
   const { data: edition } = useEdition();
   const { data: me } = useMe();
@@ -84,6 +98,8 @@ export function ActivityDialog({
   const { data: people = [] } = useAgendaPeople();
   const idempotency = useRef(crypto.randomUUID());
   const session = useRef<EditorSession | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const submitting = useRef(false);
   const [dirty, setDirty] = useState(false);
   const [form, setForm] = useState(() => blankForm(defaults, related));
 
@@ -102,6 +118,7 @@ export function ActivityDialog({
         timeZone: edition?.timezone,
         title: defaults?.title,
         description: defaults?.description,
+        date: defaults?.date,
         relatedType: related?.type,
         relatedId: related?.id,
         userId: me?.id,
@@ -133,6 +150,14 @@ export function ActivityDialog({
       if (current.title !== defaults?.title) fill("title", defaults?.title ?? "");
       if (current.description !== defaults?.description)
         fill("description", defaults?.description ?? "");
+      if (current.date !== defaults?.date) {
+        if (!current.touched.has("start") && !current.touched.has("end")) {
+          const schedule = blankForm(defaults);
+          fill("start", schedule.start);
+          fill("end", schedule.end);
+        }
+        current.date = defaults?.date;
+      }
       if (current.relatedType !== related?.type) fill("relatedType", related?.type ?? "");
       if (current.relatedId !== related?.id) fill("relatedId", related?.id ?? "");
       if (current.userId !== me?.id) fill("primaryAssignee", me?.id ?? "");
@@ -146,6 +171,7 @@ export function ActivityDialog({
   }, [open, activity, edition?.timezone, defaults, related, me?.id]);
 
   const close = (next: boolean) => {
+    if (submitting.current) return;
     if (!next && dirty && !window.confirm("Descartar as alterações não salvas?")) return;
     onOpenChange(next);
   };
@@ -154,44 +180,123 @@ export function ActivityDialog({
     setDirty(true);
     setForm((current) => ({ ...current, [key]: value }));
   };
+  const origin = form.relatedType as ActivitySource;
+  const source = activitySources[origin];
+  const availableSource = source && me?.perms?.[source.module]?.read;
+  const zone = edition?.timezone ?? "America/Sao_Paulo";
+  const today = dateKeyInZone(new Date(), zone);
+  const minutes =
+    form.start && form.end
+      ? Math.round((Date.parse(form.end + "Z") - Date.parse(form.start + "Z")) / 60_000)
+      : 0;
+  const at = (value: string, time: string) => value.slice(0, 10) + "T" + time;
+  const shift = (value: string, delta: number) =>
+    new Date(Date.parse(value + "Z") + delta * 60_000).toISOString().slice(0, 16);
+  const pickDay = (date: string) => {
+    const start = at(date, form.start.slice(11) || "09:00");
+    set("start", start);
+    set(
+      "end",
+      !form.start && !form.allDay
+        ? shift(start, 60)
+        : form.end
+          ? shift(start, Math.max(0, minutes))
+          : "",
+    );
+  };
+  const startValue = form.allDay ? form.start.slice(0, 10) : form.start;
+  const endValue = form.allDay ? form.end.slice(0, 10) : form.end;
+  const invalid =
+    endValue && !startValue
+      ? "Informe o início antes do fim."
+      : endValue && endValue < startValue
+        ? "O fim não pode ser anterior ao início."
+        : "";
+  const missingOrigin = !!form.relatedType && !form.relatedId;
+  const peopleIds = [...new Set([form.primaryAssignee, ...form.assigneeIds].filter(Boolean))];
+  const names = (ids: string[]) =>
+    people
+      .filter((row) => ids.includes(row.id))
+      .map((row) => row.full_name || row.email)
+      .join(", ");
+  const previousIds = new Set<string>(
+    (session.current?.snapshot?.activity_assignees ?? []).map(
+      (row: { profile_id: string }) => row.profile_id,
+    ),
+  );
+  const added = names(peopleIds.filter((id) => !previousIds.has(id) && id !== me?.id));
+  const recipients = names([
+    ...new Set([...peopleIds, activity?.created_by ?? me?.id].filter(Boolean)),
+  ]);
+  const summary = startValue
+    ? new Date(startValue.slice(0, 10) + "T12:00:00Z").toLocaleDateString("pt-BR", {
+        timeZone: "UTC",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+    : "Data a definir";
   const mutation = useDbMutation(
-    () => {
+    async () => {
+      if (submitting.current) throw new Error("Salvamento em andamento");
       if (!edition) throw new Error("A edição ainda não foi carregada");
-      if (form.end && !form.start) throw new Error("Informe o início antes do fim");
-      if (form.end && form.end < form.start)
-        throw new Error("O fim não pode ser anterior ao início");
-      return saveActivity({
-        p_activity_id: activity?.id ?? null,
-        p_edition_id: edition.id,
-        p_title: form.title,
-        p_description: form.description || null,
-        p_kind: form.kind,
-        p_category_id: form.categoryId || null,
-        p_start_local: form.start || null,
-        p_end_local: form.end || null,
-        p_all_day: form.allDay,
-        p_location: form.location || null,
-        p_primary_assignee: form.primaryAssignee || null,
-        p_assignee_ids: form.assigneeIds,
-        p_commission_ids: form.commissionIds,
-        p_related_type: form.relatedType || null,
-        p_related_id: form.relatedId || null,
-        p_expected_version: session.current?.expectedVersion ?? 0,
-        p_idempotency_key: activity ? null : idempotency.current,
-      });
+      if (invalid) throw new Error(invalid);
+      if (missingOrigin) throw new Error("Escolha o registro da origem.");
+      submitting.current = true;
+      try {
+        return await saveActivity({
+          p_activity_id: activity?.id ?? null,
+          p_edition_id: edition.id,
+          p_title: form.title,
+          p_description: form.description || null,
+          p_kind: form.kind,
+          p_category_id: form.categoryId || null,
+          p_start_local: form.allDay && form.start ? at(form.start, "00:00") : form.start || null,
+          p_end_local: form.allDay && form.end ? at(form.end, "00:00") : form.end || null,
+          p_all_day: form.allDay,
+          p_location: form.location || null,
+          p_primary_assignee: form.primaryAssignee || null,
+          p_assignee_ids: peopleIds.filter((id) => id !== form.primaryAssignee),
+          p_commission_ids: form.commissionIds,
+          p_related_type: form.relatedType || null,
+          p_related_id: form.relatedId || null,
+          p_expected_version: session.current?.expectedVersion ?? 0,
+          p_idempotency_key: activity ? null : idempotency.current,
+        });
+      } finally {
+        submitting.current = false;
+      }
     },
     {
       success: activity ? "Atividade atualizada" : "Atividade registrada",
-      onSuccess: () => {
+      onSuccess: (id) => {
         setDirty(false);
         onOpenChange(false);
+        onSaved?.(id, form.start.slice(0, 10) || undefined);
       },
     },
   );
 
+  const reload = async () => {
+    if (!onReload || !window.confirm("Descartar o rascunho e carregar a versão atual?")) return;
+    const latest = await onReload();
+    if (!latest || !session.current || session.current.identity !== latest.id) return;
+    session.current.snapshot = latest;
+    session.current.expectedVersion = latest.version;
+    session.current.touched.clear();
+    setForm(activityForm(latest, zone));
+    setDirty(false);
+    mutation.reset();
+  };
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="activity-editor">
+      <DialogContent
+        className="activity-editor"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          titleRef.current?.focus();
+        }}
+      >
         <DialogHeader className="activity-editor__header">
           <span className="activity-editor__eyebrow">
             {activity ? <Pencil aria-hidden="true" /> : <CalendarPlus2 aria-hidden="true" />}
@@ -200,7 +305,7 @@ export function ActivityDialog({
           <DialogTitle className="activity-editor__title">
             {activity ? "Editar atividade" : "Nova atividade"}
           </DialogTitle>
-          <DialogDescription className="activity-editor__description">
+          <DialogDescription className="sr-only">
             Informações, programação e equipe em um só lugar.
           </DialogDescription>
         </DialogHeader>
@@ -208,14 +313,16 @@ export function ActivityDialog({
           className="activity-editor__form"
           onSubmit={(event) => {
             event.preventDefault();
-            mutation.mutate(undefined);
+            if (!mutation.isPending && !invalid && !missingOrigin && form.title.trim())
+              mutation.mutate(undefined);
           }}
         >
           <div className="activity-editor__body">
-            <FormGroup title="Informações principais" icon={FileText}>
+            <FormGroup title="Assunto e tipo" icon={FileText}>
               <FormRow label="Título *" htmlFor="activity-title">
                 <Input
                   id="activity-title"
+                  ref={titleRef}
                   required
                   maxLength={200}
                   value={form.title}
@@ -256,6 +363,7 @@ export function ActivityDialog({
               <FormRow label="Descrição" htmlFor="activity-description">
                 <Textarea
                   id="activity-description"
+                  placeholder="Detalhes opcionais"
                   maxLength={4000}
                   value={form.description}
                   onChange={(event) => set("description", event.target.value)}
@@ -263,53 +371,146 @@ export function ActivityDialog({
               </FormRow>
             </FormGroup>
 
-            <FormGroup title="Programação" icon={CalendarDays}>
-              <label className="activity-editor__all-day">
-                <Checkbox
-                  checked={form.allDay}
-                  onCheckedChange={(value) => set("allDay", value === true)}
-                />{" "}
-                Dia inteiro
-              </label>
+            <FormGroup title="Quando e onde" icon={CalendarDays}>
+              <div className="activity-editor__presets">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={form.start.startsWith(today)}
+                  onClick={() => pickDay(today)}
+                >
+                  Hoje
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={form.start.startsWith(civilOffset(today, 1))}
+                  onClick={() => pickDay(civilOffset(today, 1))}
+                >
+                  Amanhã
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={!form.start}
+                  onClick={() => {
+                    set("start", "");
+                    set("end", "");
+                    set("allDay", false);
+                  }}
+                >
+                  Sem data
+                </Button>
+                <label className="activity-editor__all-day">
+                  <Checkbox
+                    checked={form.allDay}
+                    onCheckedChange={(value) => {
+                      set("allDay", value === true);
+                      if (!form.start && value) pickDay(today);
+                    }}
+                  />
+                  Dia inteiro
+                </label>
+              </div>
               <div className="activity-editor__columns">
                 <FormRow label="Início" htmlFor="activity-start">
                   <Input
                     id="activity-start"
-                    type="datetime-local"
-                    value={form.start}
-                    onChange={(event) => set("start", event.target.value)}
+                    type={form.allDay ? "date" : "datetime-local"}
+                    value={startValue}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      const next =
+                        value && form.allDay ? at(value, form.start.slice(11) || "09:00") : value;
+                      set("start", next);
+                      if (next && minutes > 0) set("end", shift(next, minutes));
+                    }}
                   />
                 </FormRow>
                 <FormRow label="Fim" htmlFor="activity-end">
                   <Input
                     id="activity-end"
-                    type="datetime-local"
-                    min={form.start || undefined}
-                    value={form.end}
-                    onChange={(event) => set("end", event.target.value)}
+                    type={form.allDay ? "date" : "datetime-local"}
+                    min={startValue || undefined}
+                    value={endValue}
+                    aria-invalid={!!invalid}
+                    aria-describedby={invalid ? "activity-time-error" : undefined}
+                    onChange={(event) =>
+                      set(
+                        "end",
+                        event.target.value && form.allDay
+                          ? at(event.target.value, form.end.slice(11) || "10:00")
+                          : event.target.value,
+                      )
+                    }
                   />
                 </FormRow>
               </div>
-              <FormRow label="Local" htmlFor="activity-location">
-                <Input
-                  id="activity-location"
-                  maxLength={240}
-                  value={form.location}
-                  onChange={(event) => set("location", event.target.value)}
-                  placeholder="Preenchido pela equipe"
-                />
-              </FormRow>
-              <p className="text-xs text-muted-foreground">
-                Horários em {edition?.timezone ?? "America/Sao_Paulo"}.
+              {invalid && (
+                <p role="alert" id="activity-time-error">
+                  {invalid}
+                </p>
+              )}
+              <div className={cn(!form.allDay && form.start && "activity-editor__place")}>
+                {!form.allDay && form.start && (
+                  <FormRow label="Duração em minutos" htmlFor="activity-duration">
+                    <Input
+                      type="number"
+                      id="activity-duration"
+                      min="0"
+                      step="1"
+                      placeholder="Sem duração"
+                      value={form.end && minutes >= 0 ? minutes : ""}
+                      onChange={(e) => {
+                        const value = e.target.valueAsNumber;
+                        if (!e.target.value) set("end", "");
+                        else if (Number.isSafeInteger(value) && value >= 0 && value < 52596000)
+                          set("end", shift(form.start, value));
+                      }}
+                    />
+                  </FormRow>
+                )}
+                <FormRow label="Local" htmlFor="activity-location">
+                  <Input
+                    id="activity-location"
+                    maxLength={240}
+                    value={form.location}
+                    onChange={(event) => set("location", event.target.value)}
+                    placeholder="Onde será?"
+                  />
+                </FormRow>
+              </div>
+              <p className="activity-editor__summary" aria-live="polite">
+                {!invalid && (
+                  <strong>
+                    {summary}
+                    {form.allDay
+                      ? " · dia inteiro"
+                      : form.start &&
+                        ` · ${form.start.slice(11)}${minutes > 0 ? " · " + durationLabel(minutes) : ""}`}
+                  </strong>
+                )}
+                {form.start && <span>{zone.replaceAll("_", " ")}</span>}
               </p>
             </FormGroup>
 
-            <FormGroup title="Responsabilidade" icon={Users}>
+            <FormGroup title="Equipe" icon={Users}>
               <FormRow label="Responsável principal" htmlFor="activity-primary">
                 <NativeSelect
                   id="activity-primary"
                   value={form.primaryAssignee}
-                  onChange={(event) => set("primaryAssignee", event.target.value)}
+                  onChange={(event) => {
+                    set("primaryAssignee", event.target.value);
+                    set(
+                      "assigneeIds",
+                      form.assigneeIds.filter(
+                        (id) => id !== event.target.value && id !== form.primaryAssignee,
+                      ),
+                    );
+                  }}
                 >
                   <option value="">Sem responsável principal</option>
                   {people.map((person: any) => (
@@ -319,63 +520,111 @@ export function ActivityDialog({
                   ))}
                 </NativeSelect>
               </FormRow>
-              <MultiSelect
-                label="Demais responsáveis"
-                items={people.map((person: any) => ({
-                  id: person.id,
-                  label: person.full_name || person.email,
-                }))}
-                values={form.assigneeIds.filter((id) => id !== form.primaryAssignee)}
-                onChange={(values) => set("assigneeIds", values)}
-              />
-              <MultiSelect
-                label="Comissões relacionadas"
-                items={commissions
-                  .filter((row: any) => row.is_active || form.commissionIds.includes(row.id))
-                  .map((row: any) => ({ id: row.id, label: row.name }))}
-                values={form.commissionIds}
-                onChange={(values) => set("commissionIds", values)}
-              />
+              <div className="activity-editor__columns">
+                <MultiSelect
+                  label="Participantes"
+                  items={people
+                    .filter((person) => person.id !== form.primaryAssignee)
+                    .map((person: any) => ({
+                      id: person.id,
+                      label: person.full_name || person.email,
+                    }))}
+                  values={form.assigneeIds.filter((id) => id !== form.primaryAssignee)}
+                  onChange={(values) => set("assigneeIds", values)}
+                />
+                <MultiSelect
+                  label="Comissões relacionadas"
+                  items={commissions
+                    .filter((row: any) => row.is_active || form.commissionIds.includes(row.id))
+                    .map((row: any) => ({ id: row.id, label: row.name }))}
+                  values={form.commissionIds}
+                  onChange={(values) => set("commissionIds", values)}
+                />
+              </div>
             </FormGroup>
 
             <FormGroup title="Vínculo" icon={Link2}>
-              <div className="activity-editor__columns activity-editor__columns--related">
+              {related || (source && !availableSource) ? (
+                <p>
+                  {source?.label ?? "Origem"}{" "}
+                  {["company", "inspection", "deal", "installment"].includes(origin)
+                    ? "vinculada"
+                    : "vinculado"}{" "}
+                  pelo módulo de origem.
+                </p>
+              ) : (
                 <FormRow label="Origem" htmlFor="activity-related-type">
                   <NativeSelect
                     id="activity-related-type"
                     value={form.relatedType}
-                    disabled={!!related}
                     onChange={(event) => {
                       set("relatedType", event.target.value);
                       set("relatedId", "");
                     }}
                   >
                     <option value="">Sem vínculo</option>
-                    <option value="company">Empresa</option>
-                    <option value="deal">Negociação</option>
-                    <option value="contract">Contrato</option>
-                    <option value="inspection">Vistoria</option>
-                    <option value="space">Espaço</option>
-                    <option value="installment">Parcela</option>
+                    {Object.entries(activitySources)
+                      .filter(([, item]) => me?.perms?.[item.module]?.read)
+                      .map(([key, item]) => (
+                        <option key={key} value={key}>
+                          {item.label}
+                        </option>
+                      ))}
                   </NativeSelect>
                 </FormRow>
-                <FormRow label="Identificador" htmlFor="activity-related-id">
-                  <Input
-                    id="activity-related-id"
-                    value={form.relatedId}
-                    disabled={!!related || !form.relatedType}
-                    onChange={(event) => set("relatedId", event.target.value)}
-                    placeholder="Selecione a partir do módulo de origem"
-                  />
-                </FormRow>
+              )}
+              {availableSource && (
+                <ActivityOriginPicker
+                  key={origin}
+                  kind={origin}
+                  value={form.relatedId}
+                  locked={!!related}
+                  onChange={(id) => set("relatedId", id)}
+                />
+              )}
+              {missingOrigin && <p role="status">Selecione um registro para salvar o vínculo.</p>}
+              <div className="activity-editor__notice">
+                <b>Avisos da atividade</b>
+                {added && (!activity || activity.status === "aberta") && (
+                  <p>Inclusão para {added}.</p>
+                )}
+                {activity?.status === "aberta" &&
+                  names([...peopleIds, activity.created_by].filter((id) => id !== me?.id)) && (
+                    <p>
+                      Alterações para{" "}
+                      {names([...peopleIds, activity.created_by].filter((id) => id !== me?.id))}.
+                    </p>
+                  )}
+                {(!activity || activity.status === "aberta") && form.start && recipients && (
+                  <p>Lembrete até 60 min antes para {recipients}.</p>
+                )}
+                <p>
+                  O envio depende de acesso à atividade e dispositivo ativo. Comissões não recebem
+                  avisos por vínculo.
+                </p>
               </div>
             </FormGroup>
           </div>
+          {mutation.isError && (
+            <div className="activity-editor__error" role="alert">
+              {errMsg(mutation.error)}
+              {onReload && errMsg(mutation.error).includes("alterada por outra pessoa") && (
+                <Button variant="link" type="button" onClick={() => void reload()}>
+                  Carregar versão atual
+                </Button>
+              )}
+            </div>
+          )}
           <DialogFooter className="activity-editor__footer">
             <Button type="button" variant="outline" onClick={() => close(false)}>
               Voltar
             </Button>
-            <Button type="submit" disabled={mutation.isPending || !form.title.trim()}>
+            <Button
+              type="submit"
+              disabled={
+                mutation.isPending || !form.title.trim() || !!invalid || missingOrigin || !edition
+              }
+            >
               {mutation.isPending ? (
                 <LoaderCircle className="activity-editor__saving" aria-hidden="true" />
               ) : (
@@ -454,14 +703,14 @@ function MultiSelect({
           className="activity-editor__choices w-[var(--radix-popover-trigger-width)] p-0"
         >
           <Command>
-            <CommandInput placeholder="Buscar…" />
+            <CommandInput placeholder="Buscar…" aria-label={`Buscar em ${label}`} />
             <CommandList>
               <CommandEmpty>Nenhum resultado.</CommandEmpty>
               <CommandGroup>
-                {items.map((item) => (
+                {items.map((item, index) => (
                   <CommandItem
                     key={item.id}
-                    value={item.label}
+                    value={item.label + " " + index}
                     onSelect={() =>
                       onChange(
                         values.includes(item.id)
@@ -505,18 +754,14 @@ function MultiSelect({
   );
 }
 
-function blankForm(
-  defaults?: { title?: string; description?: string },
-  related?: Related,
-  me?: string,
-) {
+function blankForm(defaults?: ActivityDefaults, related?: Related, me?: string) {
   return {
     title: defaults?.title ?? "",
     description: defaults?.description ?? "",
     kind: "tarefa",
     categoryId: "",
-    start: "",
-    end: "",
+    start: defaults?.date ? defaults.date + "T09:00" : "",
+    end: defaults?.date ? defaults.date + "T10:00" : "",
     allDay: false,
     location: "",
     primaryAssignee: me ?? "",
@@ -538,7 +783,9 @@ function activityForm(activity: any, timeZone = "America/Sao_Paulo") {
     allDay: !!activity.all_day,
     location: activity.location ?? "",
     primaryAssignee: activity.assignee_id ?? "",
-    assigneeIds: (activity.activity_assignees ?? []).map((row: any) => row.profile_id),
+    assigneeIds: (activity.activity_assignees ?? [])
+      .map((row: any) => row.profile_id)
+      .filter((id: string) => id !== activity.assignee_id),
     commissionIds: (activity.activity_commissions ?? []).map((row: any) => row.commission_id),
     relatedType: activity.related_type ?? "",
     relatedId: activity.related_id ?? "",

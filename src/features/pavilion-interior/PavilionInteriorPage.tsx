@@ -33,12 +33,6 @@ export function PavilionInteriorPage({
   const me = useMe(),
     edition = useEdition();
   const plan = usePavilionInteriorPlan(can.read, pavilionNumber);
-  const commercial = usePavilionInteriorCommercial(
-    plan.data?.databasePlanId,
-    plan.data?.revision,
-    can.read && isAdmin,
-    pavilionNumber,
-  );
   const inventory = useCommercialLots(`p${pavilionNumber}`, can.read, true);
   const lotsByEnvironment = useMemo(
     () =>
@@ -48,6 +42,24 @@ export function PavilionInteriorPage({
         ),
       ),
     [can.read, inventory.isSuccess, inventory.data],
+  );
+  // A planta e a ficha usam a mesma situação. Consultar a projeção da
+  // revisão somente se faltar algum ambiente no inventário autorizado.
+  const needsFallback = useMemo(
+    () =>
+      can.read &&
+      isAdmin &&
+      !inventory.isPending &&
+      !!plan.data?.environments.some(
+        (e) => e.kind === "commercial" && !lotsByEnvironment.has(e.id),
+      ),
+    [can.read, isAdmin, inventory.isPending, plan.data, lotsByEnvironment],
+  );
+  const commercial = usePavilionInteriorCommercial(
+    plan.data?.databasePlanId,
+    plan.data?.revision,
+    needsFallback,
+    pavilionNumber,
   );
   const session = useContext(ParkSessionContext);
   const back = () => {
@@ -64,7 +76,9 @@ export function PavilionInteriorPage({
   if (me.isError || edition.isError || (!edition.isPending && !edition.data))
     return (
       <main className={shell}>
-        <p role="alert">{presentation.loadErrorText}</p>
+        <p role="alert">
+          {edition.isSuccess && !edition.data ? "Nenhuma edição ativa" : presentation.loadErrorText}
+        </p>
         <button
           onClick={() => {
             void me.refetch();
@@ -77,7 +91,7 @@ export function PavilionInteriorPage({
       </main>
     );
   if (!me.isPending && !can.read) return <Restricted />;
-  if (plan.isPending || edition.isPending)
+  if (me.isPending || plan.isPending || edition.isPending)
     return (
       <main className={shell} aria-busy="true">
         <p role="status">{presentation.loadingText}</p>
@@ -109,16 +123,16 @@ export function PavilionInteriorPage({
         plan={plan.data}
         presentation={presentation}
         selectedCode={selection}
-        commercial={isAdmin && commercial.isSuccess ? commercial.data : undefined}
+        commercial={needsFallback && commercial.isSuccess ? commercial.data : undefined}
         lotsByEnvironment={lotsByEnvironment}
-        commercialError={can.read && (inventory.isError || (isAdmin && commercial.isError))}
+        commercialError={can.read && (inventory.isError || (needsFallback && commercial.isError))}
         onRetryCommercial={() => {
-          if (commercial.isError) void commercial.refetch();
+          if (needsFallback && commercial.isError) void commercial.refetch();
           if (inventory.isError) void inventory.refetch();
         }}
         onBack={back}
         onSelect={onSelect}
-        onConnect={(pavilion) => void navigate(pavilionDestination(pavilion))}
+        onConnect={(pavilion) => void navigate({ ...pavilionDestination(pavilion), state: true })}
       />
     </>
   );

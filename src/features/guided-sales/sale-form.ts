@@ -48,7 +48,7 @@ export function agreedPrices(lots: readonly CommercialLot[], fields: PriceFields
       return {
         overrides,
         agreedCents: null,
-        issue: `Informe o valor positivo e o motivo para o lote ${lot.code}.`,
+        issue: `Informe o valor positivo e o motivo para a unidade ${lot.code}.`,
       };
     }
     overrides[lot.id] = { amountCents, reason };
@@ -85,7 +85,7 @@ export function validSaleFile(file: File | null) {
 export function saleError(error: unknown) {
   const message = errMsg(error);
   if (/lote.*não está mais disponível|espaço já vinculado/i.test(message))
-    return `${message} Volte ao mapa para revisar os lotes selecionados.`;
+    return `${message} Volte ao mapa para revisar as unidades selecionadas.`;
   if (/quote|cota[çc][ãa]o|cotados|fingerprint|TOTAL_MISMATCH/i.test(message))
     return "Os valores ou as condições mudaram. Volte para Pagamento e gere uma nova revisão.";
   if (

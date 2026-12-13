@@ -10,6 +10,12 @@ const state = vi.hoisted(() => ({
   canMap: true,
   canCommercial: false,
   isAdmin: false,
+  inventory: {
+    isError: false,
+    isPending: false,
+    isSuccess: true,
+    data: [] as { environmentId: string }[],
+  },
   plan: { isError: false, isPending: false, data: undefined as unknown, refetch: vi.fn() },
   usePlan: vi.fn(),
   useCommercial: vi.fn(),
@@ -33,7 +39,7 @@ vi.mock("@/lib/api", () => ({
       refetch: vi.fn(),
     };
   },
-  useCommercialLots: () => ({ isError: false, data: [] }),
+  useCommercialLots: () => state.inventory,
 }));
 vi.mock("@/components/app/ui", () => ({ Restricted: () => <p>Acesso restrito</p> }));
 vi.mock("./PavilionInterior", () => ({
@@ -62,6 +68,7 @@ beforeEach(() => {
   state.canMap = true;
   state.canCommercial = false;
   state.isAdmin = false;
+  state.inventory = { isError: false, isPending: false, isSuccess: true, data: [] };
   state.plan.isError = false;
   state.plan.isPending = false;
   state.plan.data = {
@@ -74,6 +81,40 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("P13 authenticated inspection boundary", () => {
+  it("só solicita a consulta alternativa se o inventário não cobrir a planta", () => {
+    state.isAdmin = state.canCommercial = true;
+    state.inventory.isPending = true;
+    state.inventory.isSuccess = false;
+    const inspect = (code: string) => (
+      <PavilionInteriorPage pavilionNumber={13} selectedCode={code} onSelect={() => {}} />
+    );
+    const { rerender } = render(inspect("35"));
+    const check = (enabled: boolean) =>
+      expect(state.useCommercial).toHaveBeenLastCalledWith(
+        "plan-13",
+        PAVILION_13_PLAN.revision,
+        enabled,
+        13,
+      );
+    check(false);
+    state.inventory = {
+      isPending: false,
+      isSuccess: true,
+      isError: false,
+      data: PAVILION_13_PLAN.environments
+        .filter((e) => e.kind === "commercial")
+        .map((e) => ({ environmentId: e.id })),
+    };
+    rerender(inspect("36"));
+    check(false);
+    expect(screen.getByTestId("inspection")).toHaveAttribute("data-commercial", "{}");
+    state.inventory = { ...state.inventory, data: state.inventory.data.slice(1) };
+    rerender(inspect("36"));
+    check(true);
+    state.inventory = { isPending: false, isSuccess: false, isError: true, data: [] };
+    rerender(inspect("35"));
+    check(true);
+  });
   it("keeps cached commercial fields out of a map-only inspection and disables that lookup", () => {
     render(<PavilionInteriorPage pavilionNumber={13} selectedCode="35" onSelect={() => {}} />);
     expect(state.usePlan).toHaveBeenCalledWith(true, 13);

@@ -36,7 +36,12 @@ type ActivityStatus = "aberta" | "concluida" | "cancelada";
 type Assignee = {
   profile_id: string;
   is_primary?: boolean;
-  profiles?: { id?: string; full_name?: string | null; email?: string | null; avatar_url?: string | null } | null;
+  profiles?: {
+    id?: string;
+    full_name?: string | null;
+    email?: string | null;
+    avatar_url?: string | null;
+  } | null;
 };
 
 /** Presentation fields already returned by useActivities; no additional data access. */
@@ -47,6 +52,7 @@ export type ActivityDetailsActivity = {
   kind: string;
   status: ActivityStatus;
   version: number;
+  activity_versions?: { version: number; created_at: string }[];
   start_at?: string | null;
   end_at?: string | null;
   all_day?: boolean;
@@ -248,6 +254,28 @@ export function ActivityDetails({
                 </p>
               )}
             </DetailSection>
+          )}
+
+          {!!activity.activity_versions?.length && (
+            <details className="activity-details__history">
+              <summary>Histórico de versões ({activity.activity_versions.length})</summary>
+              <ol>
+                {[...activity.activity_versions]
+                  .sort((a, b) => b.version - a.version)
+                  .map((entry) => (
+                    <li key={entry.version}>
+                      <span>Versão {entry.version}</span>
+                      <time dateTime={entry.created_at}>
+                        {new Date(entry.created_at).toLocaleString("pt-BR", {
+                          timeZone,
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </time>
+                    </li>
+                  ))}
+              </ol>
+            </details>
           )}
 
           <DetailSection icon={FileText} title="Documentos e anexos">

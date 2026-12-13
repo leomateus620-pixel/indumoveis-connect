@@ -118,7 +118,16 @@ describe("park history before opening another pavilion", () => {
       expect(replace.to).toBe(".");
       expect(replace.replace).toBe(true);
       expect(replace.search(state.search)).toEqual({ ...state.search, pavilhao: String(next) });
-      expect(enter).toEqual({ to: `/mapa/pavilhoes/${next}/interior` });
+      expect(enter).toEqual({
+        to: `/mapa/pavilhoes/${next}/interior`,
+        state: {
+          parkOrigin: {
+            editionId: "active-edition",
+            userId: "",
+            search: { ...state.search, pavilhao: String(next) },
+          },
+        },
+      });
       expect(enter.replace).toBeUndefined();
     },
   );
