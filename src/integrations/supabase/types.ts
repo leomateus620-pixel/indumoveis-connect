@@ -365,6 +365,78 @@ export type Database = {
           },
         ]
       }
+      agenda_push_deliveries: {
+        Row: {
+          accepted_at: string | null
+          activity_id: string
+          attempted_at: string | null
+          attempts: number
+          channel: string
+          created_at: string
+          device_id: string | null
+          event_id: string | null
+          id: string
+          kind: string
+          lease_id: string | null
+          lease_until: string | null
+          next_attempt_at: string
+          profile_id: string
+          provider_receipt: string | null
+          reason: string | null
+          start_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          activity_id: string
+          attempted_at?: string | null
+          attempts?: number
+          channel?: string
+          created_at?: string
+          device_id?: string | null
+          event_id?: string | null
+          id?: string
+          kind: string
+          lease_id?: string | null
+          lease_until?: string | null
+          next_attempt_at?: string
+          profile_id: string
+          provider_receipt?: string | null
+          reason?: string | null
+          start_at?: string | null
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          activity_id?: string
+          attempted_at?: string | null
+          attempts?: number
+          channel?: string
+          created_at?: string
+          device_id?: string | null
+          event_id?: string | null
+          id?: string
+          kind?: string
+          lease_id?: string | null
+          lease_until?: string | null
+          next_attempt_at?: string
+          profile_id?: string
+          provider_receipt?: string | null
+          reason?: string | null
+          start_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_push_deliveries_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "notification_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -3988,11 +4060,22 @@ export type Database = {
       can_read: { Args: { _module: string }; Returns: boolean }
       can_read_document: { Args: { _doc: string }; Returns: boolean }
       can_read_document_object: { Args: { _path: string }; Returns: boolean }
+      can_receive_activity: {
+        Args: { p_activity: string; p_profile: string }
+        Returns: boolean
+      }
       can_write: { Args: { _module: string }; Returns: boolean }
       cancel_document_upload: { Args: { p_id: string }; Returns: undefined }
       cancel_guided_sale_attachment: {
         Args: { p_attachment_id: string }
         Returns: undefined
+      }
+      claim_agenda_push_batch: {
+        Args: { p_limit?: number; p_reminders: boolean }
+        Returns: {
+          id: string
+          lease_id: string
+        }[]
       }
       claim_due_reminders: {
         Args: Record<PropertyKey, never>
@@ -4131,6 +4214,17 @@ export type Database = {
       }
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: Json }
       finalize_document_upload: { Args: { p_id: string }; Returns: Json }
+      finish_agenda_push: {
+        Args: {
+          p_id: string
+          p_lease: string
+          p_reason: string
+          p_receipt: string
+          p_retry_seconds: number
+          p_status: string
+        }
+        Returns: string
+      }
       generate_installments: {
         Args: {
           p_contract_id: string
@@ -4139,6 +4233,14 @@ export type Database = {
           p_interval_months: number
         }
         Returns: undefined
+      }
+      get_agenda_people: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+        }[]
       }
       get_commercial_corner_review: {
         Args: { p_edition_id: string; p_space_id: string }
@@ -4209,6 +4311,7 @@ export type Database = {
         Args: { p_edition_id: string; p_segment?: string }
         Returns: Json
       }
+      get_my_agenda_push_active: { Args: { p_token: string }; Returns: boolean }
       get_my_google_calendar_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4303,6 +4406,10 @@ export type Database = {
       pavilion_valid_path: { Args: { p: string }; Returns: boolean }
       pavilion_valid_point: { Args: { p: Json }; Returns: boolean }
       pavilion_valid_polygon: { Args: { p: Json }; Returns: boolean }
+      prepare_agenda_event: {
+        Args: { p_claimed_at: string; p_event: string; p_profiles: string[] }
+        Returns: number
+      }
       preview_guided_sale: {
         Args: {
           p_agreed_overrides?: Json
@@ -4478,6 +4585,19 @@ export type Database = {
         }
         Returns: Json
       }
+      search_activity_origins: {
+        Args: {
+          p_edition_id: string
+          p_id?: string
+          p_kind: string
+          p_query?: string
+        }
+        Returns: {
+          detail: string
+          id: string
+          label: string
+        }[]
+      }
       search_documents: {
         Args: {
           p_category: string
@@ -4531,6 +4651,15 @@ export type Database = {
           p_rows: Json
         }
         Returns: string
+      }
+      start_agenda_push: {
+        Args: { p_id: string; p_lease: string }
+        Returns: {
+          activity_id: string
+          fcm_token: string
+          kind: string
+          snapshot: Json
+        }[]
       }
       transition_deal: {
         Args: {
