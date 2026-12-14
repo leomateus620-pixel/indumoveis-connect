@@ -31,10 +31,10 @@ export function MapNavigationHelp({
       touch: "Junte ou afaste dois dedos.",
     },
     {
-      label: "Consultar um lote",
+      label: "Consultar uma unidade",
       icon: <MousePointer2 size={19} aria-hidden="true" />,
-      mouse: "Clique no lote ou localize-o pela busca.",
-      touch: "Toque no lote sem arrastar.",
+      mouse: "Clique na unidade ou use a busca pelo código.",
+      touch: "Toque na unidade sem arrastar.",
     },
     {
       label: "Reenquadrar",

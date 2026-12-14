@@ -939,3 +939,86 @@
   stroke: #1f4e61;
   stroke-dasharray: 4 2;
 }
+
+/* A planta mantém o mesmo recuo ao trocar de unidade. */
+.p3-experience .p3-panel[data-unit="true"] {
+  padding-block: 12px;
+}
+.p3-panel[data-unit="true"] .p3-panel-head {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 0;
+}
+.p3-panel[data-unit="true"] .p3-panel-head .p3-overline {
+  display: none;
+}
+.p3-panel[data-unit="true"] .p3-panel-head button,
+.p3-panel[data-unit="true"] .p3-lot-actions button:not(.p3-primary) {
+  width: 44px;
+  height: 44px;
+}
+.p3-panel[data-unit="true"] .p3-search {
+  margin-right: 46px;
+  height: 44px;
+}
+.p3-panel[data-unit="true"] .p3-search button {
+  min-width: 44px;
+}
+.p3-panel[data-unit="true"] .p3-search input {
+  font-size: 14px;
+}
+.p3-panel .p3-draft {
+  font-size: 13px;
+  color: var(--p3-ink);
+  margin-top: 6px;
+}
+.p3-panel[data-unit="true"] .p3-text-button {
+  margin: 0;
+  min-height: 40px;
+  font-size: 13px;
+  color: #465f51;
+}
+.p3-panel[data-unit="true"] .p3-lot-actions {
+  margin: 4px 0;
+  gap: 6px;
+}
+.p3-panel:has(.im-unit-start) .p3-primary {
+  color: var(--p3-ink);
+  background: transparent;
+  border: 1px solid var(--p3-rule);
+}
+@media (min-width: 701px) {
+  .p3-experience .p3-panel {
+    width: clamp(282px, 25vw, 338px);
+  }
+  .p3-experience[data-panel-open="true"] .p3-stage {
+    left: calc(clamp(282px, 25vw, 338px) + 34px);
+  }
+}
+@media (max-width: 700px) {
+  .p3-panel[data-unit="true"] .p3-search input {
+    font-size: 16px;
+  }
+  .p3-panel[data-unit="true"] .p3-text-button {
+    min-height: 34px;
+  }
+  .p3-experience[data-panel-open="true"] .p3-panel[data-unit="true"] {
+    max-height: min(466px, 62%);
+    padding-inline: 14px;
+  }
+  .p3-experience[data-panel-open="true"] .p3-panel[data-unit="true"] ~ .p3-stage {
+    bottom: min(478px, calc(62% + 12px));
+  }
+  .p3-panel .im-unit .im-unit-buyer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .p3-panel .im-unit .im-unit-total {
+    margin-top: 8px;
+    padding-top: 6px;
+  }
+  .p3-panel .im-unit-more {
+    margin-top: 8px;
+  }
+}

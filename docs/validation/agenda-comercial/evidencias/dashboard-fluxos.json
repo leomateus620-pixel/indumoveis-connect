@@ -1,0 +1,35 @@
+[
+  {
+    "caseName": "P3 · filtro só no explorador",
+    "sold": 78,
+    "total": 142,
+    "available": 64,
+    "focus": true
+  },
+  {
+    "caseName": "Unidades · página, foco, busca, histórico e link direto"
+  },
+  {
+    "caseName": "Pendências · IDs da lista conferidos no verificador transacional",
+    "area": 3,
+    "price": 27,
+    "availablePrice": 15,
+    "corner": 12
+  },
+  {
+    "caseName": "Vendas · página, código, referência, nome sem acento, ordem e retorno",
+    "queries": 2
+  },
+  {
+    "caseName": "Pendências de importação da edição"
+  },
+  {
+    "caseName": "P14 · sem percentual inventado"
+  },
+  {
+    "caseName": "Toque · cinco situações por linha, sete bases válidas e abertura de segmento"
+  },
+  {
+    "caseName": "Consulta · acesso negado sem consultar indicadores"
+  }
+]

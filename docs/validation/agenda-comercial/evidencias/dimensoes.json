@@ -1,0 +1,288 @@
+[
+  {
+    "name": "capturas",
+    "browser": "158.0.8127.108",
+    "shots": 47,
+    "dimensions": [
+      {
+        "width": 1470,
+        "height": 741,
+        "viewport": 1470,
+        "dpr": 1,
+        "shots": 24,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 347
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "sem-resultados",
+          "erro-fonte",
+          "agenda-leitura",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "sem-inventario",
+          "acesso",
+          "p3-vendido",
+          "p3-busca",
+          "p3-livre",
+          "p3-leitura",
+          "p1",
+          "p8",
+          "grupo",
+          "externo"
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "viewport": 390,
+        "dpr": 1,
+        "shots": 23,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 133
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "sem-resultados",
+          "erro-fonte",
+          "agenda-leitura",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "sem-inventario",
+          "acesso",
+          "p3-vendido",
+          "p3-livre",
+          "p3-leitura",
+          "p1",
+          "p8",
+          "grupo",
+          "externo"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "resolucoes",
+    "browser": "158.0.8127.108",
+    "shots": 71,
+    "dimensions": [
+      {
+        "width": 1366,
+        "height": 768,
+        "viewport": 1366,
+        "dpr": 1,
+        "shots": 24,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 477
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "sem-resultados",
+          "erro-fonte",
+          "agenda-leitura",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "sem-inventario",
+          "acesso",
+          "p3-vendido",
+          "p3-busca",
+          "p3-livre",
+          "p3-leitura",
+          "p1",
+          "p8",
+          "grupo",
+          "externo"
+        ]
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "viewport": 768,
+        "dpr": 1,
+        "shots": 23,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 224
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "sem-resultados",
+          "erro-fonte",
+          "agenda-leitura",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "sem-inventario",
+          "acesso",
+          "p3-vendido",
+          "p3-livre",
+          "p3-leitura",
+          "p1",
+          "p8",
+          "grupo",
+          "externo"
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "viewport": 1920,
+        "dpr": 1,
+        "shots": 24,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 572
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "sem-resultados",
+          "erro-fonte",
+          "agenda-leitura",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "sem-inventario",
+          "acesso",
+          "p3-vendido",
+          "p3-busca",
+          "p3-livre",
+          "p3-leitura",
+          "p1",
+          "p8",
+          "grupo",
+          "externo"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "zoom",
+    "browser": "158.0.8127.108",
+    "shots": 32,
+    "dimensions": [
+      {
+        "width": 1470,
+        "height": 741,
+        "viewport": 735,
+        "dpr": 2,
+        "shots": 16,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 211
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "p3-vendido",
+          "p3-livre",
+          "p1",
+          "p8",
+          "externo"
+        ]
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "viewport": 683,
+        "dpr": 2,
+        "shots": 16,
+        "overflow": 0,
+        "probe": {
+          "hit": true,
+          "visible": true,
+          "gap": 188
+        },
+        "summaries": 1,
+        "states": [
+          "agenda-vazia",
+          "painel-vazio",
+          "calendario-vazio",
+          "editor",
+          "semana",
+          "calendario",
+          "painel",
+          "dashboard",
+          "vendas",
+          "disponiveis",
+          "explorador",
+          "p3-vendido",
+          "p3-livre",
+          "p1",
+          "p8",
+          "externo"
+        ]
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,7 +1,7 @@
 import { relabelPlanUnits } from "./unit-labels";
 import { useUnitTerms } from "@/lib/use-unit-terms";
-import { spaceSegmentKey } from "@/lib/terminology";
-import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
+import { spaceSegmentKey, termFor } from "@/lib/terminology";
+import { CommercialUnitSummary } from "@/features/commercial-map/CommercialUnitSummary";
 import {
   useCallback,
   useEffect,
@@ -27,15 +27,12 @@ import {
   ShoppingCart,
   X,
 } from "lucide-react";
-import { brl, SPACE_STATUS } from "@/lib/format";
+import { SPACE_STATUS } from "@/lib/format";
 import type { CommercialLot } from "@/lib/commercial";
-import { lotPricingNote } from "@/features/commercial-map/lotPricingPresentation";
 import { CommercialLotLegend, SoldLotCheck } from "@/features/commercial-map/CommercialLotLegend";
 
 import { COMMERCIAL_STATUS_COLORS, SOLD_MARKER } from "@/features/commercial-map/visualTheme";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
-import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
-import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
 import { Pavilion1Architecture, Pavilion1NumberPlate } from "./Pavilion1Architecture";
 import { Pavilion1Model } from "./Pavilion1Model";
 import { pavilion1DesignNote } from "./pavilion1Curation";
@@ -70,7 +67,7 @@ import { Pavilion13Architecture } from "./Pavilion13Architecture";
 import { Pavilion13LotDirectory } from "./Pavilion13LotDirectory";
 import { pavilion13Sector } from "./pavilion13-sectors";
 import { pavilion12Neighbor } from "./pavilion12-keyboard";
-import { pavilionSoldGroup } from "./sold-group";
+import { usePavilionSoldGroup } from "./sold-group";
 import { PavilionSoldOutline } from "./PavilionSoldOutline";
 
 type Props = {
@@ -103,6 +100,8 @@ export function PavilionInterior({
 }: Props) {
   const unitTerms = useUnitTerms();
   const unitKey = spaceSegmentKey(`P${presentation.pavilionNumber}-`, null);
+  const { article } = termFor(unitTerms.map, unitKey);
+  const indefinite = article === "a" ? "uma" : "um";
   const U = unitTerms.unit(unitKey);
   const u = U.toLowerCase();
   const Us = unitTerms.heading([unitKey]);
@@ -149,6 +148,8 @@ export function PavilionInterior({
   const focusDirectorySelection = useRef(false);
   const viewControls = useRef<HTMLDivElement>(null);
   const camera = useRef<PlanCamera>({ x: 0, y: 0, scale: 1 });
+  const [frame, setFrame] = useState<Viewport>();
+  const initialFocus = useRef(selected);
   const size = useRef<Viewport>({ width: 1, height: 1 });
   const initialized = useRef(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -184,13 +185,14 @@ export function PavilionInterior({
     [plan.bounds, presentation.numberLabelMaxSize, artwork],
   );
   const fitViewport = useCallback(
-    (compact: boolean) => {
-      // In the narrow portrait view, the lot directory needs space above the drawing.
-      const top = lotsMode && compact ? 48 : 0;
+    (compact: boolean, inSheet = false) => {
+      // A ficha móvel já ocupa uma linha própria. Só o diretório se sobrepõe à planta.
+      const top = lotsMode && compact && !inSheet ? 48 : 0;
+      const bottom = inSheet ? 0 : 72;
       const next = fitPlan(
         plan.bounds,
-        { ...size.current, height: Math.max(100, size.current.height - 72 - top) },
-        compact ? 20 : 40,
+        { ...size.current, height: Math.max(100, size.current.height - bottom - top) },
+        inSheet ? 16 : compact ? 20 : 40,
       );
       paint({ ...next, y: next.y + top });
     },
@@ -216,10 +218,23 @@ export function PavilionInterior({
       const previous = size.current;
       const rect = host.getBoundingClientRect();
       size.current = { width: rect.width, height: rect.height };
+      if (previous.width !== rect.width || previous.height !== rect.height) setFrame(size.current);
       const compact = window.matchMedia("(max-width: 700px)").matches;
       setMobile(compact);
       if (!initialized.current) {
-        fitViewport(lotsMode ? compact : rect.width < 700);
+        const first = initialFocus.current;
+        fitViewport(
+          lotsMode ? compact : rect.width < 700,
+          compact && !!first && sidebar.current?.dataset.unit === "true",
+        );
+        if (first && isPavilion12 && compact) {
+          const scale = camera.current.scale * 3.2;
+          paint({
+            scale,
+            x: rect.width / 2 - first.label[0] * scale,
+            y: rect.height / 2 - first.label[1] * scale,
+          });
+        }
         initialized.current = true;
       } else
         paint({
@@ -232,11 +247,12 @@ export function PavilionInterior({
     observer.observe(host);
     resize();
     return () => observer.disconnect();
-  }, [fitViewport, lotsMode, paint]);
+  }, [fitViewport, lotsMode, paint, isPavilion12]);
   // A desktop column is reserved from the first frame. Selecting never resets pan or zoom.
   // On mobile the sheet can collapse immediately, retaining the inspection context.
   useEffect(() => {
     if (selectedCode) setPanelOpen(true);
+    setLotQuery(selectedCode ?? "");
   }, [selectedCode]);
   useLayoutEffect(() => {
     if (sidebar.current) sidebar.current.scrollTop = 0;
@@ -250,8 +266,11 @@ export function PavilionInterior({
     return () => cancelAnimationFrame(frame);
   }, [selectedCode]);
   useEffect(() => {
-    if (!selected || !panelOpen || !initialized.current) return;
-    const sheet = mobile ? (sidebar.current?.getBoundingClientRect().width ?? 0) : 0;
+    if (!selected || !panelOpen || !initialized.current || !frame) return;
+    const sheet =
+      mobile && sidebar.current?.dataset.unit !== "true"
+        ? (sidebar.current?.getBoundingClientRect().width ?? 0)
+        : 0;
     const sideMargin = sheet ? 8 : 20;
     const left = sheet + sideMargin,
       right = size.current.width - sideMargin;
@@ -301,7 +320,17 @@ export function PavilionInterior({
       dy = Math.min(bottom - margin, Math.max(top + margin, anchor)) - anchor;
     }
     if (dx || dy) paint({ ...c, x: c.x + dx, y: c.y + dy });
-  }, [selected, mobile, panelOpen, paint, lotsMode, isPavilion1, isPavilion13]);
+  }, [
+    selected,
+    mobile,
+    panelOpen,
+    paint,
+    lotsMode,
+    isPavilion1,
+    isPavilion13,
+    lotsByEnvironment,
+    frame,
+  ]);
   useEffect(() => {
     const node = svg.current;
     if (!node) return;
@@ -335,7 +364,9 @@ export function PavilionInterior({
       if (!environment) return;
       const lot = lotsByEnvironment?.get(environment.id);
       if (!lot) {
-        setSaleNotice(`Este ${u} não tem um vínculo comercial confirmado.`);
+        setSaleNotice(
+          `${article === "a" ? "Esta" : "Este"} ${u} não tem um vínculo comercial confirmado.`,
+        );
         return;
       }
       setSaleNotice("");
@@ -349,6 +380,7 @@ export function PavilionInterior({
     )
       return;
     setSearchError("");
+    setLotQuery(code ?? "");
     onSelect(code);
     if (code) setPanelOpen(true);
   };
@@ -405,7 +437,9 @@ export function PavilionInterior({
     const x = next.label[0] * c.scale + c.x;
     const y = next.label[1] * c.scale + c.y;
     const panelWidth =
-      mobile && panelOpen ? (sidebar.current?.getBoundingClientRect().width ?? 0) : 0;
+      mobile && panelOpen && sidebar.current?.dataset.unit !== "true"
+        ? (sidebar.current?.getBoundingClientRect().width ?? 0)
+        : 0;
     const safeX = Math.max(panelWidth + 16, Math.min(size.current.width - 16, x));
     const safeY = Math.max(16, Math.min(size.current.height - 86, y));
     if (safeX !== x || safeY !== y) paint({ ...c, x: c.x + safeX - x, y: c.y + safeY - y });
@@ -416,20 +450,11 @@ export function PavilionInterior({
   );
   const commercialLot =
     selected?.kind === "commercial" ? lotsByEnvironment?.get(selected.id) : undefined;
-  const soldGroup = useMemo(
-    () => pavilionSoldGroup(plan.environments, commercialLot, lotsByEnvironment),
-    [plan.environments, commercialLot, lotsByEnvironment],
-  );
-  const soldDeal = commercialLot?.status === "vendido" ? commercialLot.deal : undefined;
+  const soldGroup = usePavilionSoldGroup(plan.environments, commercialLot, lotsByEnvironment);
   const commercialInfo = selected?.kind === "commercial" ? commercial[selected.code] : undefined;
   const currentStatus = commercialLot?.status ?? commercialInfo?.status;
   const displayArea = commercialLot ? commercialLot.areaM2 : selected?.declaredAreaM2;
   const showDetailArea = selected?.kind === "commercial" || presentation.showAreas;
-  const pricingNote = commercialLot?.areaPending
-    ? "Área em validação"
-    : commercialLot && commercialLot.grossCents !== undefined
-      ? lotPricingNote(commercialLot)
-      : undefined;
   const hasExternal = selected?.parts.some((part) => part.kind === "external");
   const connections =
     presentation.connections?.flatMap((connection) => {
@@ -551,14 +576,15 @@ export function PavilionInterior({
         <aside
           ref={sidebar}
           className="arq-sidebar"
-          aria-label={lotsMode ? `Informações do ${u}` : "Informações do ambiente"}
+          data-unit={selected?.kind === "commercial" && !!lotsByEnvironment && !salesActive}
+          aria-label={lotsMode ? `Informações d${article} ${u}` : "Informações do ambiente"}
           hidden={mobile && !panelOpen}
         >
           <div className="arq-sidebar-top">
             <span className="arq-eyebrow">
               {selected
                 ? lotsMode
-                  ? `${U} selecionado`
+                  ? `${U} selecionad${article}`
                   : "Ambiente selecionado"
                 : isPavilion13
                   ? "Explore o salão"
@@ -572,34 +598,72 @@ export function PavilionInterior({
           </div>
           {selected ? (
             <div className="arq-information" key={selected.code}>
-              {/^\d{2}$/.test(selected.code) && (
-                <span className="arq-number" aria-hidden={lotsMode || undefined}>
-                  {selected.code}
-                </span>
+              {commercialLot && !salesActive ? (
+                <CommercialUnitSummary
+                  variant="complete"
+                  lot={commercialLot}
+                  inventory={lotsByEnvironment}
+                  location={
+                    isPavilion1
+                      ? selected.name
+                      : selected.functionLabel && selected.functionLabel !== selected.name
+                        ? selected.functionLabel
+                        : `Pavilhão ${presentation.pavilionNumber}`
+                  }
+                  headingRef={lotTitle}
+                  onSelect={(member) => {
+                    focusDirectorySelection.current = true;
+                    choose(member.code);
+                  }}
+                  onStart={() => {
+                    onSelect(undefined);
+                    if (mobile) collapse();
+                  }}
+                />
+              ) : (
+                <>
+                  {/^\d{2}$/.test(selected.code) && (
+                    <span className="arq-number" aria-hidden={lotsMode || undefined}>
+                      {selected.code}
+                    </span>
+                  )}
+                  <h2
+                    ref={lotTitle}
+                    tabIndex={artwork || isPavilion13 || navigableLots ? -1 : undefined}
+                  >
+                    {selected.name}
+                  </h2>
+                  {lotsMode && (
+                    <p className="arq-lot-context">
+                      Pavilhão {presentation.pavilionNumber}
+                      <span>{presentation.title}</span>
+                    </p>
+                  )}
+                  {showDetailArea && (displayArea != null || selected.kind === "commercial") && (
+                    <p className="arq-area">
+                      <span>Área</span>
+                      <strong>{displayArea != null ? formatArea(displayArea) : "—"}</strong>
+                    </p>
+                  )}
+                  {selected.functionLabel &&
+                    selected.functionLabel !== selected.name &&
+                    selected.kind !== "hall" && (
+                      <p className="arq-function">{selected.functionLabel}</p>
+                    )}
+                  {currentStatus && SPACE_STATUS[currentStatus] && (
+                    <dl className="arq-commercial">
+                      <dt>Situação comercial</dt>
+                      <dd>{SPACE_STATUS[currentStatus].label}</dd>
+                      {commercialInfo?.exhibitor && (
+                        <>
+                          <dt>Expositor</dt>
+                          <dd>{commercialInfo.exhibitor}</dd>
+                        </>
+                      )}
+                    </dl>
+                  )}
+                </>
               )}
-              <h2
-                ref={lotTitle}
-                tabIndex={artwork || isPavilion13 || navigableLots ? -1 : undefined}
-              >
-                {selected.name}
-              </h2>
-              {lotsMode && (
-                <p className="arq-lot-context">
-                  Pavilhão {presentation.pavilionNumber}
-                  <span>{presentation.title}</span>
-                </p>
-              )}
-              {showDetailArea && (displayArea != null || selected.kind === "commercial") && (
-                <p className="arq-area">
-                  <span>Área</span>
-                  <strong>{displayArea != null ? formatArea(displayArea) : "—"}</strong>
-                </p>
-              )}
-              {selected.functionLabel &&
-                selected.functionLabel !== selected.name &&
-                selected.kind !== "hall" && (
-                  <p className="arq-function">{selected.functionLabel}</p>
-                )}
               {hasExternal && (
                 <p className="arq-external">
                   <span aria-hidden="true" />
@@ -612,38 +676,6 @@ export function PavilionInterior({
                   <button onClick={onRetryCommercial}>Tentar novamente</button>
                 </div>
               )}
-              {(currentStatus || commercialLot) && (
-                <dl className="arq-commercial">
-                  {commercialLot?.tariffCents !== undefined &&
-                    commercialLot.grossCents !== undefined && (
-                      <>
-                        <dt>{commercialPriceLabel(commercialLot)}</dt>
-                        <dd>{brl(commercialUnitPrice(commercialLot))}</dd>
-                        {commercialLot.pricingBasis !== "fixed" && (
-                          <>
-                            <dt>Valor bruto de tabela</dt>
-                            <dd>{brl(commercialLot.grossCents)}</dd>
-                          </>
-                        )}
-                      </>
-                    )}
-                  {currentStatus && SPACE_STATUS[currentStatus] && (
-                    <>
-                      <dt>Situação comercial</dt>
-                      <dd>{SPACE_STATUS[currentStatus].label}</dd>
-                    </>
-                  )}
-                  {commercialInfo?.exhibitor && !soldDeal && (
-                    <>
-                      <dt>Expositor</dt>
-                      <dd>{commercialInfo.exhibitor}</dd>
-                    </>
-                  )}
-                </dl>
-              )}
-              {pricingNote && <p className="arq-function">{pricingNote}</p>}
-              {soldGroup && <SoldGroupMembers codes={soldGroup.codes} />}
-              {soldDeal && <CommercialSaleFacts dealId={soldDeal.id} />}
               {designNote && (
                 <div className="arq-p1-design-note">
                   <strong>Projeto ilustrativo</strong>
@@ -687,7 +719,9 @@ export function PavilionInterior({
               {isPavilion13 ? (
                 <h2>Galeria de {us}</h2>
               ) : lotsMode ? (
-                <h2>Encontre um {u}</h2>
+                <h2>
+                  Encontre {indefinite} {u}
+                </h2>
               ) : (
                 <h2>Arquitetura para novos encontros.</h2>
               )}
@@ -893,7 +927,9 @@ export function PavilionInterior({
             <button
               className="arq-panel-toggle"
               aria-label={
-                navigableLots && selected ? `Abrir informações do ${u} ${selected.code}` : undefined
+                navigableLots && selected
+                  ? `Abrir informações d${article} ${u} ${selected.code}`
+                  : undefined
               }
               onClick={() => setPanelOpen(true)}
             >
@@ -1290,6 +1326,7 @@ export function PavilionInterior({
           <div
             ref={viewControls}
             className="arq-view-controls"
+            role="group"
             aria-label={showingModel ? "Controles da maquete" : "Controles da planta"}
           >
             {showingModel && (
@@ -1354,14 +1391,15 @@ export function PavilionInterior({
           </div>
           <span className="arq-sr-only" id="arq-navigation-help">
             Arraste para deslocar. Use a roda ou pinça para ampliar. Com a planta em foco, use as
-            setas, mais, menos e zero para ajustar à tela. Enter seleciona um ambiente; Escape fecha
-            a seleção. {navigableLots && `Com um ${u} em foco, as setas navegam entre ${us}.`}
+            setas, mais, menos e zero para ajustar à tela. Enter seleciona um ambiente e Escape
+            fecha a seleção.{" "}
+            {navigableLots && `Com ${indefinite} ${u} em foco, as setas navegam entre ${us}.`}
           </span>
           <span className="arq-sr-only" aria-live="polite">
             {selected
               ? `${!lotsMode && /^\d/.test(selected.code) ? selected.code + " " : ""}${selected.name}${showDetailArea && displayArea != null ? ", " + formatArea(displayArea) : ""}`
               : lotsMode
-                ? `Nenhum ${u} selecionado`
+                ? `${article === "a" ? "Nenhuma" : "Nenhum"} ${u} selecionad${article}`
                 : "Nenhum ambiente selecionado"}
           </span>
         </div>

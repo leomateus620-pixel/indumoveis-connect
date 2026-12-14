@@ -92,6 +92,27 @@
       "when": 1796904135963,
       "tag": "0012_contract_attachments_invoices_summaries",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797195971606,
+      "tag": "0013_agenda_people_and_origins",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797196315920,
+      "tag": "0014_agenda_push_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797197118936,
+      "tag": "0015_commercial_scope",
+      "breakpoints": true
     }
   ]
 }

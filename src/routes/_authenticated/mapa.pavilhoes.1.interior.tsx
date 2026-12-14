@@ -15,7 +15,7 @@ function InteriorPage() {
       pavilionNumber={1}
       selectedCode={search.espaco}
       onSelect={(espaco) => {
-        void navigate({ to: ".", search: { espaco } });
+        void navigate({ to: ".", state: true, resetScroll: false, search: { espaco } });
       }}
     />
   );

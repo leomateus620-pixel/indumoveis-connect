@@ -38,6 +38,11 @@ describe("Agenda search state", () => {
     expect(validateAgendaSearch({ status: "inventado" }).status).toBeUndefined();
   });
 
+  it("recusa listas que seriam convertidas para valores de navegação válidos", () => {
+    const state = validateAgendaSearch({ view: ["panel"], month: ["2026-10"], status: ["aberta"] });
+    expect(Object.values(state).every((value) => value === undefined)).toBe(true);
+  });
+
   it("counts only effective criteria while Minhas atividades overrides an older assignee", () => {
     const search: AgendaSearch = {
       q: "  ",

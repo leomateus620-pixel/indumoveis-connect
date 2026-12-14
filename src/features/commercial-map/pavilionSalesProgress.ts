@@ -1,4 +1,16 @@
+import type { CommercialSegmentAggregate } from "@/lib/commercial";
+import { termFor, type TerminologyMap } from "@/lib/terminology";
 import type { MapInsets, PavilionProjection } from "./types";
+
+export function pavilionSalesCount(
+  { key, sold, total }: Pick<CommercialSegmentAggregate, "key" | "sold" | "total">,
+  terms: TerminologyMap,
+) {
+  if (!total) return "Sem inventário comercial confirmado";
+  const { singular, plural, article } = termFor(terms, key);
+  const label = total === 1 ? singular : plural;
+  return `${sold} de ${total} ${label.toLowerCase()} vendid${article}${total === 1 ? "" : "s"}`;
+}
 
 export const PAVILION_MARKER = {
   diameter: 48,

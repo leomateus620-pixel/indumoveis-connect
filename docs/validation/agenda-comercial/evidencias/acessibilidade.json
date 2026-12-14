@@ -1,0 +1,174 @@
+[
+  {
+    "name": "agenda",
+    "w": 1470,
+    "issues": [],
+    "passes": 25,
+    "review": [],
+    "contrast": {
+      "dia": 7.898
+    }
+  },
+  {
+    "name": "calendario",
+    "w": 1470,
+    "issues": [],
+    "passes": 25,
+    "review": [],
+    "contrast": {
+      "dia": 7.898
+    }
+  },
+  {
+    "name": "editor",
+    "w": 1470,
+    "issues": [],
+    "passes": 24,
+    "review": [
+      "aria-hidden-focus"
+    ],
+    "contrast": {}
+  },
+  {
+    "name": "dashboard",
+    "w": 1470,
+    "issues": [],
+    "passes": 33,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {
+      "valor e composição": 8.774
+    }
+  },
+  {
+    "name": "unidades",
+    "w": 1470,
+    "issues": [],
+    "passes": 36,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {}
+  },
+  {
+    "name": "p3",
+    "w": 1470,
+    "issues": [],
+    "passes": 31,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {
+      "códigos": 6.286
+    }
+  },
+  {
+    "name": "p8",
+    "w": 1470,
+    "issues": [],
+    "passes": 30,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {
+      "códigos": 7.802
+    }
+  },
+  {
+    "name": "externo",
+    "w": 1470,
+    "issues": [],
+    "passes": 27,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {}
+  },
+  {
+    "name": "agenda",
+    "w": 390,
+    "issues": [],
+    "passes": 21,
+    "review": [],
+    "contrast": {
+      "dia": 7.898
+    }
+  },
+  {
+    "name": "calendario",
+    "w": 390,
+    "issues": [],
+    "passes": 21,
+    "review": [],
+    "contrast": {
+      "dia": 7.898
+    }
+  },
+  {
+    "name": "editor",
+    "w": 390,
+    "issues": [],
+    "passes": 25,
+    "review": [
+      "aria-hidden-focus"
+    ],
+    "contrast": {}
+  },
+  {
+    "name": "dashboard",
+    "w": 390,
+    "issues": [],
+    "passes": 31,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {
+      "valor e composição": 8.774
+    }
+  },
+  {
+    "name": "unidades",
+    "w": 390,
+    "issues": [],
+    "passes": 32,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {}
+  },
+  {
+    "name": "p3",
+    "w": 390,
+    "issues": [],
+    "passes": 32,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {
+      "códigos": 6.286
+    }
+  },
+  {
+    "name": "p8",
+    "w": 390,
+    "issues": [],
+    "passes": 30,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {
+      "códigos": 7.802
+    }
+  },
+  {
+    "name": "externo",
+    "w": 390,
+    "issues": [],
+    "passes": 27,
+    "review": [
+      "color-contrast"
+    ],
+    "contrast": {}
+  }
+]

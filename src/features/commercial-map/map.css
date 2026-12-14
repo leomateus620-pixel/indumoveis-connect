@@ -1667,3 +1667,136 @@
     display: none;
   }
 }
+
+.im-map-workspace .im-map-detail[data-unit="true"] {
+  width: 336px;
+  scrollbar-width: thin;
+  padding: 8px 18px 10px;
+}
+.im-map-detail[data-unit="true"] .im-map-detail-heading {
+  top: -8px;
+  padding-bottom: 2px;
+}
+.im-map-detail[data-unit="true"] .im-map-detail-kind {
+  font-size: 11px;
+}
+.im-map-detail[data-unit="true"] .im-map-detail-top button {
+  width: 44px;
+  height: 44px;
+}
+@container (max-width:899px) {
+  .im-map-workspace .im-map-detail[data-unit="true"] {
+    width: auto;
+    inset: auto 10px 10px;
+    padding: 4px 16px 8px;
+    max-height: min(55%, 430px);
+    border-radius: 18px;
+  }
+  .im-map-workspace .im-map-detail[data-unit="true"]:has(details[open]) {
+    max-height: 70%;
+  }
+  .im-map-detail[data-unit="true"] .im-map-detail-heading {
+    top: -4px;
+  }
+  .im-map-detail[data-unit="true"] .im-unit .im-unit-buyer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .im-map-detail[data-unit="true"] .im-unit .im-unit-total {
+    margin-top: 8px;
+    padding-top: 6px;
+  }
+  .im-map-detail[data-unit="true"] .im-unit-more {
+    margin-top: 8px;
+  }
+}
+.im-map-workspace.is-landscape .im-map-detail[data-unit="true"] {
+  width: min(320px, 46%);
+  left: auto;
+  top: 8px;
+  bottom: auto;
+  max-height: calc(100% - 16px);
+}
+
+/* No portal, o breadcrumb já identifica a tela. Preserve o h1 para leitores
+   de tela e mantenha o título visual quando o mapa ocupa a tela inteira. */
+.internal-app .im-map-workspace:not(.is-expanded) .im-map-heading h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container map-shell (min-width: 715px) {
+  .internal-app .im-map-workspace:not(.is-expanded, .is-sales-active) .im-map-header {
+    grid-template-areas: "title utility";
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0;
+    min-height: 60px;
+    padding: 6px 16px;
+  }
+  .internal-app .im-map-workspace:not(.is-expanded, .is-sales-active) .im-map-header-utility {
+    display: flex;
+    justify-content: space-between;
+  }
+  .internal-app .im-map-workspace:not(.is-expanded, .is-sales-active) .im-map-stock-key {
+    border: 0;
+    padding-top: 0;
+  }
+  .im-map-heading .im-map-return {
+    margin-right: 8px;
+  }
+}
+@container map-shell (max-width: 714px) {
+  .internal-app .im-map-workspace:not(.is-expanded) .im-map-heading {
+    display: contents;
+  }
+  .internal-app .im-map-workspace:not(.is-expanded) .im-map-header {
+    grid-template-areas: "actions actions" "legend legend";
+  }
+  .internal-app .im-map-workspace:not(.is-expanded) .im-map-header-actions {
+    justify-content: space-between;
+  }
+  .internal-app .im-map-workspace:not(.is-expanded) .im-walking-toggle {
+    width: auto;
+    padding-inline: 10px;
+  }
+  .internal-app .im-map-workspace:not(.is-expanded) .im-walking-toggle .im-map-button-label {
+    display: inline;
+  }
+  .internal-app .im-map-workspace:not(.is-expanded) .im-map-heading .im-map-return {
+    grid-area: legend;
+    justify-self: end;
+    min-width: 44px;
+    min-height: 44px;
+    z-index: 1;
+  }
+  .im-map-header:has(.im-map-return) .im-map-stock-key {
+    padding-inline-end: 44px;
+  }
+}
+.im-map-walk-short {
+  display: none;
+}
+@container map-shell (max-width: 430px) {
+  .im-map-walk-short {
+    display: inline;
+  }
+  .im-map-walk-detail {
+    display: none;
+  }
+}
+/* A régua flutuante não intercepta o fechamento nem o início da ficha. */
+@container map-shell (min-width: 616px) {
+  .im-map-workspace.is-landscape
+    .im-map-stage:has(.im-map-detail[data-unit="true"])
+    .im-map-nav-area {
+    right: var(--im-detail-side);
+  }
+}
+@container map-shell (max-width: 615px) {
+  .im-map-workspace.is-landscape .im-map-detail[data-unit="true"] {
+    top: 68px;
+    max-height: calc(100% - 76px);
+  }
+}

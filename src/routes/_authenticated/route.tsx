@@ -2,6 +2,7 @@ import { UnitTermsProvider } from "@/lib/use-unit-terms";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { BootScreen } from "@/components/app/BootScreen";
+import { useAgendaPush } from "@/components/app/useAgendaPush";
 import { CommercialSaleModeProvider } from "@/features/guided-sales/CommercialSaleMode";
 
 // Proteção de sessão compartilhada pelo portal (/portal) e pelo layout operacional (_app).
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
+  useAgendaPush(user.id);
   return (
     <CommercialSaleModeProvider userId={user.id}>
       <UnitTermsProvider>

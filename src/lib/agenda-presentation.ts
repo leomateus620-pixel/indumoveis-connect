@@ -25,3 +25,30 @@ export function agendaTemporalState(
   if (end < today) return "past";
   return "future";
 }
+
+export const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+export const months = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
+
+export function dayLabel(
+  date: string,
+  options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" },
+) {
+  const value = new Date(date + "T12:00:00Z").toLocaleDateString("pt-BR", {
+    timeZone: "UTC",
+    ...options,
+  });
+  return value[0].toLocaleUpperCase("pt-BR") + value.slice(1);
+}

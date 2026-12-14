@@ -318,7 +318,7 @@ export function GuidedSaleCheckout({
   return (
     <SaleDialog
       title={`Comercialização de ${unitTerms.heading(lots.map((l) => l.segmentKey)).toLowerCase()}`}
-      description={`${saleSegmentLabel(segment)} · ${lots.length} ${lots.length === 1 ? "lote" : "lotes"}`}
+      description={`${saleSegmentLabel(segment)} · ${unitTerms.unit(segment, lots.length)}`}
       host={host}
       busy={busy || uncertain}
       onClose={() => {
@@ -448,7 +448,11 @@ export function GuidedSaleCheckout({
           )}
           {step === 1 && (
             <>
-              <div className="guided-price-list" aria-label={`Valores por ${unitTerms.unit(lots[0]?.segmentKey).toLowerCase()}`}>
+              <div
+                className="guided-price-list"
+                role="group"
+                aria-label={`Valores por ${unitTerms.unit(lots[0]?.segmentKey).toLowerCase()}`}
+              >
                 {lots.map((lot) => {
                   const field = fields[lot.id];
                   const manual = lot.grossCents == null || Boolean(field);
@@ -456,7 +460,9 @@ export function GuidedSaleCheckout({
                     <section key={lot.id} className="guided-price-row">
                       <div className="guided-price-line">
                         <div>
-                          <strong>{unitTerms.unit(lot.segmentKey)} {lot.code}</strong>
+                          <strong>
+                            {unitTerms.unit(lot.segmentKey)} {lot.code}
+                          </strong>
                           <small>
                             {area(lot.areaM2)} ·{" "}
                             {lot.grossCents != null
@@ -488,7 +494,9 @@ export function GuidedSaleCheckout({
                       </div>
                       {manual && (
                         <div className="guided-fields">
-                          <SaleField label={`Valor acordado do ${unitTerms.unit(lot.segmentKey).toLowerCase()} ${lot.code} *`}>
+                          <SaleField
+                            label={`Valor acordado do ${unitTerms.unit(lot.segmentKey).toLowerCase()} ${lot.code} *`}
+                          >
                             <Input
                               required
                               inputMode="decimal"
@@ -505,7 +513,9 @@ export function GuidedSaleCheckout({
                               }
                             />
                           </SaleField>
-                          <SaleField label={`Justificativa do ${unitTerms.unit(lot.segmentKey).toLowerCase()} ${lot.code} *`}>
+                          <SaleField
+                            label={`Justificativa do ${unitTerms.unit(lot.segmentKey).toLowerCase()} ${lot.code} *`}
+                          >
                             <Input
                               required
                               maxLength={500}
@@ -563,7 +573,10 @@ export function GuidedSaleCheckout({
                 {quote.lots.map((lot) => (
                   <li key={lot.id}>
                     <span>
-                      <strong>{unitTerms.unit(lots.find((item) => item.id === lot.id)?.segmentKey)} {lot.code}</strong>
+                      <strong>
+                        {unitTerms.unit(lots.find((item) => item.id === lot.id)?.segmentKey)}{" "}
+                        {lot.code}
+                      </strong>
                       <small>
                         {area(lot.areaM2)}
                         {lot.priceReason ? ` · ${lot.priceReason}` : ""}
@@ -611,8 +624,8 @@ export function GuidedSaleCheckout({
                   </SaleField>
                 ) : (
                   <p className="guided-muted">
-                    <LockKeyhole aria-hidden="true" /> {unitHeadingText} ficam reservados até o registro da
-                    assinatura.
+                    <LockKeyhole aria-hidden="true" /> {unitHeadingText} ficam reservados até o
+                    registro da assinatura.
                   </p>
                 )}
               </div>

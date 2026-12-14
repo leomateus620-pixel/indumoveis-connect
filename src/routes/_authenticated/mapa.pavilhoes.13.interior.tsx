@@ -15,7 +15,7 @@ function InteriorPage() {
       pavilionNumber={13}
       selectedCode={search.lote}
       onSelect={(lote) => {
-        void navigate({ to: ".", search: { lote } });
+        void navigate({ to: ".", state: true, resetScroll: false, search: { lote } });
       }}
     />
   );

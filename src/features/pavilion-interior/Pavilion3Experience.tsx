@@ -1,6 +1,7 @@
 import { useUnitTerms } from "@/lib/use-unit-terms";
+import { termFor } from "@/lib/terminology";
 import { relabelPlanUnits } from "./unit-labels";
-import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
+import { CommercialUnitSummary } from "@/features/commercial-map/CommercialUnitSummary";
 import {
   lazy,
   Suspense,
@@ -33,13 +34,10 @@ import {
 } from "lucide-react";
 import type { PavilionPlan } from "./data";
 import type { CommercialLot } from "@/lib/commercial";
-import { commercialPriceLabel, commercialUnitPrice } from "@/lib/commercial";
-import { brl, SPACE_STATUS } from "@/lib/format";
+import { SPACE_STATUS } from "@/lib/format";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
-import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { CommercialLotLegend } from "@/features/commercial-map/CommercialLotLegend";
 import { COMMERCIAL_STATUS_COLORS } from "@/features/commercial-map/visualTheme";
-import { lotPricingNote } from "@/features/commercial-map/lotPricingPresentation";
 import { normalizePavilion3LotCode } from "./pavilion3";
 import {
   lotBounds,
@@ -49,7 +47,7 @@ import {
   type Pavilion3ViewRequest,
 } from "./pavilion3-experience";
 import { Pavilion3PlanView } from "./Pavilion3PlanView";
-import { pavilionSoldGroup } from "./sold-group";
+import { usePavilionSoldGroup } from "./sold-group";
 import type { ParkPavilionNumber } from "./connections";
 import "./pavilion3-experience.css";
 import "@/features/commercial-map/commercial-lot-legend.css";
@@ -64,7 +62,7 @@ export function Pavilion3Experience({
   plan: sourcePlan,
   selectedCode,
   lotsByEnvironment,
-  commercial = {},
+  commercial,
   commercialError,
   onRetryCommercial,
   onSelect,
@@ -82,6 +80,7 @@ export function Pavilion3Experience({
   onConnect?: (pavilion: ParkPavilionNumber) => void;
 }) {
   const unitTerms = useUnitTerms();
+  const { article } = termFor(unitTerms.map, "p3");
   const U = unitTerms.unit("p3");
   const u = U.toLowerCase();
   const Us = unitTerms.heading(["p3"]);
@@ -89,18 +88,17 @@ export function Pavilion3Experience({
   const plan = useMemo(() => relabelPlanUnits(sourcePlan, U), [sourcePlan, U]);
   const selected = plan.environments.find((lot) => lot.code === selectedCode);
   const commercialLot = selected ? lotsByEnvironment?.get(selected.id) : undefined;
-  const soldDeal = commercialLot?.status === "vendido" ? commercialLot.deal : undefined;
-  const soldGroup = useMemo(
-    () => pavilionSoldGroup(plan.environments, commercialLot, lotsByEnvironment),
-    [plan.environments, commercialLot, lotsByEnvironment],
-  );
+  const soldGroup = usePavilionSoldGroup(plan.environments, commercialLot, lotsByEnvironment);
   const selectedArea = commercialLot ? commercialLot.areaM2 : selected?.declaredAreaM2;
   const sectors = useMemo(() => pavilion3Sectors(plan), [plan]);
   const [sector, setSector] = useState<string>();
   const [view, setView] = useState<"perspective" | "plan">("perspective");
   const [unavailable, setUnavailable] = useState(false);
   const [availability, setAvailability] = useState(true);
-  const [query, setQuery] = useState("");
+  const [draft, setQuery] = useState<string>();
+  const query = draft ?? selectedCode ?? "";
+  const editing = !!draft?.trim() && draft !== selectedCode;
+  const panel = useRef<HTMLElement>(null);
   const [searchError, setSearchError] = useState("");
   const [notice, setNotice] = useState("");
   const [panelOpen, setPanelOpen] = useState(true);
@@ -128,7 +126,7 @@ export function Pavilion3Experience({
     () =>
       new Map(
         plan.environments.flatMap((lot) => {
-          const status = lotsByEnvironment?.get(lot.id)?.status ?? commercial[lot.code]?.status;
+          const status = lotsByEnvironment?.get(lot.id)?.status ?? commercial?.[lot.code]?.status;
           return status ? [[lot.code, status] as const] : [];
         }),
       ),
@@ -149,7 +147,6 @@ export function Pavilion3Experience({
     [plan, lotsByEnvironment, salesActive, saleMode?.selectedIds],
   );
   const currentStatus = selected ? statuses.get(selected.code) : undefined;
-  const note = commercialLot ? lotPricingNote(commercialLot) : undefined;
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 700px)");
@@ -161,6 +158,9 @@ export function Pavilion3Experience({
   }, []);
   useLayoutEffect(() => {
     if (selectedCode) setPanelOpen(true);
+    if (panel.current) panel.current.scrollTop = 0;
+    setQuery(undefined);
+    setSearchError("");
     if (focusTitle.current) {
       focusTitle.current = false;
       title.current?.focus({ preventScroll: true });
@@ -174,18 +174,21 @@ export function Pavilion3Experience({
     setTour(undefined);
     setSector(undefined);
   };
-  const choose = (code: string, focus = false) => {
+  const choose = (code: string, focus = false, keepCamera = false) => {
     const lot = plan.environments.find((item) => item.code === code);
     if (!lot) return;
     if (salesActive) {
       const entry = lotsByEnvironment?.get(lot.id);
       if (!entry) {
-        setNotice(`Este ${u} não tem vínculo comercial confirmado.`);
+        setNotice(
+          `${article === "a" ? "Esta" : "Este"} ${u} não tem vínculo comercial confirmado.`,
+        );
         return;
       }
       setNotice("");
       saleMode?.toggleLot(entry);
     } else {
+      setQuery(undefined);
       focusTitle.current = focus && code !== selectedCode;
       if (focus && code === selectedCode) title.current?.focus({ preventScroll: true });
       onSelect(code);
@@ -193,7 +196,7 @@ export function Pavilion3Experience({
     }
     setSearchError("");
     setTour(undefined);
-    if (focus) setRequest({ kind: "focus", bounds: lotBounds([lot]) });
+    if (focus && !keepCamera) setRequest({ kind: "focus", bounds: lotBounds([lot]) });
   };
   const visit = (stop: number) => {
     setTour(stop);
@@ -227,7 +230,13 @@ export function Pavilion3Experience({
       data-panel-open={panelOpen}
       data-sales-active={salesActive}
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !event.defaultPrevented) {
+          if (editing) {
+            event.preventDefault();
+            setQuery(undefined);
+            setSearchError("");
+            return;
+          }
           event.stopPropagation();
           if (selected) onSelect(undefined);
           else collapse();
@@ -281,7 +290,13 @@ export function Pavilion3Experience({
       </header>
 
       <div className="p3-workspace">
-        <aside className="p3-panel" aria-label={`Informações do ${u}`} hidden={!panelOpen}>
+        <aside
+          className="p3-panel"
+          ref={panel}
+          data-unit={!!selected && !salesActive}
+          aria-label={`Informações d${article} ${u}`}
+          hidden={!panelOpen}
+        >
           <div className="p3-panel-head">
             <span className="p3-overline">{salesActive ? `Selecionar ${us}` : "Explorar"}</span>
             <button className="p3-icon" aria-label="Recolher painel" onClick={collapse}>
@@ -298,7 +313,7 @@ export function Pavilion3Experience({
                 setSearchError("Informe um número de 1 a 142.");
                 return;
               }
-              setQuery(code);
+              if (salesActive) setQuery(code);
               choose(code, true);
             }}
           >
@@ -314,7 +329,7 @@ export function Pavilion3Experience({
               placeholder={`Buscar ${u} · 1–142`}
               value={query}
               aria-invalid={!!searchError}
-              aria-describedby={searchError ? "p3-search-error" : undefined}
+              aria-describedby={searchError ? "p3-search-error" : editing ? "p3-draft" : undefined}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setSearchError("");
@@ -324,6 +339,11 @@ export function Pavilion3Experience({
               <ArrowRight size={17} />
             </button>
           </form>
+          {editing && !searchError && (
+            <p className="p3-draft" id="p3-draft" role="status">
+              Digite Enter ou use a seta para localizar {query}.
+            </p>
+          )}
           {searchError && (
             <p className="p3-error" id="p3-search-error" role="alert">
               {searchError}
@@ -341,49 +361,44 @@ export function Pavilion3Experience({
               >
                 <ChevronLeft size={15} /> Todos os setores
               </button>
-              <div className="p3-lot-title">
-                <h2 ref={title} tabIndex={-1}>
-                  {U} <strong>{selected.code}</strong>
-                </h2>
-                {currentStatus && SPACE_STATUS[currentStatus] && (
-                  <span
-                    className="p3-status"
-                    style={
-                      { "--p3-stock": COMMERCIAL_STATUS_COLORS[currentStatus] } as CSSProperties
-                    }
-                  >
-                    <i />
-                    {SPACE_STATUS[currentStatus].label}
-                  </span>
-                )}
-              </div>
-              <p className="p3-location">{selected.functionLabel}</p>
-              <dl className="p3-lot-facts">
-                <div>
-                  <dt>Área individual</dt>
-                  <dd>{area(selectedArea)}</dd>
-                </div>
-                <div>
-                  <dt>Valor de tabela</dt>
-                  <dd>{commercialLot?.grossCents != null ? brl(commercialLot.grossCents) : "—"}</dd>
-                </div>
-              </dl>
-              {commercialLot?.tariffCents != null && (
-                <p className="p3-unit-price">
-                  {commercialPriceLabel(commercialLot)}{" "}
-                  <strong>{brl(commercialUnitPrice(commercialLot))}</strong>
-                </p>
+              {commercialLot ? (
+                <CommercialUnitSummary
+                  lot={commercialLot}
+                  inventory={lotsByEnvironment}
+                  headingRef={title}
+                  location={selected.functionLabel}
+                  onSelect={(member) => choose(member.code, true, true)}
+                  onStart={() => {
+                    onSelect(undefined);
+                    if (mobile) collapse();
+                  }}
+                />
+              ) : (
+                <>
+                  <div className="p3-lot-title">
+                    <h2 ref={title} tabIndex={-1}>
+                      {U} <strong>{selected.code}</strong>
+                    </h2>
+                    {currentStatus && SPACE_STATUS[currentStatus] && (
+                      <span className="p3-status">{SPACE_STATUS[currentStatus].label}</span>
+                    )}
+                  </div>
+                  <p className="p3-location">{selected.functionLabel}</p>
+                  <dl className="p3-lot-facts">
+                    <div>
+                      <dt>Área individual</dt>
+                      <dd>{area(selectedArea)}</dd>
+                    </div>
+                  </dl>
+                  {commercial?.[selected.code]?.exhibitor && (
+                    <p className="p3-exhibitor">{commercial[selected.code].exhibitor}</p>
+                  )}
+                </>
               )}
-              {commercial[selected.code]?.exhibitor && !soldDeal && (
-                <p className="p3-exhibitor">{commercial[selected.code].exhibitor}</p>
-              )}
-              {soldGroup && <SoldGroupMembers codes={soldGroup.codes} />}
-              {soldDeal && <CommercialSaleFacts dealId={soldDeal.id} />}
-              {note && <p className="p3-error">{note}</p>}
               <div className="p3-lot-actions">
                 <button
                   className="p3-primary"
-                  aria-label={`Focar ${u}`}
+                  aria-label={`Ver de perto · ${u} ${selected.code}`}
                   onClick={() => {
                     setRequest({ kind: "focus", bounds: lotBounds([selected]) });
                     if (mobile) collapse();
@@ -401,7 +416,7 @@ export function Pavilion3Experience({
                 </button>
                 <button
                   className="p3-icon"
-                  aria-label={`Próximo ${u}`}
+                  aria-label={`Próxim${article} ${u}`}
                   disabled={Number(selected.code) === plan.environments.length}
                   onClick={() => choose(String(Number(selected.code) + 1), true)}
                 >
@@ -435,7 +450,9 @@ export function Pavilion3Experience({
                       <strong>{item.name}</strong>
                       <small>
                         {item.lots[0].code}–{item.lots.at(-1)?.code}{" "}
-                        <span>· {item.lots.length} {us}</span>
+                        <span>
+                          · {item.lots.length} {us}
+                        </span>
                       </small>
                     </span>
                     <ChevronDown size={15} />
@@ -501,7 +518,9 @@ export function Pavilion3Experience({
             ref={openPanelButton}
             className="p3-open-panel"
             onClick={() => setPanelOpen(true)}
-            aria-label={selected ? `Abrir informações do ${u} ${selected.code}` : `Explorar ${us}`}
+            aria-label={
+              selected ? `Abrir informações d${article} ${u} ${selected.code}` : `Explorar ${us}`
+            }
           >
             <Search size={17} />
             {selected ? `${U} ${selected.code}` : `Explorar ${us}`}
@@ -540,7 +559,7 @@ export function Pavilion3Experience({
             )}
           </Suspense>
           <div className="p3-display-controls">
-            <div className="p3-view-switch" aria-label="Visualização">
+            <div className="p3-view-switch" role="group" aria-label="Visualização">
               <button
                 aria-pressed={view === "perspective"}
                 disabled={unavailable}
@@ -580,7 +599,7 @@ export function Pavilion3Experience({
             </p>
           )}
 
-          <div className="p3-view-tools" aria-label="Controles do interior">
+          <div className="p3-view-tools" role="group" aria-label="Controles do interior">
             <button
               className="p3-icon"
               aria-label="Aproximar"
@@ -630,7 +649,7 @@ export function Pavilion3Experience({
             </button>
           </div>
           {tour != null ? (
-            <div className="p3-tour-controls" aria-label="Percurso do interior">
+            <div className="p3-tour-controls" role="group" aria-label="Percurso do interior">
               <button
                 className="p3-icon"
                 aria-label="Ponto anterior"

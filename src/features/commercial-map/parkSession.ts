@@ -7,3 +7,9 @@ export type ParkSearch = {
   pavilhao?: ParkPavilionSearch;
 };
 export const ParkSessionContext = createContext<{ userId?: string; returnSearch?: ParkSearch }>({});
+
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    parkOrigin?: { userId: string; editionId: string; search: ParkSearch };
+  }
+}

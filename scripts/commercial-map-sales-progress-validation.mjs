@@ -67,7 +67,11 @@ try {
     assert.equal(await target.locator("strong").textContent(), pct);
     assert.match(
       await page.locator(".im-map-pavilion-progress").textContent(),
-      /65 de 254 lotes vendidos/,
+      /65 de 254 módulos vendidos/,
+    );
+    assert.match(
+      await page.getByRole("list", { name: "Progresso comercial dos pavilhões" }).textContent(),
+      /Pavilhão 12 · 65 de 254 módulos vendidos/,
     );
     const neutral = page.locator('[data-pavilion-progress="3"]');
     assert.equal(await neutral.locator("strong").textContent(), "—");

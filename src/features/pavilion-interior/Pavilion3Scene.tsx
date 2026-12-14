@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import type { PavilionPlan } from "./data";
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { COMMERCIAL_STATUS_COLORS, SOLD_MARKER } from "@/features/commercial-map/visualTheme";
 import type { PavilionSoldGroup } from "./sold-group";
 import {
@@ -29,6 +30,7 @@ type Props = {
 
 /** Geometry is lifted directly from the immutable interior revision. Heights are visual relief. */
 export default function Pavilion3Scene(props: Props) {
+  const units = useUnitTerms().heading(["p3"]).toLowerCase();
   const host = useRef<HTMLDivElement>(null);
   const connection = useRef<HTMLAnchorElement>(null);
   const latest = useRef(props);
@@ -548,7 +550,7 @@ export default function Pavilion3Scene(props: Props) {
       ref={host}
       className="p3-scene"
       role="group"
-      aria-label="Interior tridimensional do Pavilhão 3. Explore os lotes pela busca e pelos setores."
+      aria-label={`Interior tridimensional do Pavilhão 3. Explore ${units} pela busca e pelos setores.`}
     >
       <a
         ref={connection}

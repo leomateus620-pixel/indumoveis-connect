@@ -118,7 +118,9 @@ describe("ActivityDialog editing session", () => {
     expect(screen.getByLabelText("Início")).toHaveValue("2027-05-14T16:30");
     expect(screen.getByLabelText("Descrição")).toHaveValue("Descrição da origem");
     expect(screen.getByLabelText("Responsável principal")).toHaveValue("person-1");
-    expect(screen.getByLabelText("Identificador")).toHaveValue("company-1");
+    expect(screen.queryByLabelText("Identificador")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("company-1");
+    expect(screen.getByText(/Empresa vinculada/)).toBeVisible();
 
     api.save.mockRejectedValueOnce(new Error("Falha temporária"));
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -165,5 +167,46 @@ describe("ActivityDialog editing session", () => {
     expect(screen.getByLabelText("Título *")).toHaveValue("Rascunho preservado");
     expect(screen.getByLabelText("Início")).toHaveValue("2027-05-14T11:00");
     expect(screen.getByLabelText("Fim")).toHaveValue("2027-05-14T17:30");
+  });
+});
+
+describe("Agendamento a partir do dia civil", () => {
+  it("cria para amanhã com duração editável, sem reaproveitar o dia anterior", async () => {
+    render(<ActivityDialog open defaults={{ date: "2026-12-13" }} onOpenChange={vi.fn()} />);
+    expect(screen.getByLabelText("Início")).toHaveValue("2026-12-13T09:00");
+    fireEvent.change(screen.getByLabelText("Título *"), {
+      target: { value: "Montagem dos expositores" },
+    });
+    fireEvent.change(screen.getByLabelText("Duração em minutos"), { target: { value: "90" } });
+    expect(screen.getByLabelText("Fim")).toHaveValue("2026-12-13T10:30");
+    fireEvent.change(screen.getByLabelText("Fim"), { target: { value: "2026-12-13T08:00" } });
+    expect(screen.getByLabelText("Fim")).toHaveAttribute("aria-invalid", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(api.save).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Sem data" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith(
+        expect.objectContaining({ p_start_local: null, p_end_local: null }),
+      ),
+    );
+  });
+  it("troca para dia inteiro e envia datas civis sem inventar duração", async () => {
+    render(
+      <ActivityDialog
+        open
+        defaults={{ date: "2026-12-14", title: "Visita" }}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Dia inteiro" }));
+    expect(screen.getByLabelText("Início")).toHaveAttribute("type", "date");
+    expect(screen.queryByLabelText("Duração em minutos")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith(
+        expect.objectContaining({ p_start_local: "2026-12-14T00:00", p_all_day: true }),
+      ),
+    );
   });
 });

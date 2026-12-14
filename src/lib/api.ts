@@ -1,10 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Camada única de acesso a dados. Todas as telas usam estas consultas/mutações.
 // Autorização efetiva: RLS + funções transacionais no banco (can_read/can_write).
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { activitySources, type ActivitySource } from "./agenda";
 import { errMsg } from "./format";
+import { readAgendaPages } from "./agenda-pages";
 import { mimeFor, validateDocFile } from "./documents";
 import type { PavilionInteriorPlan as PavilionPlan } from "@/features/pavilion-interior/data";
 import type { CommercialCornerReview } from "@/features/commercial-pricing/cornerReview";
@@ -139,14 +142,20 @@ export type Edition = {
 export function useEdition() {
   return useQuery({
     queryKey: qk.edition,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
+      // O shell pode continuar montado durante a saída. Não consultar o inventário
+      // como anônimo nesse intervalo nem recorrer a uma edição desativada.
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (!data.session || signal.aborted) return null;
       const rows = await run<Edition[]>(
         db
           .from("editions")
           .select("*")
-          .order("is_active", { ascending: false })
+          .eq("is_active", true)
           .order("year", { ascending: false })
-          .limit(1),
+          .limit(1)
+          .abortSignal(signal),
       );
       return rows[0] ?? null;
     },
@@ -166,15 +175,17 @@ function useDataVisibilityKey() {
 // ---------- Leitura genérica ----------
 function useList<T = any>(
   name: string,
-  fn: () => PromiseLike<{ data: any; error: any }>,
+  fn: (context: { signal: AbortSignal }) => PromiseLike<{ data: any; error: any }>,
   deps: unknown[] = [],
   enabled = true,
+  options: { retry?: number } = {},
 ) {
   const visibility = useDataVisibilityKey();
   return useQuery<T[]>({
     queryKey: qk.list(name, ...deps, ...visibility),
-    queryFn: () => run(fn()) as Promise<T[]>,
+    queryFn: (context) => run(fn(context)) as Promise<T[]>,
     enabled,
+    ...options,
   });
 }
 function useOne<T = any>(
@@ -453,7 +464,9 @@ function useCommercialQueryContext(enabled: boolean) {
   return {
     editionId,
     enabled: enabled && !!editionId && map.read && !!me,
-    admin: me?.roles.includes("admin") === true,
+    admin: me?.roles.includes("admin") === true && commercial.read,
+    companies: companies.read,
+    contracts: contracts.read,
     // Identidade e permissões no cache; o RPC decide o que efetivamente retorna.
     scope: [
       me?.id,
@@ -528,7 +541,8 @@ export function useCommercialSale(dealId: string, enabled = true) {
   const ctx = useCommercialQueryContext(enabled);
   return useQuery({
     queryKey: qk.list("commercial-sale", ctx.editionId, dealId, ...ctx.scope),
-    enabled: ctx.enabled && ctx.admin && !!dealId,
+    enabled: ctx.enabled && ctx.admin && ctx.contracts && !!dealId,
+    staleTime: 30_000,
     retry: 1,
     queryFn: ({ signal }) =>
       run<CommercialSale | null>(
@@ -543,7 +557,7 @@ export function useHistoricalSalePending(enabled = true) {
   const ctx = useCommercialQueryContext(enabled);
   return useQuery({
     queryKey: qk.list("historical-sale-pending", ctx.editionId, ...ctx.scope),
-    enabled: ctx.enabled && ctx.admin,
+    enabled: ctx.enabled && ctx.admin && ctx.contracts && ctx.companies,
     retry: 1,
     queryFn: ({ signal }) =>
       run<HistoricalSalePending[]>(
@@ -639,13 +653,11 @@ export type MapDealSpaces = {
   deal_spaces: { space_id: string }[];
 };
 export function useMapDealSpaces(dealId?: string, enabled = true) {
-  const editionId = useEditionId();
-  const map = useCan("mapa");
-  const commercial = useCan("comercial");
-  const permitted = map.read && commercial.read;
+  const ctx = useCommercialQueryContext(enabled);
+  const { editionId } = ctx;
   return useQuery<MapDealSpaces | null>({
-    queryKey: qk.list("deal", "commercial-map", editionId, dealId, permitted),
-    enabled: enabled && !!editionId && !!dealId && permitted,
+    queryKey: qk.list("deal", "commercial-map", editionId, dealId, ...ctx.scope),
+    enabled: ctx.enabled && ctx.admin && !!dealId,
     retry: 1,
     queryFn: ({ signal }) =>
       run<MapDealSpaces | null>(
@@ -830,33 +842,50 @@ export const useContract = (id?: string) =>
       .maybeSingle(),
   );
 
-export const useInstallments = (enabled = true) => {
+export const useInstallments = (enabled = true, options?: { retry?: number }) => {
   const ed = useEditionId();
   return useList(
     "installments",
-    () =>
-      db
-        .from("installments")
-        .select("*, payments(*), contracts(id, number, status, company_id, companies(trade_name))")
-        .eq("edition_id", ed)
-        .order("due_date"),
+    ({ signal }) =>
+      readAgendaPages(signal, (from, to) =>
+        db
+          .from("installments")
+          .select(
+            "*, payments(*), contracts(id, number, status, company_id, companies(trade_name))",
+            { count: "exact" },
+          )
+          .eq("edition_id", ed)
+          .order("due_date")
+          .order("id")
+          .range(from, to)
+          .abortSignal(signal),
+      ),
     [ed],
     !!ed && enabled,
+    options,
   );
 };
 
-export const useInspections = (enabled = true) => {
+export const useInspections = (enabled = true, options?: { retry?: number }) => {
   const ed = useEditionId();
   return useList(
     "inspections",
-    () =>
-      db
-        .from("inspections")
-        .select("*, spaces(id, code), companies(id, trade_name), contracts(id, number)")
-        .eq("edition_id", ed)
-        .order("scheduled_for", { ascending: true }),
+    ({ signal }) =>
+      readAgendaPages(signal, (from, to) =>
+        db
+          .from("inspections")
+          .select("*, spaces(id, code), companies(id, trade_name), contracts(id, number)", {
+            count: "exact",
+          })
+          .eq("edition_id", ed)
+          .order("scheduled_for", { ascending: true })
+          .order("id")
+          .range(from, to)
+          .abortSignal(signal),
+      ),
     [ed],
     !!ed && enabled,
+    options,
   );
 };
 export const useInspection = (id?: string) =>
@@ -872,19 +901,44 @@ export const useInspection = (id?: string) =>
 
 export const useActivities = () => {
   const ed = useEditionId();
-  return useList(
-    "activities",
-    () =>
-      db
-        .from("activities")
-        .select(
-          "*, activity_categories(id,name), activity_assignees(profile_id,is_primary,profiles(id,full_name,email,avatar_url)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at,actor)",
-        )
-        .eq("edition_id", ed)
-        .order("start_at", { ascending: true, nullsFirst: false }),
-    [ed],
-    !!ed,
-  );
+  const visibility = useDataVisibilityKey();
+  const agenda = useCan("agenda");
+  const query = useQuery<any[]>({
+    queryKey: qk.list("activities", ed, ...visibility, agenda.read, agenda.write),
+    enabled: !!ed && !!visibility[0] && agenda.read,
+    // A instalação não precisa publicar as tabelas de Agenda no Realtime.
+    // O observador só existe enquanto a tela está montada e a aba visível.
+    refetchOnWindowFocus: "always",
+    refetchOnMount: "always",
+    refetchInterval: 30_000,
+    retry: 0,
+    queryFn: ({ signal }) =>
+      run<any[]>(
+        readAgendaPages(signal, (from, to) =>
+          db
+            .from("activities")
+            .select(
+              "*, activity_categories(id,name), activity_assignees(profile_id,is_primary,profiles(id,full_name,email,avatar_url)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at)",
+              { count: "exact" },
+            )
+            .eq("edition_id", ed)
+            .order("start_at", { ascending: true, nullsFirst: false })
+            .order("id")
+            .range(from, to)
+            .abortSignal(signal),
+        ),
+      ),
+  });
+  const { refetch, isEnabled } = query;
+  const account = visibility[0];
+  useEffect(() => {
+    if (!isEnabled) return;
+    // A janela pode voltar ao foco sem um visibilitychange (duas janelas lado a lado).
+    const refresh = () => void refetch({ cancelRefetch: false });
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refetch, isEnabled, ed, account]);
+  return query;
 };
 
 export const useActivityCategories = () => {
@@ -907,25 +961,50 @@ export const useCommissions = () => {
   );
 };
 
+export type AgendaPerson = { id: string; full_name: string | null; email: string | null };
 export function useAgendaPeople() {
-  return useQuery<any[]>({
-    queryKey: qk.list("agenda_people"),
-    queryFn: async () => {
-      const roles = await run<any[]>(db.from("user_roles").select("user_id,role"));
-      const ids = [...new Set(roles.map((row) => row.user_id))];
-      if (!ids.length) return [];
-      const profiles = await run<any[]>(
-        db.from("profiles").select("id,full_name,email,avatar_url").in("id", ids),
-      );
-      return profiles
-        .map((profile) => ({
-          ...profile,
-          roles: roles.filter((row) => row.user_id === profile.id).map((row) => row.role),
-        }))
-        .sort((a, b) =>
-          (a.full_name || a.email || "").localeCompare(b.full_name || b.email || "", "pt-BR"),
-        );
-    },
+  const ed = useEditionId();
+  const visibility = useDataVisibilityKey();
+  const agenda = useCan("agenda");
+  return useQuery({
+    queryKey: qk.list("agenda_people", ed, ...visibility, agenda.read, agenda.write),
+    enabled: !!ed && !!visibility[0] && agenda.read,
+    queryFn: ({ signal }) => run<AgendaPerson[]>(db.rpc("get_agenda_people").abortSignal(signal)),
+  });
+}
+
+export type ActivityOrigin = { id: string; label: string; detail: string | null };
+export function useActivityOrigins(kind: ActivitySource, query: string, id?: string) {
+  const ed = useEditionId();
+  const { data: me } = useMe();
+  // As junções também podem trazer razão social, códigos e referências.
+  const scope = Object.values(activitySources).map((source) => !!me?.perms[source.module]?.read);
+  const enabled =
+    !!ed && !!me?.perms.agenda?.write && !!me.perms[activitySources[kind]?.module]?.read;
+  return useQuery({
+    queryKey: qk.list(
+      "activity_origins",
+      ed,
+      me?.id,
+      me?.roles.includes("admin"),
+      scope,
+      enabled,
+      kind,
+      query,
+      id,
+    ),
+    enabled,
+    queryFn: ({ signal }) =>
+      run<ActivityOrigin[]>(
+        db
+          .rpc("search_activity_origins", {
+            p_edition_id: ed,
+            p_kind: kind,
+            p_query: query,
+            p_id: id ?? null,
+          })
+          .abortSignal(signal),
+      ),
   });
 }
 
@@ -1498,6 +1577,10 @@ export function useGoogleCalendarStatus(enabled = true) {
 }
 
 export const notificationsApi = {
+  isPushActive: async (token: string) => {
+    const active = await run<boolean>(db.rpc("get_my_agenda_push_active", { p_token: token }));
+    return active === true;
+  },
   registerPushDevice: async (token: string, platform: string) => {
     const { error } = await supabase.rpc("register_push_device", {
       p_token: token,
@@ -1506,8 +1589,9 @@ export const notificationsApi = {
     });
     if (error) throw error;
   },
-  revokePushDevice: async (token: string) => {
-    const { error } = await supabase.rpc("revoke_push_device", { p_token: token });
+  revokePushDevice: async (token: string, signal?: AbortSignal) => {
+    const query = supabase.rpc("revoke_push_device", { p_token: token });
+    const { error } = await (signal ? query.abortSignal(signal) : query);
     if (error) throw error;
   },
 };

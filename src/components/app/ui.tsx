@@ -229,8 +229,10 @@ export function DataList<T>({
   onRowClick,
   rowKey,
   selectedKey,
+  readWholeRow = false,
 }: {
   rows: T[];
+  readWholeRow?: boolean;
   columns: { header: string; cell: (r: T) => ReactNode; className?: string; mobile?: boolean }[];
   onRowClick?: (r: T) => void;
   rowKey: (r: T) => string;
@@ -293,7 +295,7 @@ export function DataList<T>({
             <div
               role={onRowClick ? "button" : undefined}
               tabIndex={onRowClick ? 0 : undefined}
-              aria-labelledby={onRowClick ? `row-${rowKey(r)}` : undefined}
+              aria-labelledby={onRowClick && !readWholeRow ? `row-${rowKey(r)}` : undefined}
               onClick={(e) => {
                 if (!(e.target as HTMLElement).closest("a, button, input")) onRowClick?.(r);
               }}
@@ -310,6 +312,7 @@ export function DataList<T>({
               className={cn(
                 "relative w-full p-4 text-left focus-visible:outline-2 focus-visible:outline-ring",
                 onRowClick && "cursor-pointer active:bg-accent",
+                readWholeRow && selectedKey === rowKey(r) && "bg-accent",
               )}
             >
               {columns

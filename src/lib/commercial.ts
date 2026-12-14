@@ -97,6 +97,10 @@ export type CommercialFinancialTotals = {
   receivedCents: number | null;
   openCents: number | null;
   mixedDealsExcluded?: number;
+  installmentCount?: number;
+  openInstallmentCount?: number;
+  paymentCount?: number;
+  negotiationCount?: number;
 };
 
 export type CommercialDetails = {
@@ -119,6 +123,10 @@ export type CommercialSaleSummary = {
   contractNumber: string | null;
   documentState: keyof typeof commercialDocumentStates;
   lotCount: number;
+  origin?: "historical" | "guided" | null;
+  collective?: boolean;
+  completeScope?: boolean;
+  attributedCents?: number | null;
   contractCents?: number | null;
 };
 
@@ -127,7 +135,14 @@ export type CommercialSale = Omit<CommercialSaleSummary, "lotCount"> & {
   contractId: string | null;
   origin: "historical" | "guided" | null;
   areaM2: number | null;
-  lots: { id: string; code: string; segmentKey: CommercialSegmentKey | null }[];
+  lots: {
+    id: string;
+    code: string;
+    segmentKey: CommercialSegmentKey | null;
+    allocatedCents?: number | null;
+    referenceCents?: number | null;
+    originalCents?: number | null;
+  }[];
   occupants?: { code: string; buyer: string; sourceCode: string }[] | null;
   spaceCents?: number | null;
   feesCents?: number | null;

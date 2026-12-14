@@ -1,0 +1,455 @@
+{
+  "browser": "158.0.8127.108",
+  "node": "v24.24.0",
+  "cpu": "Apple M5",
+  "cores": 10,
+  "phase": "before",
+  "samples": {
+    "mes": {
+      "passes": 12,
+      "p75Dom": 18,
+      "p75Frame": 29,
+      "measures": [
+        {
+          "dom": 15,
+          "frame": 20,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 19,
+          "frame": 24,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 14,
+          "frame": 29,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 19,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 21,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 19,
+          "frame": 22,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 14,
+          "frame": 29,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 33,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 19,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 17,
+          "frame": 19,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 24,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 18,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        }
+      ]
+    },
+    "filtro": {
+      "passes": 12,
+      "p75Dom": 26,
+      "p75Frame": 36,
+      "measures": [
+        {
+          "dom": 15,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 26,
+          "frame": 35,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 8,
+          "frame": 27,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 26,
+          "frame": 44,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 6,
+          "frame": 24,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 27,
+          "frame": 36,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 10,
+          "frame": 28,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 26,
+          "frame": 44,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 12,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 25,
+          "frame": 35,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 31,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 28,
+          "frame": 46,
+          "pass": true,
+          "network": []
+        }
+      ]
+    },
+    "ficha": {
+      "passes": 12,
+      "p75Dom": 16,
+      "p75Frame": 32,
+      "measures": [
+        {
+          "dom": 16,
+          "frame": 28,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_sale",
+              56
+            ]
+          ]
+        },
+        {
+          "dom": 16,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 33,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_sale",
+              56
+            ]
+          ]
+        },
+        {
+          "dom": 15,
+          "frame": 18,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 24,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_sale",
+              60
+            ]
+          ]
+        },
+        {
+          "dom": 16,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 31,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_sale",
+              59
+            ]
+          ]
+        },
+        {
+          "dom": 17,
+          "frame": 33,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 35,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_sale",
+              56
+            ]
+          ]
+        },
+        {
+          "dom": 15,
+          "frame": 21,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 22,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_sale",
+              57
+            ]
+          ]
+        },
+        {
+          "dom": 15,
+          "frame": 28,
+          "pass": true,
+          "network": []
+        }
+      ]
+    },
+    "navegacao": {
+      "passes": 12,
+      "p75Dom": 16,
+      "p75Frame": 32,
+      "measures": [
+        {
+          "dom": 15,
+          "frame": 22,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 32,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 33,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 21,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 24,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 29,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 33,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 20,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 16,
+          "frame": 26,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 30,
+          "pass": true,
+          "network": []
+        },
+        {
+          "dom": 15,
+          "frame": 32,
+          "pass": true,
+          "network": [
+            [
+              "get_commercial_details",
+              4035
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "initial": {
+    "edicao": {
+      "rpc": "get_commercial_details",
+      "p75Ready": 3428,
+      "p75Rpc": 2287,
+      "measures": [
+        {
+          "ready": 3428,
+          "rpc": 2272
+        },
+        {
+          "ready": 3412,
+          "rpc": 2287
+        },
+        {
+          "ready": 3349,
+          "rpc": 2196
+        },
+        {
+          "ready": 3378,
+          "rpc": 2227
+        },
+        {
+          "ready": 3379,
+          "rpc": 2213
+        },
+        {
+          "ready": 3460,
+          "rpc": 2318
+        }
+      ]
+    },
+    "p3": {
+      "rpc": "get_commercial_details",
+      "p75Ready": 1924,
+      "p75Rpc": 795,
+      "measures": [
+        {
+          "ready": 1924,
+          "rpc": 772
+        },
+        {
+          "ready": 1890,
+          "rpc": 776
+        },
+        {
+          "ready": 1922,
+          "rpc": 788
+        },
+        {
+          "ready": 1906,
+          "rpc": 795
+        },
+        {
+          "ready": 1939,
+          "rpc": 802
+        },
+        {
+          "ready": 1921,
+          "rpc": 779
+        }
+      ]
+    },
+    "contrato": {
+      "rpc": "get_commercial_sale",
+      "p75Ready": 1258,
+      "p75Rpc": 44,
+      "measures": [
+        {
+          "ready": 1258,
+          "rpc": 43
+        },
+        {
+          "ready": 1280,
+          "rpc": 43
+        },
+        {
+          "ready": 1229,
+          "rpc": 44
+        },
+        {
+          "ready": 1220,
+          "rpc": 44
+        },
+        {
+          "ready": 1254,
+          "rpc": 44
+        },
+        {
+          "ready": 1250,
+          "rpc": 43
+        }
+      ]
+    }
+  }
+}

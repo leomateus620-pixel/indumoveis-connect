@@ -1,5 +1,8 @@
 import { useWalkingReload } from "./walking/useWalkingReload";
-import { SoldGroupMembers } from "@/features/commercial-map/SoldGroupMembers";
+import { CommercialUnitSummary } from "./CommercialUnitSummary";
+import { mapUnitNote } from "./unit-summary";
+import { termFor } from "@/lib/terminology";
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import type { ComponentType, MouseEventHandler, RefAttributes } from "react";
 import {
@@ -31,6 +34,7 @@ import type {
 } from "./types";
 import { MapControlIcon, MapSaleIcon, MapViewIcon } from "./MapViewIcon";
 import { MapNavigationHelp } from "./MapNavigationHelp";
+import { pavilionSalesCount } from "./pavilionSalesProgress";
 import { MAP_CONTROL_COLORS, SALES_MAP_COLORS } from "./visualTheme";
 import { Map2D } from "./Map2D";
 import { searchEntities, searchLandmarks } from "./search";
@@ -38,23 +42,17 @@ import { PERMANENT_PARK_LANDMARKS } from "./permanentParkLayout";
 import { MOTION } from "./motion";
 import { readQualityPreference, writeQualityPreference } from "./qualityPreference";
 import { readLightingPreference, writeLightingPreference } from "./lightingPreference";
-import { area, brl, SPACE_STATUS } from "@/lib/format";
+import { area, SPACE_STATUS } from "@/lib/format";
 import type {
   CommercialLot,
   CommercialSegmentAggregate,
   CommercialSegmentKey,
 } from "@/lib/commercial";
-import {
-  soldGroupKey,
-  commercialPriceLabel,
-  commercialUnitPrice,
-  formatCommercialPercent,
-} from "@/lib/commercial";
+import { soldGroupKey, formatCommercialPercent } from "@/lib/commercial";
 import {
   PavilionSalesProgressMarkers,
   type PavilionMarkerLayerHandle,
 } from "./PavilionSalesProgressMarkers";
-import { lotPricingNote } from "./lotPricingPresentation";
 import { readReloadPose, saveReloadPose } from "./parkReload";
 import { readParkReturn, saveParkReturn } from "@/features/pavilion-interior/parkReturn";
 import {
@@ -63,7 +61,6 @@ import {
 } from "@/features/pavilion-interior/presentation";
 import type { ParkPavilionNumber } from "@/features/pavilion-interior/connections";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
-import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { CommercialLotLegend } from "./CommercialLotLegend";
 import type { WalkingNetwork } from "./walking/network";
 import { referenceMetresToScene } from "./urbanReference";
@@ -127,36 +124,11 @@ interface WorkspaceProps {
   notice?: string;
   commercialState?: "loading" | "confirmed" | "unavailable";
   onCloseExternal?: () => void;
+  onChooseMember?: (space: string) => void;
 }
 const emptyStatuses: Record<string, string> = {};
 const emptyIds: string[] = [];
 const emptyProgress: readonly CommercialSegmentAggregate[] = [];
-
-function LotPricing({ lot }: { lot: CommercialLot }) {
-  const note = lotPricingNote(lot);
-  return (
-    <div className="im-map-lot-price">
-      {lot.tariffCents !== undefined && lot.grossCents !== undefined && (
-        <dl>
-          <div>
-            <dt>{commercialPriceLabel(lot)}</dt>
-            <dd>{brl(commercialUnitPrice(lot))}</dd>
-          </div>
-          {lot.pricingBasis !== "fixed" && (
-            <div>
-              <dt>Valor bruto de tabela</dt>
-              <dd>{brl(lot.grossCents)}</dd>
-            </div>
-          )}
-        </dl>
-      )}
-      {lot.grossCents == null && lot.referenceCents != null && (
-        <span>Referência do controle · {brl(lot.referenceCents)}</span>
-      )}
-      {note && <span>{note}</span>}
-    </div>
-  );
-}
 
 export function CommercialMapWorkspace({
   active = true,
@@ -179,7 +151,29 @@ export function CommercialMapWorkspace({
   notice,
   commercialState = "unavailable",
   onCloseExternal,
+  onChooseMember,
 }: WorkspaceProps) {
+  const terms = useUnitTerms();
+  const names = terms.heading(["external", "automobile"]).toLowerCase();
+  const article =
+    termFor(terms.map, "external").article === "a" &&
+    termFor(terms.map, "automobile").article === "a"
+      ? "a"
+      : "o";
+  const externalTerm =
+    terms.unit("external") === terms.unit("automobile") ? terms.unit("external") : "Unidade";
+  const searchName = `${externalTerm}, pavilhão, via ou estrutura`;
+  const searchTool = `Buscar ${searchName.toLowerCase()}`;
+  const directory = useMemo(
+    () =>
+      ENTITIES.map((entity) => {
+        const unit = lotsByGeometry?.get(entity.id);
+        return unit ? { ...entity, label: `${terms.unit(unit.segmentKey)} ${unit.code}` } : entity;
+      }),
+    [lotsByGeometry, terms],
+  );
+  const unitTitle = useRef<HTMLHeadingElement>(null);
+  const focusMember = useRef(false);
   const initialPavilionId = initialPavilionNumber
     ? `indumoveis:pavilion:${initialPavilionNumber}`
     : null;
@@ -378,6 +372,11 @@ export function CommercialMapWorkspace({
     (segment) => segment.pavilionNumber === pavilionNumber,
   );
   const externalLot = entity?.kind === "lot" ? lotsByGeometry?.get(entity.id) : undefined;
+  const note = mapUnitNote(
+    entity?.notes,
+    terms.map,
+    externalLot?.segmentKey ?? (interiorPavilion ? `p${interiorPavilion}` : undefined),
+  );
   const selectedDeal = externalLot?.status === "vendido" ? externalLot.deal : undefined;
   const groupKey = soldGroupKey(externalLot);
   const soldGroup = useMemo(() => {
@@ -390,7 +389,7 @@ export function CommercialMapWorkspace({
   }, [lotsByGeometry, selectedDeal, groupKey]);
   const results = useMemo(
     () => [
-      ...searchEntities(ENTITIES, query, location).map((entity) => ({
+      ...searchEntities(directory, query, location).map((entity) => ({
         type: "entity" as const,
         entity,
       })),
@@ -399,7 +398,7 @@ export function CommercialMapWorkspace({
         landmark,
       })),
     ],
-    [query, location],
+    [query, location, directory],
   );
   const locations = useMemo(
     () => [
@@ -422,9 +421,8 @@ export function CommercialMapWorkspace({
           focused !== document.body &&
           !focused.closest(".im-map-popover")
             ? focused
-            : (workspace.current?.querySelector<HTMLButtonElement>(
-                'button[aria-label="Buscar lote, pavilhão, via ou estrutura"]',
-              ) ?? null);
+            : (workspace.current?.querySelector<HTMLButtonElement>("button[data-map-search]") ??
+              null);
       }
       performance.mark("indumoveis:selection-input");
       setInspectedId((previous) => (previous && previous !== id ? null : previous));
@@ -484,9 +482,7 @@ export function CommercialMapWorkspace({
     onCloseExternal?.();
     const returnTo = origin.current?.isConnected
       ? origin.current
-      : workspace.current?.querySelector<HTMLButtonElement>(
-          'button[aria-label="Buscar lote, pavilhão, via ou estrutura"]',
-        );
+      : workspace.current?.querySelector<HTMLButtonElement>("button[data-map-search]");
     returnTo?.focus({ preventScroll: true });
   }, [onCloseExternal]);
   const selectFromMap = (id: string, keyboard = false) => {
@@ -506,7 +502,7 @@ export function CommercialMapWorkspace({
         setSaleNotice(
           commercialState === "loading"
             ? "Aguarde a consulta da disponibilidade."
-            : "Este lote não tem um vínculo comercial confirmado.",
+            : "Esta unidade não tem um vínculo comercial confirmado.",
         );
       }
       return;
@@ -559,6 +555,11 @@ export function CommercialMapWorkspace({
   useEffect(() => {
     if (selection.id) {
       performance.mark("indumoveis:selection-dom");
+      if (panel.current) panel.current.scrollTop = 0;
+      if (focusMember.current) {
+        unitTitle.current?.focus({ preventScroll: true });
+        focusMember.current = false;
+      }
     }
     // Each renderer owns selection framing and its original return pose.
   }, [selection.id]);
@@ -576,19 +577,21 @@ export function CommercialMapWorkspace({
       }
       const p = panel.current?.getBoundingClientRect(),
         s = canvas.getBoundingClientRect();
-      setLandscapeLayout(s.width > s.height * 1.4 && s.height < 400);
+      const landscape = s.width > s.height * 1.4 && s.height < 400;
+      setLandscapeLayout(landscape);
 
       // Classify the actual side sheet by its horizontal placement. A compact
       // desktop sheet still occupies the right edge, even when content is short.
       const sidePanel = !!p && p.width < s.width * 0.55 && p.left > s.left + s.width * 0.45;
-      setCompactHeader(s.width < 650);
+      const sideWidth = p && sidePanel ? p.width + 24 : 0;
+      setCompactHeader(s.width - (landscape ? sideWidth : 0) < 650);
       const trigger = menuOrigin.current?.getBoundingClientRect();
       if (trigger) {
         const width = Math.min(360, s.width - 24);
         setMenuRight(Math.max(12, Math.min(s.right - trigger.right, s.width - width - 12)));
       }
       const next = {
-        right: p && sidePanel ? p.width + 24 : 0,
+        right: sideWidth,
         bottom: p && !sidePanel ? p.height + 16 : 0,
       };
       setInsets((old) => (old.right === next.right && old.bottom === next.bottom ? old : next));
@@ -672,7 +675,7 @@ export function CommercialMapWorkspace({
   useEffect(() => {
     if (!active) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
       if (menu) {
         e.preventDefault();
         dismissMenu();
@@ -782,6 +785,7 @@ export function CommercialMapWorkspace({
       aria-label={label}
       title={label}
       aria-pressed={pressed}
+      data-map-search={opens === "search" ? true : undefined}
       aria-expanded={opens ? menu === opens : undefined}
       aria-controls={opens && menu === opens ? `${menuPrefix}-${opens}` : undefined}
       data-guided-sales-toggle={salesToggle || undefined}
@@ -910,7 +914,12 @@ export function CommercialMapWorkspace({
         }}
       >
         <MapControlIcon name="walk" />
-        <span className="im-map-button-label">Navegar pelo parque</span>
+        <span className="im-map-button-label">
+          <span className="im-map-walk-detail">Navegar pelo parque</span>
+          <span className="im-map-walk-short" aria-hidden="true">
+            Navegar
+          </span>
+        </span>
       </button>
       {saleMode?.canUse &&
         tool(
@@ -934,7 +943,7 @@ export function CommercialMapWorkspace({
             salesToggle: true,
           },
         )}
-      {menuTool("search", <Search />, "Buscar lote, pavilhão, via ou estrutura")}
+      {menuTool("search", <Search />, searchTool)}
     </div>
   );
   return (
@@ -953,6 +962,7 @@ export function CommercialMapWorkspace({
           "--im-expand": `${MOTION.panelExpand}ms`,
           "--im-menu-right": `${menuRight}px`,
           "--im-detail-bottom": `${insets.bottom}px`,
+          "--im-detail-side": `${insets.right}px`,
           "--im-wine": MAP_CONTROL_COLORS.wine,
           "--im-ruby": MAP_CONTROL_COLORS.ruby,
           "--im-ruby-deep": MAP_CONTROL_COLORS.rubyDeep,
@@ -1156,8 +1166,8 @@ export function CommercialMapWorkspace({
                         setQuery(e.target.value);
                         setLandmarkNotice("");
                       }}
-                      aria-label="Lote, pavilhão, via ou estrutura"
-                      placeholder="Lote, pavilhão, via ou estrutura"
+                      aria-label={searchName}
+                      placeholder={searchName}
                       onKeyDown={(e) => {
                         if (e.key === "ArrowDown") {
                           e.preventDefault();
@@ -1180,7 +1190,7 @@ export function CommercialMapWorkspace({
                     ))}
                   </select>
                   {landmarkNotice && <p role="status">{landmarkNotice}</p>}
-                  <div className="im-map-results" aria-label="Resultados da busca">
+                  <div className="im-map-results" role="group" aria-label="Resultados da busca">
                     {results.length ? (
                       results.map((result) => (
                         <button
@@ -1348,7 +1358,7 @@ export function CommercialMapWorkspace({
                         checked={showNumbers}
                         onChange={(e) => setShowNumbers(e.target.checked)}
                       />
-                      Números dos lotes
+                      Números d{article}s {names}
                     </label>
                     {!!pavilionProgress.length && (
                       <label className="im-map-layer-toggle">
@@ -1367,12 +1377,13 @@ export function CommercialMapWorkspace({
                     />
                     {salesActive && (
                       <p className="im-map-display-note">
-                        O verde-petróleo indica os lotes incluídos na seleção para venda.
+                        O verde-petróleo indica {article}s {names} incluíd{article}s na seleção para
+                        venda.
                       </p>
                     )}
                     <ul className="im-map-feature-key" aria-label="Símbolos do parque">
                       <li>
-                        <i className="im-key im-key-lot" /> Contorno de lote
+                        <i className="im-key im-key-lot" /> Contorno de {externalTerm.toLowerCase()}
                       </li>
                       <li>
                         <i className="im-key im-key-building" /> Pavilhão ou apoio
@@ -1403,6 +1414,7 @@ export function CommercialMapWorkspace({
           <aside
             ref={panel}
             className={`im-map-detail ${selection.phase} ${selection.expanded ? "is-expanded" : ""}`}
+            data-unit={!!externalLot}
             aria-label="Detalhes da área"
             aria-live="polite"
             aria-hidden={selection.phase === "closing"}
@@ -1426,7 +1438,9 @@ export function CommercialMapWorkspace({
                     {entity.kind === "pavilion"
                       ? "Pavilhão"
                       : entity.kind === "lot"
-                        ? "Lote externo"
+                        ? externalLot?.segmentKey === "automobile"
+                          ? "Salão do Automóvel"
+                          : "Área externa"
                         : "Referência do parque"}
                   </span>
                   <button
@@ -1438,162 +1452,165 @@ export function CommercialMapWorkspace({
                     <X />
                   </button>
                 </div>
-                <h2>{entity.label}</h2>
-                <p className="im-map-location">{entity.location}</p>
-              </div>
-              <div className="im-map-detail-summary">
-                {summaryArea != null ? (
+                {!externalLot && (
                   <>
-                    <strong>{area(summaryArea)}</strong>
-                    <span>
-                      {entity.kind === "pavilion"
-                        ? interiorPavilion === 13
-                          ? "Área total declarada na planta"
-                          : "Área total declarada do edifício"
-                        : externalLot
-                          ? "Área comercial confirmada"
-                          : "Área declarada na planta"}
-                    </span>
+                    <h2>{entity.label}</h2>
+                    <p className="im-map-location">{entity.location}</p>
                   </>
-                ) : (
-                  <span>Área não confirmada</span>
-                )}
-                {entity.kind === "lot" && (
-                  <span>
-                    {status
-                      ? (SPACE_STATUS[status]?.label ?? "Situação não confirmada")
-                      : "Situação não confirmada"}
-                  </span>
-                )}
-                {soldGroup && lotsByGeometry && (
-                  <SoldGroupMembers
-                    codes={Array.from(soldGroup.ids, (id) => lotsByGeometry.get(id)!.code)}
-                  />
-                )}
-                {selectedDeal?.companyName && (
-                  <span className="im-map-sold-company">{selectedDeal.companyName}</span>
-                )}
-                {externalLot && !selectedDeal && externalLot.grossCents !== undefined && (
-                  <LotPricing lot={externalLot} />
-                )}
-                {activeProgress && (
-                  <div className="im-map-pavilion-progress">
-                    <strong>
-                      {formatCommercialPercent(
-                        activeProgress.total > 0 ? activeProgress.soldPercent : null,
-                      )}
-                    </strong>
-                    <span>
-                      {activeProgress.total > 0
-                        ? `${activeProgress.sold} de ${activeProgress.total} lotes vendidos`
-                        : "Sem inventário comercial confirmado"}
-                    </span>
-                  </div>
                 )}
               </div>
-              {walkingAction(entity.id)}
-              {interiorPavilion && onOpenInterior && (
-                <button
-                  className="im-map-action im-map-action-primary im-map-interior-action"
-                  onClick={() => {
-                    if (editionId)
-                      saveParkReturn(
-                        {
-                          editionId,
-                          selectionId: entity.id,
-                          camera: walkingCameraPrivate.current
-                            ? undefined
-                            : handle()?.captureCamera?.(),
-                          view,
-                          orientationFree,
-                          search: parkSearch,
-                        },
-                        userId,
-                      );
-                    onOpenInterior(interiorPavilion);
-                  }}
-                >
-                  <ArrowRight size={18} /> Acesso Interno
-                </button>
-              )}
-              <button
-                className={`im-map-expand${selectedDeal ? " im-map-expand-sale" : ""}`}
-                aria-expanded={selection.expanded}
-                aria-label={
-                  selection.expanded
-                    ? "Recolher ficha"
-                    : selectedDeal
-                      ? "Ver venda"
-                      : "Mais detalhes"
-                }
-                onClick={() => dispatch({ type: "expand" })}
-              >
-                {selection.expanded ? <ChevronDown /> : <ChevronUp />}
-                <span>
-                  {selection.expanded
-                    ? "Recolher ficha"
-                    : selectedDeal
-                      ? "Ver venda"
-                      : "Mais detalhes"}
-                </span>
-              </button>
-              <div className="im-map-detail-body" inert={!selection.expanded && insets.bottom > 0}>
-                <div>
-                  {selectedDeal && <CommercialSaleFacts dealId={selectedDeal.id} />}
-                  {selectedDeal &&
-                    externalLot &&
-                    externalLot.grossCents == null &&
-                    externalLot.referenceCents != null && <LotPricing lot={externalLot} />}
-                  <dl>
-                    {entity.kind === "lot" && (
+              {externalLot ? (
+                <>
+                  <CommercialUnitSummary
+                    lot={externalLot}
+                    headingRef={unitTitle}
+                    inventory={lotsByGeometry}
+                    location={entity.location.replace(/^Área externa · /, "")}
+                    onSelect={(member) => {
+                      if (!member.geometryId) return;
+                      focusMember.current = true;
+                      select(member.geometryId);
+                      onChooseMember?.(member.id);
+                    }}
+                    onStart={close}
+                  >
+                    <p className="im-unit-source">{entity.source}</p>
+                    {note && <p>{note}</p>}
+                    {renderExternalReview?.(externalLot)}
+                  </CommercialUnitSummary>
+                  {walkingAction(entity.id)}
+                </>
+              ) : (
+                <>
+                  <div className="im-map-detail-summary">
+                    {summaryArea != null ? (
                       <>
-                        <dt>Situação comercial</dt>
-                        <dd className={`im-map-commercial-status ${status ? "is-confirmed" : ""}`}>
-                          {status
-                            ? (SPACE_STATUS[status]?.label ?? "Não confirmada")
-                            : "Não confirmada"}
-                        </dd>
+                        <strong>{area(summaryArea)}</strong>
+                        <span>
+                          {entity.kind === "pavilion"
+                            ? interiorPavilion === 13
+                              ? "Área total declarada na planta"
+                              : "Área total declarada do edifício"
+                            : "Área declarada na planta"}
+                        </span>
                       </>
+                    ) : (
+                      <span>Área não confirmada</span>
                     )}
-                    <dt>Referência</dt>
-                    <dd>{entity.source}</dd>
-                  </dl>
-                  {entity.notes && <p>{entity.notes}</p>}
-                  {externalLot && renderExternalReview?.(externalLot)}
-                  {entity.kind === "pavilion" && (
-                    <>
-                      {activeProgress && onOpenCommercialDashboard && (
-                        <button
-                          className="im-map-action"
-                          onClick={() => onOpenCommercialDashboard(activeProgress.key)}
-                        >
-                          <BarChart3 size={18} /> Ver na dashboard comercial
-                        </button>
-                      )}
-                      <button
-                        className={`im-map-action ${interiorPavilion ? "" : "im-map-action-primary"}`}
-                        onClick={() => {
-                          setInspectedId(entity.id);
-                        }}
-                      >
-                        <Box size={18} />
-                        Inspecionar sem cobertura
-                      </button>
-                      {!interiorPavilion && (
-                        <p>
-                          Casca arquitetônica com piso e acessos. Espaços internos ainda não
-                          cadastrados nesta base.
-                        </p>
-                      )}
-                    </>
+                    {entity.kind === "lot" && (
+                      <span>
+                        {status
+                          ? (SPACE_STATUS[status]?.label ?? "Situação não confirmada")
+                          : "Situação não confirmada"}
+                      </span>
+                    )}
+                    {activeProgress && (
+                      <div className="im-map-pavilion-progress">
+                        <strong>
+                          {formatCommercialPercent(
+                            activeProgress.total > 0 ? activeProgress.soldPercent : null,
+                          )}
+                        </strong>
+                        <span>{pavilionSalesCount(activeProgress, terms.map)}</span>
+                      </div>
+                    )}
+                  </div>
+                  {walkingAction(entity.id)}
+                  {interiorPavilion && onOpenInterior && (
+                    <button
+                      className="im-map-action im-map-action-primary im-map-interior-action"
+                      onClick={() => {
+                        if (editionId)
+                          saveParkReturn(
+                            {
+                              editionId,
+                              selectionId: entity.id,
+                              camera: walkingCameraPrivate.current
+                                ? undefined
+                                : handle()?.captureCamera?.(),
+                              view,
+                              orientationFree,
+                              search: parkSearch,
+                            },
+                            userId,
+                          );
+                        onOpenInterior(interiorPavilion);
+                      }}
+                    >
+                      <ArrowRight size={18} /> Acesso Interno
+                    </button>
                   )}
-                </div>
-              </div>
+                  <button
+                    className="im-map-expand"
+                    aria-expanded={selection.expanded}
+                    aria-label={selection.expanded ? "Recolher ficha" : "Mais detalhes"}
+                    onClick={() => dispatch({ type: "expand" })}
+                  >
+                    {selection.expanded ? <ChevronDown /> : <ChevronUp />}
+                    <span>{selection.expanded ? "Recolher ficha" : "Mais detalhes"}</span>
+                  </button>
+                  <div
+                    className="im-map-detail-body"
+                    inert={!selection.expanded && insets.bottom > 0}
+                  >
+                    <div>
+                      <dl>
+                        {entity.kind === "lot" && (
+                          <>
+                            <dt>Situação comercial</dt>
+                            <dd
+                              className={`im-map-commercial-status ${status ? "is-confirmed" : ""}`}
+                            >
+                              {status
+                                ? (SPACE_STATUS[status]?.label ?? "Não confirmada")
+                                : "Não confirmada"}
+                            </dd>
+                          </>
+                        )}
+                        <dt>Referência</dt>
+                        <dd>{entity.source}</dd>
+                      </dl>
+                      {note && <p>{note}</p>}
+                      {entity.kind === "pavilion" && (
+                        <>
+                          {activeProgress && onOpenCommercialDashboard && (
+                            <button
+                              className="im-map-action"
+                              onClick={() => onOpenCommercialDashboard(activeProgress.key)}
+                            >
+                              <BarChart3 size={18} /> Ver na dashboard comercial
+                            </button>
+                          )}
+                          <button
+                            className={`im-map-action ${interiorPavilion ? "" : "im-map-action-primary"}`}
+                            onClick={() => {
+                              setInspectedId(entity.id);
+                            }}
+                          >
+                            <Box size={18} />
+                            Inspecionar sem cobertura
+                          </button>
+                          {!interiorPavilion && (
+                            <p>
+                              Casca arquitetônica com piso e acessos. Espaços internos ainda não
+                              cadastrados nesta base.
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </aside>
         )}
         <span className="im-map-live" aria-live="polite">
-          {selection.id ? ENTITIES.find((e) => e.id === selection.id)?.label : ""}
+          {selection.id
+            ? externalLot
+              ? `${terms.unit(externalLot.segmentKey)} ${externalLot.code}`
+              : ENTITIES.find((e) => e.id === selection.id)?.label
+            : ""}
         </span>
       </div>
     </div>

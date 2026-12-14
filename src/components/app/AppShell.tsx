@@ -200,7 +200,13 @@ function SidebarBody({
         )}
         <NotificationsDialog
           trigger={
-            <Button type="button" variant="ghost" size="icon" aria-label="Notificações" className="hover:bg-sidebar-accent">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Notificações"
+              className="hover:bg-sidebar-accent"
+            >
               <Bell className="size-5" />
             </Button>
           }
@@ -465,8 +471,19 @@ function ShellHeader({
         >
           {edition ? (
             <>
-              <span className="font-semibold text-foreground">{edition.name}</span> ·{" "}
-              {fmtDate(edition.starts_on)} a {fmtDate(edition.ends_on)}
+              <span className="font-semibold text-foreground">{edition.name}</span>
+              <span
+                className={
+                  current.to === "/agenda" ||
+                  current.to === "/dashboard-comercial" ||
+                  current.to === "/mapa"
+                    ? "hidden sm:inline"
+                    : undefined
+                }
+              >
+                {" "}
+                · {fmtDate(edition.starts_on)} a {fmtDate(edition.ends_on)}
+              </span>
             </>
           ) : (
             "Nenhuma edição configurada"

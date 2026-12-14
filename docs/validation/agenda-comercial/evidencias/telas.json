@@ -1,0 +1,62 @@
+[
+  {
+    "view": "Lista · 25 por página",
+    "expected": 566,
+    "rendered": 566,
+    "discrepancies": 0
+  },
+  {
+    "view": "Matriz",
+    "expected": 8,
+    "rendered": 8,
+    "discrepancies": 0
+  },
+  {
+    "view": "Vendas · 12 por página",
+    "expected": 68,
+    "rendered": 68,
+    "discrepancies": 0
+  },
+  {
+    "view": "Planta P1",
+    "expected": 15,
+    "rendered": 15,
+    "discrepancies": 0
+  },
+  {
+    "view": "Planta P3",
+    "expected": 142,
+    "rendered": 142,
+    "discrepancies": 0
+  },
+  {
+    "view": "Planta P8",
+    "expected": 7,
+    "rendered": 7,
+    "discrepancies": 0
+  },
+  {
+    "view": "Planta P12",
+    "expected": 254,
+    "rendered": 254,
+    "discrepancies": 0
+  },
+  {
+    "view": "Planta P13",
+    "expected": 80,
+    "rendered": 80,
+    "discrepancies": 0
+  },
+  {
+    "view": "Mapa 2D · Área externa e Salão",
+    "expected": 68,
+    "rendered": 68,
+    "discrepancies": 0
+  },
+  {
+    "view": "Etiquetas externas",
+    "expected": 68,
+    "rendered": 68,
+    "discrepancies": 0
+  }
+]

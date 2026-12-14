@@ -138,8 +138,8 @@ export function SalePaymentFields({
       <details className="guided-disclosure">
         <summary>Condições de desconto e taxas</summary>
         <p>
-          Registre a condição acordada e a evidência. O valor da venda permanece o informado nos
-          lotes.
+          Registre a condição acordada e a evidência. O valor da venda permanece o informado nas
+          unidades.
         </p>
         <div className="guided-fields">
           <SaleField wide label="Condição de desconto">

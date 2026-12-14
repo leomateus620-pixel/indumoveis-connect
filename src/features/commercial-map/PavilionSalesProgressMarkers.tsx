@@ -1,8 +1,10 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef } from "react";
 import { formatCommercialPercent, type CommercialSegmentAggregate } from "@/lib/commercial";
+import { useUnitTerms } from "@/lib/use-unit-terms";
 import type { MapInsets, PavilionProjection, PavilionViewport } from "./types";
 import {
   PAVILION_MARKER,
+  pavilionSalesCount,
   placePavilionMarkers,
   stepPavilionMarkerScale,
 } from "./pavilionSalesProgress";
@@ -12,13 +14,6 @@ type PavilionProgress = CommercialSegmentAggregate & { pavilionNumber: number };
 export type PavilionMarkerLayerHandle = {
   project(projections: readonly PavilionProjection[], viewport: PavilionViewport): void;
 };
-
-function pavilionSalesDescription(segment: PavilionProgress) {
-  const label = `Pavilhão ${segment.pavilionNumber}`;
-  return segment.total > 0
-    ? `${label}: ${segment.sold} de ${segment.total} lotes vendidos (${formatCommercialPercent(segment.soldPercent)})`
-    : `${label}: sem inventário comercial confirmado`;
-}
 
 type MarkerMotion = {
   value: number;
@@ -36,6 +31,7 @@ type Props = {
 
 export const PavilionSalesProgressMarkers = forwardRef<PavilionMarkerLayerHandle, Props>(
   function PavilionSalesProgressMarkers({ segments, selectedPavilion, insets }, ref) {
+    const terms = useUnitTerms();
     const layer = useRef<HTMLDivElement>(null);
     const nodes = useRef(new Map<number, HTMLDivElement>());
     const motions = useRef(new Map<number, MarkerMotion>());
@@ -244,7 +240,10 @@ export const PavilionSalesProgressMarkers = forwardRef<PavilionMarkerLayerHandle
         {pavilions.length > 0 && (
           <ul className="im-map-live" aria-label="Progresso comercial dos pavilhões">
             {pavilions.map((segment) => (
-              <li key={segment.key}>{pavilionSalesDescription(segment)}</li>
+              <li key={segment.key}>
+                Pavilhão {segment.pavilionNumber} · {pavilionSalesCount(segment, terms.map)}
+                {segment.total > 0 && ` (${formatCommercialPercent(segment.soldPercent)})`}
+              </li>
             ))}
           </ul>
         )}

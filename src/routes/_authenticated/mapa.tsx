@@ -74,24 +74,14 @@ function MapSession({ userId, editionId }: { userId: string; editionId?: string 
   useLayoutEffect(() => {
     if (active) setLastPark(search);
   }, [active, search]);
-  // Carry the origin across reloads of an interior history entry without mounting the park.
-  const [originOnReload] = useState(() =>
-    typeof window !== "undefined" ? window.history.state?.parkOrigin : undefined,
-  );
+  // O Router guarda a origem na própria navegação. replaceState em um efeito
+  // emitia uma segunda transição e deixava a seleção uma posição atrás.
+  const origin = useRouterState({ select: (state) => state.location.state.parkOrigin });
   const returnSearch =
     lastPark ??
-    (originOnReload?.editionId === editionId && originOnReload?.userId === userId
-      ? originOnReload.search
+    (origin && origin.editionId === editionId && origin.userId === userId
+      ? origin.search
       : undefined);
-  const locationKey = useRouterState({ select: (state) => state.location.href });
-  useLayoutEffect(() => {
-    if (!active && returnSearch && editionId) {
-      window.history.replaceState(
-        { ...window.history.state, parkOrigin: { userId, editionId, search: returnSearch } },
-        "",
-      );
-    }
-  }, [active, returnSearch, userId, editionId, locationKey]);
   return (
     <ParkSessionContext.Provider value={{ userId, returnSearch }}>
       {(active || lastPark) && (

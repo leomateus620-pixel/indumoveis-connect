@@ -17,7 +17,9 @@ function InteriorPage() {
     <PavilionInteriorPage
       pavilionNumber={8}
       selectedCode={lote}
-      onSelect={(code) => void navigate({ to: ".", search: { lote: code } })}
+      onSelect={(code) =>
+        void navigate({ to: ".", state: true, resetScroll: false, search: { lote: code } })
+      }
     />
   );
 }

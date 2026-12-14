@@ -1,0 +1,112 @@
+{
+  "profile": "admin",
+  "database": "isolado",
+  "phase": [
+    "0006",
+    "0015"
+  ],
+  "samples": {
+    "overall": {
+      "beforeMs": [
+        940.1,
+        936.6,
+        1060.2,
+        956.1,
+        923.3,
+        912.3
+      ],
+      "afterMs": [
+        17.9,
+        19.1,
+        18.2,
+        18,
+        17.8,
+        16.9
+      ],
+      "p75Before": 956.1,
+      "p75After": 18.2
+    },
+    "p3": {
+      "beforeMs": [
+        477.5,
+        483.6,
+        487.1,
+        477.9,
+        480.4,
+        480.5
+      ],
+      "afterMs": [
+        7.8,
+        8.3,
+        8,
+        8,
+        7.7,
+        7.9
+      ],
+      "p75Before": 483.6,
+      "p75After": 8
+    }
+  },
+  "scopes": [
+    {
+      "key": "overall",
+      "lots": 566,
+      "sales": 68,
+      "changedFields": 0
+    },
+    {
+      "key": "p1",
+      "lots": 15,
+      "sales": 10,
+      "changedFields": 0
+    },
+    {
+      "key": "p3",
+      "lots": 142,
+      "sales": 14,
+      "changedFields": 0
+    },
+    {
+      "key": "p8",
+      "lots": 7,
+      "sales": 1,
+      "changedFields": 0
+    },
+    {
+      "key": "p12",
+      "lots": 254,
+      "sales": 17,
+      "changedFields": 0
+    },
+    {
+      "key": "p13",
+      "lots": 80,
+      "sales": 7,
+      "changedFields": 0
+    },
+    {
+      "key": "p14",
+      "lots": 0,
+      "sales": 0,
+      "changedFields": 0
+    },
+    {
+      "key": "external",
+      "lots": 52,
+      "sales": 17,
+      "changedFields": 0
+    },
+    {
+      "key": "automobile",
+      "lots": 16,
+      "sales": 2,
+      "changedFields": 0
+    }
+  ],
+  "snapshot": {
+    "id": "61fed037-8dce-4d2f-b535-afebb2559bdc",
+    "name": "Indumóveis 2027",
+    "at": "2026-12-13T23:16:53.196Z",
+    "snapshot": "3878:3878:"
+  }
+}
