@@ -15,7 +15,11 @@
   padding: var(--ox-pad);
   color: var(--ox-ink);
   background:
-    radial-gradient(60rem 26rem at 30% -6rem, color-mix(in oklab, var(--ox-plum) 14%, transparent), transparent 70%),
+    radial-gradient(
+      60rem 26rem at 30% -6rem,
+      color-mix(in oklab, var(--ox-plum) 14%, transparent),
+      transparent 70%
+    ),
     var(--ox-bg);
   container: ox / inline-size;
   display: flex;
@@ -157,7 +161,7 @@
 }
 .ox-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22.5rem;
+  grid-template-columns: minmax(0, 1fr) 20.5rem;
   gap: 0.9rem;
   flex: 1;
   min-height: 0;
@@ -170,6 +174,7 @@
   min-width: 0;
 }
 .ox-map {
+  align-self: start;
   display: flex;
   flex-direction: column;
   padding: 0.7rem;
@@ -219,10 +224,15 @@
   position: relative;
   flex: 1;
   min-height: clamp(20rem, 58dvh, 44rem);
+  max-height: min(46rem, 80dvh);
   border-radius: 0.7rem;
   overflow: hidden;
   background:
-    radial-gradient(40rem 24rem at 50% 45%, color-mix(in oklab, var(--ox-plum) 12%, transparent), transparent 70%),
+    radial-gradient(
+      40rem 24rem at 50% 45%,
+      color-mix(in oklab, var(--ox-plum) 12%, transparent),
+      transparent 70%
+    ),
     oklch(0.14 0.016 345);
 }
 .ox-map-svg {
@@ -239,17 +249,17 @@
   vector-effect: non-scaling-stroke;
 }
 .ox-states {
-  stroke: color-mix(in oklab, var(--ox-ink) 13%, transparent);
+  stroke: color-mix(in oklab, var(--ox-ink) 20%, transparent);
   stroke-width: 1;
 }
 .ox-dots {
-  stroke: color-mix(in oklab, var(--ox-ink) 30%, transparent);
-  stroke-width: 1.7;
+  stroke: color-mix(in oklab, var(--ox-ink) 40%, transparent);
+  stroke-width: 2;
   stroke-linecap: round;
 }
 .ox-dots-fine {
-  stroke: color-mix(in oklab, var(--ox-ink) 20%, transparent);
-  stroke-width: 1.5;
+  stroke: color-mix(in oklab, var(--ox-ink) 30%, transparent);
+  stroke-width: 1.8;
 }
 .ox-link {
   stroke: color-mix(in oklab, var(--ox-plum) 70%, transparent);
@@ -266,7 +276,9 @@
   stroke-width: 1.8;
   stroke-linejoin: round;
   stroke-linecap: round;
-  transition: stroke 0.2s, stroke-width 0.2s;
+  transition:
+    stroke 0.2s,
+    stroke-width 0.2s;
 }
 .ox-road[data-dim] {
   stroke: color-mix(in oklab, var(--ox-amber) 26%, transparent);
@@ -444,6 +456,7 @@
   font-weight: 600;
 }
 .ox-panel {
+  align-self: start;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -814,7 +827,7 @@
     transform: rotate(360deg);
   }
 }
-@container ox (max-width: 62rem) {
+@container ox (max-width: 56rem) {
   .ox-body {
     grid-template-columns: minmax(0, 1fr);
   }

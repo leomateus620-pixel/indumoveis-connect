@@ -106,7 +106,8 @@ export async function originRoutes(
         provider_version: ROUTE_PROVIDER_VERSION,
       })),
     );
-    if (saveError) console.error("Origem dos expositores: cache de rotas não gravado", saveError.code);
+    if (saveError)
+      console.error("Origem dos expositores: cache de rotas não gravado", saveError.code);
   }
   return {
     ...result,

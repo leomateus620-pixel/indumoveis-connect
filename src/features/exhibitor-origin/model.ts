@@ -241,7 +241,8 @@ export function geodesicKm(a: { lat: number; lon: number }, b: { lat: number; lo
   const dLat = (b.lat - a.lat) * RAD;
   const dLon = (b.lon - a.lon) * RAD;
   const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 /** Projeção de Mercator em graus: x = longitude, y cresce para o sul. */
@@ -310,7 +311,10 @@ export type OriginOverview = {
 export function buildOverview(payload: OriginPayload, signedOnly: boolean): OriginOverview {
   const all = registeredSales(payload.sales);
   const sales = signedOnly ? all.filter((sale) => sale.signed) : all;
-  const byCity = new Map<string, { place: Municipality; sales: number; signed: number; cnpjs: Set<string> }>();
+  const byCity = new Map<
+    string,
+    { place: Municipality; sales: number; signed: number; cnpjs: Set<string> }
+  >();
   const queue = new Map<OriginStatus, number>();
   const unique = new Set<string>();
   let resolved = 0;
@@ -471,19 +475,40 @@ export function companiesReturnSearch(search: OriginSearch) {
   ) as Pick<OriginSearch, "edition" | "q" | "area" | "unit" | "contract" | "expanded">;
 }
 const SCROLL_KEY = "empresas:rolagem";
+const ARMED_KEY = "empresas:rolagem:voltar";
+/** Guarda a posição da lista ao abrir o mapa. */
 export function rememberCompaniesScroll(y: number) {
   try {
+    sessionStorage.removeItem(ARMED_KEY);
     sessionStorage.setItem(SCROLL_KEY, String(Math.max(0, Math.round(y))));
   } catch {
     /* armazenamento indisponível: volta ao topo */
   }
 }
-export function takeCompaniesScroll(): number | null {
+/** Só o botão de voltar do mapa libera a restauração; outros caminhos abrem a lista no topo. */
+export function armCompaniesScroll() {
+  try {
+    sessionStorage.setItem(ARMED_KEY, "1");
+  } catch {
+    /* sem armazenamento */
+  }
+}
+/** Lê sem apagar: o efeito pode rodar duas vezes antes de aplicar a rolagem. */
+export function peekCompaniesScroll(): number | null {
   try {
     const value = sessionStorage.getItem(SCROLL_KEY);
-    sessionStorage.removeItem(SCROLL_KEY);
-    return value && Number(value) > 0 ? Number(value) : null;
+    return sessionStorage.getItem(ARMED_KEY) && value && Number(value) > 0 ? Number(value) : null;
   } catch {
     return null;
   }
+}
+export function takeCompaniesScroll(): number | null {
+  const value = peekCompaniesScroll();
+  try {
+    sessionStorage.removeItem(SCROLL_KEY);
+    sessionStorage.removeItem(ARMED_KEY);
+  } catch {
+    /* sem armazenamento */
+  }
+  return value;
 }

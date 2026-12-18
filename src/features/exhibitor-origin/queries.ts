@@ -35,7 +35,11 @@ export function useOriginCompanies(
   });
 }
 
-export function useOriginRoutes(editionId: string | undefined, signedOnly: boolean, enabled: boolean) {
+export function useOriginRoutes(
+  editionId: string | undefined,
+  signedOnly: boolean,
+  enabled: boolean,
+) {
   const load = useServerFn(getOriginRoutes);
   return useQuery({
     queryKey: ["origem-expositores", "rotas", editionId, signedOnly],

@@ -38,8 +38,18 @@ export function ParkArrival() {
               points={way.points.map((point) => point.join(",")).join(" ")}
             />
           ))}
-        <circle className="ox-arrival-halo" cx={drawing.gate[0]} cy={drawing.gate[1]} r={(x1 - x0) * 0.035} />
-        <circle className="ox-arrival-gate" cx={drawing.gate[0]} cy={drawing.gate[1]} r={(x1 - x0) * 0.014} />
+        <circle
+          className="ox-arrival-halo"
+          cx={drawing.gate[0]}
+          cy={drawing.gate[1]}
+          r={(x1 - x0) * 0.035}
+        />
+        <circle
+          className="ox-arrival-gate"
+          cx={drawing.gate[0]}
+          cy={drawing.gate[1]}
+          r={(x1 - x0) * 0.014}
+        />
       </svg>
       <figcaption>
         <strong>Chegada ao parque</strong> · {PARK_ACCESS.label}, destino das rotas rodoviárias.

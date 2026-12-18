@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { BR_DOTS, STATE_OUTLINES, SUL_DOTS, type DotGrid } from "./basemap";
+import { BR_DOTS, LOCAL_DOTS, STATE_OUTLINES, SUL_DOTS, type DotGrid } from "./basemap";
 import { clusterPoints, markerRadius, project, type OriginPoint } from "./model";
 import type { OriginRoute } from "./routes";
 
@@ -58,9 +58,17 @@ function originBounds(points: OriginPoint[]): Bounds {
   if (!points.length) return SUL;
   const lons = points.map((point) => point.lon);
   const lats = points.map((point) => point.lat);
-  const span = Math.max(Math.max(...lons) - Math.min(...lons), Math.max(...lats) - Math.min(...lats));
+  const span = Math.max(
+    Math.max(...lons) - Math.min(...lons),
+    Math.max(...lats) - Math.min(...lats),
+  );
   const pad = Math.max(0.35, span * 0.16);
-  return [Math.min(...lons) - pad, Math.min(...lats) - pad, Math.max(...lons) + pad, Math.max(...lats) + pad];
+  return [
+    Math.min(...lons) - pad,
+    Math.min(...lats) - pad,
+    Math.max(...lons) + pad,
+    Math.max(...lats) + pad,
+  ];
 }
 const SCALE_STEPS = [5, 10, 20, 50, 100, 200, 500, 1000, 2000];
 
@@ -136,7 +144,10 @@ export function OriginMap({
       if (!w || !h) return;
       const [x0, y1] = project(bounds[0], bounds[1]);
       const [x1, y0] = project(bounds[2], bounds[3]);
-      go({ k: Math.min(w / (x1 - x0), h / (y1 - y0)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }, animate);
+      go(
+        { k: Math.min(w / (x1 - x0), h / (y1 - y0)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 },
+        animate,
+      );
     },
     [go],
   );
@@ -204,7 +215,11 @@ export function OriginMap({
       const before = Math.hypot(previous.x - other.x, previous.y - other.y);
       const after = Math.hypot(next.x - other.x, next.y - other.y);
       if (before > 0)
-        zoomAt(after / before, (next.x + other.x) / 2 - rect.left, (next.y + other.y) / 2 - rect.top);
+        zoomAt(
+          after / before,
+          (next.x + other.x) / 2 - rect.left,
+          (next.y + other.y) / 2 - rect.top,
+        );
       return;
     }
     const current = viewRef.current;
@@ -241,6 +256,7 @@ export function OriginMap({
     () => ({
       br: dotsPath(BR_DOTS),
       sul: dotsPath(SUL_DOTS),
+      local: dotsPath(LOCAL_DOTS),
       states: STATE_OUTLINES.map(({ ring }) => {
         const line: [number, number][] = [];
         for (let i = 0; i < ring.length; i += 2)
@@ -273,10 +289,15 @@ export function OriginMap({
   };
   const byId = new Map(points.map((point) => [point.ibge, point]));
   const clusters = clusterPoints(
-    points.map((point) => ({ id: point.ibge, weight: point.sales, ...toScreen(point.lon, point.lat) })),
+    points.map((point) => ({
+      id: point.ibge,
+      weight: point.sales,
+      ...toScreen(point.lon, point.lat),
+    })),
     34,
   ).filter(
-    (cluster) => cluster.x > -40 && cluster.y > -40 && cluster.x < size.w + 40 && cluster.y < size.h + 40,
+    (cluster) =>
+      cluster.x > -40 && cluster.y > -40 && cluster.x < size.w + 40 && cluster.y < size.h + 40,
   );
   const activate = (members: string[], anchor: string) => {
     if (members.length > 1 && view.k < K_MAX * 0.9) {
@@ -310,6 +331,7 @@ export function OriginMap({
           <path className="ox-states" d={paths.states} />
           <path className="ox-dots" d={paths.br} />
           {view.k >= 28 && <path className="ox-dots ox-dots-fine" d={paths.sul} />}
+          {view.k >= 110 && <path className="ox-dots ox-dots-fine" d={paths.local} />}
           {layers.conexoes &&
             links.map((link) => (
               <path
@@ -378,10 +400,18 @@ export function OriginMap({
         </button>
       </div>
       <div className="ox-map-zoom" role="group" aria-label="Zoom do mapa">
-        <button type="button" aria-label="Aproximar" onClick={() => zoomAt(1.5, undefined, undefined, true)}>
+        <button
+          type="button"
+          aria-label="Aproximar"
+          onClick={() => zoomAt(1.5, undefined, undefined, true)}
+        >
           <Plus aria-hidden />
         </button>
-        <button type="button" aria-label="Afastar" onClick={() => zoomAt(1 / 1.5, undefined, undefined, true)}>
+        <button
+          type="button"
+          aria-label="Afastar"
+          onClick={() => zoomAt(1 / 1.5, undefined, undefined, true)}
+        >
           <Minus aria-hidden />
         </button>
       </div>

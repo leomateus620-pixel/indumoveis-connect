@@ -14,6 +14,7 @@ import {
 import { useCan, useCompanyEditions } from "@/lib/api";
 import { editionLabel } from "@/lib/company-exhibitors";
 import {
+  armCompaniesScroll,
   companiesReturnSearch,
   formatCnpj,
   ORIGIN_STATUS_LABEL,
@@ -69,7 +70,11 @@ export function OriginPage({
   );
   const routes = routesQuery.data?.routes ?? [];
   const selected = overview?.points.find((point) => point.ibge === search.m);
-  const target = selected ? { ibge: selected.ibge } : search.fila ? ({ queue: true } as const) : null;
+  const target = selected
+    ? { ibge: selected.ibge }
+    : search.fila
+      ? ({ queue: true } as const)
+      : null;
   const listQuery = useOriginCompanies(allowed ? edition?.id : undefined, signedOnly, target);
 
   const [sheet, setSheet] = useState(false);
@@ -96,7 +101,7 @@ export function OriginPage({
   return (
     <div className="ox" data-sheet={sheet || undefined}>
       <header className="ox-head">
-        <Link to="/empresas" search={back} className="ox-back">
+        <Link to="/empresas" search={back} className="ox-back" onClick={armCompaniesScroll}>
           <ArrowLeft aria-hidden /> Empresas
         </Link>
         <div className="ox-title">
@@ -157,7 +162,11 @@ export function OriginPage({
           <div>
             <strong>Não foi possível carregar a origem dos expositores.</strong>
             <p>{overviewQuery.error instanceof Error ? overviewQuery.error.message : ""}</p>
-            <button type="button" className="ox-button" onClick={() => void overviewQuery.refetch()}>
+            <button
+              type="button"
+              className="ox-button"
+              onClick={() => void overviewQuery.refetch()}
+            >
               Tentar novamente
             </button>
           </div>
@@ -288,7 +297,9 @@ function Summary({ overview }: { overview: OriginOverview }) {
     );
   return (
     <p className="ox-summary" role="status">
-      <strong className="tnum">{plural(overview.registered, "venda registrada", "vendas registradas")}</strong>
+      <strong className="tnum">
+        {plural(overview.registered, "venda registrada", "vendas registradas")}
+      </strong>
       {" · "}
       <span className="tnum">{overview.draft}</span> em elaboração
       {overview.edition.historical || overview.draft ? " (importação histórica)" : ""}
@@ -406,7 +417,8 @@ function LayerNotes({
             <>
               {plural(ok, "trajeto estimado", "trajetos estimados")} da sede municipal ao acesso do
               parque
-              {none > 0 && ` · ${plural(none, "município sem rota calculada", "municípios sem rota calculada")}`}
+              {none > 0 &&
+                ` · ${plural(none, "município sem rota calculada", "municípios sem rota calculada")}`}
               {failed && (
                 <>
                   {" · parte indisponível "}
@@ -436,7 +448,9 @@ function Ranking({
   onQueue: () => void;
 }) {
   const [term, setTerm] = useState("");
-  const rows = overview.points.filter((point) => fold(`${point.name} ${point.state}`).includes(fold(term.trim())));
+  const rows = overview.points.filter((point) =>
+    fold(`${point.name} ${point.state}`).includes(fold(term.trim())),
+  );
   const max = Math.max(1, ...overview.points.map((point) => point.sales));
   return (
     <>
@@ -459,13 +473,19 @@ function Ranking({
         </p>
       ) : !rows.length ? (
         <p className="ox-empty">
-          {overview.points.length ? "Nenhum município encontrado." : "Nenhuma origem confirmada ainda."}
+          {overview.points.length
+            ? "Nenhum município encontrado."
+            : "Nenhuma origem confirmada ainda."}
         </p>
       ) : (
         <ol className="ox-rank">
           {rows.map((point) => (
             <li key={point.ibge}>
-              <button type="button" onClick={() => onSelect(point.ibge)} data-host={point.isHost || undefined}>
+              <button
+                type="button"
+                onClick={() => onSelect(point.ibge)}
+                data-host={point.isHost || undefined}
+              >
                 <span className="ox-rank-pos tnum">{overview.points.indexOf(point) + 1}</span>
                 <span className="ox-rank-name">
                   {point.name}
@@ -620,7 +640,12 @@ function PanelHead({
         </h2>
         <p>{subtitle}</p>
       </div>
-      <button type="button" className="ox-close" aria-label="Fechar e voltar ao ranking" onClick={onClose}>
+      <button
+        type="button"
+        className="ox-close"
+        aria-label="Fechar e voltar ao ranking"
+        onClick={onClose}
+      >
         <X aria-hidden />
       </button>
     </div>
@@ -657,7 +682,12 @@ function CompanyList({
       {rows.map((row) => (
         <li key={row.dealId}>
           <div className="ox-company-main">
-            <Link to="/empresas/$id" params={{ id: row.companyId }} search={back} className="ox-company-name">
+            <Link
+              to="/empresas/$id"
+              params={{ id: row.companyId }}
+              search={back}
+              className="ox-company-name"
+            >
               {row.tradeName}
             </Link>
             {queue && (
@@ -687,7 +717,9 @@ function CompanyList({
             <p className="ox-company-candidate">
               Candidato:{" "}
               <span className="tnum">
-                {row.candidate.cnpj ? formatCnpj(row.candidate.cnpj) : "CNPJ visível só para quem edita Empresas"}
+                {row.candidate.cnpj
+                  ? formatCnpj(row.candidate.cnpj)
+                  : "CNPJ visível só para quem edita Empresas"}
               </span>{" "}
               · {row.candidate.city}
               {row.candidate.conflict && <b> · conflito com outro cadastro</b>}

@@ -17,7 +17,7 @@ import { ReuseCompanyDialog } from "@/components/app/companies/ReuseCompanyDialo
 import { matchesCompanySearch, validateCompanySearch } from "@/lib/company-exhibitors";
 import { isOutdoorSegment, isSegmentKey } from "@/lib/terminology";
 import { UnitTermsScope, useEditionUnitTerms } from "@/lib/use-unit-terms";
-import { takeCompaniesScroll } from "@/features/exhibitor-origin/model";
+import { peekCompaniesScroll, takeCompaniesScroll } from "@/features/exhibitor-origin/model";
 
 export const Route = createFileRoute("/_authenticated/_app/empresas/")({
   validateSearch: validateCompanySearch,
@@ -53,7 +53,9 @@ function EmpresasPage() {
   );
   const contractStatuses = useMemo(
     () =>
-      [...new Set((totalsQuery.data ?? []).map((row) => row.contract_status).filter(Boolean))] as string[],
+      [
+        ...new Set((totalsQuery.data ?? []).map((row) => row.contract_status).filter(Boolean)),
+      ] as string[],
     [totalsQuery.data],
   );
   useEffect(() => {
@@ -79,8 +81,7 @@ function EmpresasPage() {
           (!search.area || company.area_labels?.includes(search.area)) &&
           (!search.unit ||
             (totalsById.get(company.id)?.segment_keys ?? []).some(
-              (key) =>
-                isSegmentKey(key) && isOutdoorSegment(key) === (search.unit === "lote"),
+              (key) => isSegmentKey(key) && isOutdoorSegment(key) === (search.unit === "lote"),
             )) &&
           (!search.contract ||
             (search.contract === "sem"
@@ -93,10 +94,12 @@ function EmpresasPage() {
   const hasRows = rows.length > 0;
   useEffect(() => {
     if (!hasRows) return;
-    const y = takeCompaniesScroll();
-    if (y == null) return;
+    if (peekCompaniesScroll() == null) return;
     const frame = requestAnimationFrame(() =>
-      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })),
+      requestAnimationFrame(() => {
+        const y = takeCompaniesScroll();
+        if (y != null) window.scrollTo({ top: y, behavior: "auto" });
+      }),
     );
     return () => cancelAnimationFrame(frame);
   }, [hasRows]);

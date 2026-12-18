@@ -17,7 +17,14 @@ export const getOriginOverview = createServerFn({ method: "POST" })
 export const getOriginCompanies = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    scope.extend({ ibge: z.string().regex(/^\d{7}$/).optional() }).parse(d),
+    scope
+      .extend({
+        ibge: z
+          .string()
+          .regex(/^\d{7}$/)
+          .optional(),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { originCompanies } = await import("./exhibitor-origin.server");
