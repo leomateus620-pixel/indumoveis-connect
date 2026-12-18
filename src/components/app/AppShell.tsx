@@ -1,6 +1,6 @@
 import { NotificationsDialog } from "./NotificationsPanel";
 import { Link, Outlet, useMatches, useRouterState } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronRight,
   LogOut,
@@ -31,6 +31,7 @@ import { NavigationProgress } from "./NavigationProgress";
 import { useSignOut } from "./session";
 import { readCompactPreference, writeCompactPreference } from "./sidebar-preference";
 import { AppHeaderProvider, useAppHeaderSlot } from "./AppHeaderContext";
+import { AppMenuContext } from "./AppMenuContext";
 import logoLight from "@/assets/logo-light.png.asset.json";
 import markLight from "@/assets/mark-light.png.asset.json";
 
@@ -314,9 +315,17 @@ function AuthorizedWorkspace({
 }) {
   const [compact, setCompact] = useState(readCompactPreference);
   const [open, setOpen] = useState(false);
+  const menuOpener = useRef<HTMLElement | null>(null);
   const { data: edition } = useEdition();
   const pending = useRouterState({ select: (s) => s.status === "pending" });
   const closeSheet = useCallback(() => setOpen(false), []);
+  const openSheet = useCallback(() => {
+    menuOpener.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+  }, []);
+  const path = useMatches({ select: (matches) => matches[matches.length - 1]?.pathname ?? "" });
+  const dashboard = path.replace(/\/$/, "") === "/dashboard";
   useIdlePrewarm(current.to !== "/dashboard-comercial" && !!me.perms.mapa?.read);
 
   const toggle = useCallback(() => {
@@ -327,49 +336,66 @@ function AuthorizedWorkspace({
   }, []);
 
   return (
-    <div className="internal-app flex min-h-dvh w-full bg-workspace">
-      <SkipLink />
-      <NavigationProgress />
-      <aside
-        className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 transition-[width] motion-reduce:transition-none md:block",
-          compact ? "w-[4.5rem]" : "w-64",
-        )}
+    <AppMenuContext.Provider value={openSheet}>
+      <div
+        className="internal-app flex min-h-dvh w-full bg-workspace"
+        data-dashboard={dashboard || undefined}
       >
-        <SidebarBody compact={compact} me={me} onSignOut={onSignOut} />
-      </aside>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          side="left"
-          className="w-[min(19rem,88vw)] overflow-y-auto border-none p-0 motion-reduce:animate-none motion-reduce:transition-none"
+        <SkipLink />
+        <NavigationProgress />
+        <aside
+          className={cn(
+            "sticky top-0 hidden h-dvh shrink-0 transition-[width] motion-reduce:transition-none md:block",
+            compact ? "w-[4.5rem]" : "w-64",
+          )}
         >
-          <SheetTitle className="sr-only">Navegação</SheetTitle>
-          <SidebarBody compact={false} me={me} onNavigate={closeSheet} onSignOut={onSignOut} />
-        </SheetContent>
-      </Sheet>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <ShellHeader
-          current={current}
-          compact={compact}
-          edition={edition}
-          onOpenMenu={() => setOpen(true)}
-          onToggleMenu={toggle}
-        />
-        <main
-          id="conteudo"
-          tabIndex={-1}
-          className="relative min-w-0 flex-1 outline-none"
-          aria-busy={pending || undefined}
-        >
-          <div
-            key={current.to}
-            className={children ? undefined : cn("route-enter", pending && "route-pending")}
+          <SidebarBody compact={compact} me={me} onSignOut={onSignOut} />
+        </aside>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            side="left"
+            onCloseAutoFocus={
+              dashboard
+                ? (event) => {
+                    if (menuOpener.current?.isConnected) {
+                      event.preventDefault();
+                      menuOpener.current.focus();
+                    }
+                  }
+                : undefined
+            }
+            className="w-[min(19rem,88vw)] overflow-y-auto border-none p-0 motion-reduce:animate-none motion-reduce:transition-none"
           >
-            {children ?? <Outlet />}
-          </div>
-        </main>
+            <SheetTitle className="sr-only">Navegação</SheetTitle>
+            <SidebarBody compact={false} me={me} onNavigate={closeSheet} onSignOut={onSignOut} />
+          </SheetContent>
+        </Sheet>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {!dashboard && (
+            <ShellHeader
+              current={current}
+              compact={compact}
+              edition={edition}
+              onOpenMenu={openSheet}
+              onToggleMenu={toggle}
+            />
+          )}
+          <main
+            id="conteudo"
+            tabIndex={-1}
+            className="relative min-w-0 flex-1 outline-none"
+            aria-busy={pending || undefined}
+          >
+            <div
+              key={current.to}
+              className={children ? undefined : cn("route-enter", pending && "route-pending")}
+            >
+              {children ?? <Outlet />}
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </AppMenuContext.Provider>
   );
 }
 

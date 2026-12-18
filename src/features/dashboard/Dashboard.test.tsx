@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommercialAggregate } from "@/lib/commercial";
 import { Dashboard } from "./Dashboard";
+import { AppMenuContext } from "@/components/app/AppMenuContext";
 
 const api = vi.hoisted(() => ({
   useMe: vi.fn(),
@@ -137,6 +138,41 @@ const text = () => (document.body.textContent ?? "").replace(/\u00a0/g, " ");
 
 describe("Dashboard principal", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("abre a mesma gaveta do shell pelo cabeçalho da Dashboard", () => {
+    stub(["admin"], ["mapa", "comercial", "agenda"]);
+    const openMenu = vi.fn();
+    render(
+      <AppMenuContext.Provider value={openMenu}>
+        <Dashboard />
+      </AppMenuContext.Provider>,
+    );
+    const menu = screen.getByRole("button", { name: "Abrir menu" });
+    expect(menu.closest("header")).toContainElement(screen.getByRole("heading", { level: 1 }));
+    expect(menu).toHaveClass("md:hidden");
+    fireEvent.click(menu);
+    expect(openMenu).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["loading", "error", "empty"])("preserva o acesso ao menu no estado %s", (state) => {
+    stub(["admin"], ["mapa", "comercial"]);
+    if (state === "loading") api.useEdition.mockReturnValue({ isPending: true });
+    if (state === "error")
+      api.useEdition.mockReturnValue({
+        isError: true,
+        error: new Error("Falha"),
+        refetch: vi.fn(),
+      });
+    if (state === "empty") api.useEdition.mockReturnValue({ data: null });
+    const openMenu = vi.fn();
+    render(
+      <AppMenuContext.Provider value={openMenu}>
+        <Dashboard />
+      </AppMenuContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(openMenu).toHaveBeenCalledTimes(1);
+  });
 
   it("mostra os números da Dashboard Comercial com os rótulos corrigidos", () => {
     stub(["admin"], ["mapa", "comercial", "financeiro", "contratos", "agenda", "vistorias"]);

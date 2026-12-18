@@ -7,6 +7,7 @@ import {
   CircleCheck,
   CircleDollarSign,
   Grid2x2,
+  Menu,
   Ruler,
   TriangleAlert,
 } from "lucide-react";
@@ -30,6 +31,7 @@ import type { CommercialDetails } from "@/lib/commercial";
 import { countdownAt, formatOpeningShort, resolveOpening } from "@/lib/countdown";
 import { area, brl, errMsg, fmtDate } from "@/lib/format";
 import { useUnitTerms } from "@/lib/use-unit-terms";
+import { useOpenAppMenu } from "@/components/app/AppMenuContext";
 import {
   agendaDigest,
   agendaRows,
@@ -52,10 +54,33 @@ import { ExecutivePanel, FinanceStrip, SegmentBars, type AgendaPanel } from "./P
 import { agendaLink, commercialLink, Kpi, mapLink, MoneyCount } from "./parts";
 import "./dashboard.css";
 
-function Shell({ children }: { children: ReactNode }) {
+function DashboardMenuButton() {
+  const openMenu = useOpenAppMenu();
+  if (!openMenu) return null;
+  return (
+    <button type="button" className="dx-menu md:hidden" aria-label="Abrir menu" onClick={openMenu}>
+      <Menu size={22} aria-hidden="true" />
+    </button>
+  );
+}
+
+function Shell({
+  children,
+  menuInHeader = false,
+}: {
+  children: ReactNode;
+  menuInHeader?: boolean;
+}) {
   return (
     <div className="dx">
-      <div className="dx-frame">{children}</div>
+      <div className="dx-frame">
+        {!menuInHeader && (
+          <div className="dx-menu-fallback md:hidden">
+            <DashboardMenuButton />
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }
@@ -355,11 +380,14 @@ function Board({
   };
 
   return (
-    <Shell>
+    <Shell menuInHeader>
       <header className="dx-row dx-head">
         <div className="dx-head-title">
           <p className="dx-eyebrow">Visão geral da edição</p>
-          <h1>{edition.name.toLocaleUpperCase("pt-BR")}</h1>
+          <div className="dx-title-menu">
+            <h1>{edition.name.toLocaleUpperCase("pt-BR")}</h1>
+            <DashboardMenuButton />
+          </div>
           {edition.starts_on && (
             <p className="dx-dates tnum">
               {fmtDate(edition.starts_on)}
