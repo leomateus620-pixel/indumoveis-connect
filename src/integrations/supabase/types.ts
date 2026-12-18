@@ -1325,6 +1325,138 @@ export type Database = {
           },
         ]
       }
+      company_origin_links: {
+        Row: {
+          cnpj: string
+          company_id: string
+          conflict_company_id: string | null
+          created_at: string
+          created_by: string | null
+          deal_id: string
+          edition_id: string
+          ibge_code: string
+          id: string
+          note: string | null
+          rfb_city: string
+          rfb_legal_name: string | null
+          rfb_state: string
+          source_version: string
+          status: string
+          superseded_at: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          cnpj: string
+          company_id: string
+          conflict_company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deal_id: string
+          edition_id: string
+          ibge_code: string
+          id?: string
+          note?: string | null
+          rfb_city: string
+          rfb_legal_name?: string | null
+          rfb_state: string
+          source_version: string
+          status: string
+          superseded_at?: string | null
+          version?: number
+        }
+        Update: {
+          cnpj?: string
+          company_id?: string
+          conflict_company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deal_id?: string
+          edition_id?: string
+          ibge_code?: string
+          id?: string
+          note?: string | null
+          rfb_city?: string
+          rfb_legal_name?: string | null
+          rfb_state?: string
+          source_version?: string
+          status?: string
+          superseded_at?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_origin_links_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_exhibitors_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_conflict_company_id_fkey"
+            columns: ["conflict_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_conflict_company_id_fkey"
+            columns: ["conflict_company_id"]
+            isOneToOne: false
+            referencedRelation: "company_exhibitors_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_lot_facts_v"
+            referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_sale_records_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "space_commercial_state_v"
+            referencedColumns: ["active_deal_id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_origin_links_ibge_code_fkey"
+            columns: ["ibge_code"]
+            isOneToOne: false
+            referencedRelation: "ibge_municipalities"
+            referencedColumns: ["ibge_code"]
+          },
+        ]
+      }
       company_participation_occupations: {
         Row: {
           area_label: string
@@ -2924,6 +3056,37 @@ export type Database = {
           },
         ]
       }
+      ibge_municipalities: {
+        Row: {
+          ibge_code: string
+          lat: number
+          lon: number
+          name: string
+          name_key: string
+          source_version: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          ibge_code: string
+          lat: number
+          lon: number
+          name: string
+          name_key: string
+          source_version?: string
+          state: string
+        }
+        Update: {
+          ibge_code?: string
+          lat?: number
+          lon?: number
+          name?: string
+          name_key?: string
+          source_version?: string
+          state?: string
+        }
+        Relationships: []
+      }
       inspection_items: {
         Row: {
           condition: string
@@ -3206,6 +3369,54 @@ export type Database = {
           target_profile_id?: string | null
         }
         Relationships: []
+      }
+      origin_route_cache: {
+        Row: {
+          destination: string
+          distance_m: number | null
+          duration_s: number | null
+          expires_at: string
+          fetched_at: string
+          geometry: Json | null
+          ibge_code: string
+          provider: string
+          provider_version: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          destination: string
+          distance_m?: number | null
+          duration_s?: number | null
+          expires_at: string
+          fetched_at?: string
+          geometry?: Json | null
+          ibge_code: string
+          provider: string
+          provider_version: string
+          status: string
+        }
+        Update: {
+          destination?: string
+          distance_m?: number | null
+          duration_s?: number | null
+          expires_at?: string
+          fetched_at?: string
+          geometry?: Json | null
+          ibge_code?: string
+          provider?: string
+          provider_version?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "origin_route_cache_ibge_code_fkey"
+            columns: ["ibge_code"]
+            isOneToOne: false
+            referencedRelation: "ibge_municipalities"
+            referencedColumns: ["ibge_code"]
+          },
+        ]
       }
       pavilion_architecture_elements: {
         Row: {
@@ -4301,6 +4512,10 @@ export type Database = {
         Args: { p_contract_id: string }
         Returns: Json
       }
+      get_exhibitor_origin_sales: {
+        Args: { p_edition_id: string }
+        Returns: Json
+      }
       get_guided_sale: { Args: { p_deal_id: string }; Returns: Json }
       get_guided_sale_core: { Args: { p_deal_id: string }; Returns: Json }
       get_historical_sale_pending: {
@@ -4403,6 +4618,12 @@ export type Database = {
         Returns: undefined
       }
       normalize_party_name: { Args: { p: string }; Returns: string }
+      origin_city_key: { Args: { p_name: string }; Returns: string }
+      origin_document_fact: { Args: { p_raw: string }; Returns: Json }
+      origin_municipality_fact: {
+        Args: { p_city: string; p_ibge: string; p_state: string }
+        Returns: Json
+      }
       pavilion_valid_path: { Args: { p: string }; Returns: boolean }
       pavilion_valid_point: { Args: { p: Json }; Returns: boolean }
       pavilion_valid_polygon: { Args: { p: Json }; Returns: boolean }
@@ -4438,6 +4659,21 @@ export type Database = {
           p_mixed_treatment: string
         }
         Returns: number
+      }
+      record_exhibitor_origin: {
+        Args: {
+          p_city: string
+          p_cnpj: string
+          p_company_id: string
+          p_deal_id: string
+          p_ibge: string
+          p_legal_name: string
+          p_note?: string
+          p_source_version?: string
+          p_state: string
+          p_status: string
+        }
+        Returns: string
       }
       refresh_contract_from_deal: {
         Args: { p_contract_id: string; p_expected_version: number }

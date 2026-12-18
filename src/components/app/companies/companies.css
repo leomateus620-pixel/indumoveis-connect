@@ -29,6 +29,38 @@
 .companies-header-clear {
   min-height: 2.65rem;
 }
+.companies-header-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--surface-subtle);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.companies-header-origin:hover {
+  background: var(--accent);
+}
+.companies-header-origin:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.companies-header-origin-short {
+  display: none;
+}
+@media (max-width: 480px) {
+  .companies-header-origin-full {
+    display: none;
+  }
+  .companies-header-origin-short {
+    display: inline;
+  }
+}
 .companies-header-count {
   margin-left: auto;
   font-size: 0.77rem;

@@ -17,6 +17,7 @@ import { ReuseCompanyDialog } from "@/components/app/companies/ReuseCompanyDialo
 import { matchesCompanySearch, validateCompanySearch } from "@/lib/company-exhibitors";
 import { isOutdoorSegment, isSegmentKey } from "@/lib/terminology";
 import { UnitTermsScope, useEditionUnitTerms } from "@/lib/use-unit-terms";
+import { takeCompaniesScroll } from "@/features/exhibitor-origin/model";
 
 export const Route = createFileRoute("/_authenticated/_app/empresas/")({
   validateSearch: validateCompanySearch,
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/_app/empresas/")({
 
 function EmpresasPage() {
   const can = useCan("empresas");
+  const canCommercial = useCan("comercial").read;
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const editionsQuery = useCompanyEditions();
@@ -87,6 +89,17 @@ function EmpresasPage() {
       ),
     [data, search.q, search.area, search.unit, search.contract, totalsById],
   );
+  // Volta do mapa de origem: devolve a lista à posição em que estava.
+  const hasRows = rows.length > 0;
+  useEffect(() => {
+    if (!hasRows) return;
+    const y = takeCompaniesScroll();
+    if (y == null) return;
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" })),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [hasRows]);
   const setSearch = (patch: Partial<typeof search>) =>
     void navigate({
       search: { ...search, edition: edition?.id, ...patch },
@@ -116,6 +129,7 @@ function EmpresasPage() {
         count={rows.length}
         loading={editionsQuery.isLoading || query.isLoading}
         canWrite={can.write}
+        showOrigin={can.read && canCommercial}
         onChange={setSearch}
         onCreate={() => setCreate(true)}
         onReuse={() => setReuse(true)}

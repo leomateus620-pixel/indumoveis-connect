@@ -32,6 +32,7 @@ import { Route as AuthenticatedAppContratosIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedAppContratosIdRouteImport } from './routes/_authenticated/_app/contratos.$id'
 import { Route as AuthenticatedAppEmpresasIndexRouteImport } from './routes/_authenticated/_app/empresas.index'
 import { Route as AuthenticatedAppEmpresasIdRouteImport } from './routes/_authenticated/_app/empresas.$id'
+import { Route as AuthenticatedAppEmpresasOrigemRouteImport } from './routes/_authenticated/_app/empresas.origem'
 import { Route as AuthenticatedAppVistoriasIndexRouteImport } from './routes/_authenticated/_app/vistorias.index'
 import { Route as AuthenticatedAppVistoriasIdRouteImport } from './routes/_authenticated/_app/vistorias.$id'
 import { Route as ApiPublicGoogleCalendarCallbackRouteImport } from './routes/api/public/google-calendar/callback'
@@ -171,6 +172,16 @@ const AuthenticatedAppEmpresasIdRoute =
     path: '/$id',
     getParentRoute: () => AuthenticatedAppEmpresasRoute,
   } as any)
+const AuthenticatedAppEmpresasOrigemRoute =
+  AuthenticatedAppEmpresasOrigemRouteImport.update({
+    id: '/origem',
+    path: '/origem',
+    getParentRoute: () => AuthenticatedAppEmpresasRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated/_app/empresas.origem.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedAppVistoriasIndexRoute =
   AuthenticatedAppVistoriasIndexRouteImport.update({
     id: '/',
@@ -246,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
+  '/empresas/origem': typeof AuthenticatedAppEmpresasOrigemRoute
   '/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
   '/api/public/google-calendar/callback': typeof ApiPublicGoogleCalendarCallbackRoute
   '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
@@ -275,6 +287,7 @@ export interface FileRoutesByTo {
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
+  '/empresas/origem': typeof AuthenticatedAppEmpresasOrigemRoute
   '/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
   '/api/public/google-calendar/callback': typeof ApiPublicGoogleCalendarCallbackRoute
   '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
@@ -310,6 +323,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
   '/_authenticated/_app/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/_authenticated/_app/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
+  '/_authenticated/_app/empresas/origem': typeof AuthenticatedAppEmpresasOrigemRoute
   '/_authenticated/_app/vistorias/$id': typeof AuthenticatedAppVistoriasIdRoute
   '/api/public/google-calendar/callback': typeof ApiPublicGoogleCalendarCallbackRoute
   '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
@@ -344,6 +358,7 @@ export interface FileRouteTypes {
     | '/vistorias'
     | '/contratos/$id'
     | '/empresas/$id'
+    | '/empresas/origem'
     | '/vistorias/$id'
     | '/api/public/google-calendar/callback'
     | '/api/public/jobs/notifications'
@@ -373,6 +388,7 @@ export interface FileRouteTypes {
     | '/financeiro'
     | '/contratos/$id'
     | '/empresas/$id'
+    | '/empresas/origem'
     | '/vistorias/$id'
     | '/api/public/google-calendar/callback'
     | '/api/public/jobs/notifications'
@@ -407,6 +423,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/vistorias'
     | '/_authenticated/_app/contratos/$id'
     | '/_authenticated/_app/empresas/$id'
+    | '/_authenticated/_app/empresas/origem'
     | '/_authenticated/_app/vistorias/$id'
     | '/api/public/google-calendar/callback'
     | '/api/public/jobs/notifications'
@@ -594,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppEmpresasIdRouteImport
       parentRoute: typeof AuthenticatedAppEmpresasRoute
     }
+    '/_authenticated/_app/empresas/origem': {
+      id: '/_authenticated/_app/empresas/origem'
+      path: '/origem'
+      fullPath: '/empresas/origem'
+      preLoaderRoute: typeof AuthenticatedAppEmpresasOrigemRouteImport
+      parentRoute: typeof AuthenticatedAppEmpresasRoute
+    }
     '/_authenticated/_app/vistorias/': {
       id: '/_authenticated/_app/vistorias/'
       path: '/'
@@ -678,12 +702,14 @@ const AuthenticatedAppContratosRouteWithChildren =
 
 interface AuthenticatedAppEmpresasRouteChildren {
   AuthenticatedAppEmpresasIdRoute: typeof AuthenticatedAppEmpresasIdRoute
+  AuthenticatedAppEmpresasOrigemRoute: typeof AuthenticatedAppEmpresasOrigemRoute
   AuthenticatedAppEmpresasIndexRoute: typeof AuthenticatedAppEmpresasIndexRoute
 }
 
 const AuthenticatedAppEmpresasRouteChildren: AuthenticatedAppEmpresasRouteChildren =
   {
     AuthenticatedAppEmpresasIdRoute: AuthenticatedAppEmpresasIdRoute,
+    AuthenticatedAppEmpresasOrigemRoute: AuthenticatedAppEmpresasOrigemRoute,
     AuthenticatedAppEmpresasIndexRoute: AuthenticatedAppEmpresasIndexRoute,
   }
 

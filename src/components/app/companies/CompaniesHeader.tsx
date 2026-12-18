@@ -1,4 +1,5 @@
-import { Plus, Search, UserRoundPlus, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { MapPin, Plus, Search, UserRoundPlus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/app/ui";
@@ -9,6 +10,7 @@ import { AreaMark } from "./AreaMark";
 import { areaName } from "@/lib/company-exhibitors";
 import "./companies.css";
 import { CONTRACT_STATUS } from "@/lib/format";
+import { rememberCompaniesScroll } from "@/features/exhibitor-origin/model";
 
 export function CompaniesHeader({
   editions,
@@ -20,6 +22,7 @@ export function CompaniesHeader({
   count,
   loading,
   canWrite,
+  showOrigin,
   onChange,
   onCreate,
   onReuse,
@@ -33,6 +36,8 @@ export function CompaniesHeader({
   count: number;
   loading?: boolean;
   canWrite: boolean;
+  /** Mostra o atalho do mapa de origem (leitura de Empresas e do Comercial). */
+  showOrigin?: boolean;
   onChange: (patch: Partial<CompanySearch>) => void;
   onCreate: () => void;
   onReuse: () => void;
@@ -63,6 +68,21 @@ export function CompaniesHeader({
               ))}
             </NativeSelect>
           </label>
+          {showOrigin && (
+            <Link
+              to="/empresas/origem"
+              search={{ ...search, edition: edition?.id }}
+              className="companies-header-origin"
+              aria-label="Origem dos expositores"
+              onClick={() => rememberCompaniesScroll(window.scrollY)}
+            >
+              <MapPin className="size-4" aria-hidden />
+              <span className="companies-header-origin-full">Origem dos expositores</span>
+              <span className="companies-header-origin-short" aria-hidden>
+                Origem
+              </span>
+            </Link>
+          )}
         </div>
         {canWrite && (
           <div className="companies-header-actions">

@@ -120,6 +120,20 @@
       "when": 1797208292299,
       "tag": "0016_verify_agenda_commercial",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797578786037,
+      "tag": "0017_ibge_municipalities",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797578805260,
+      "tag": "0018_exhibitor_origin",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,911 @@
+/* Origem dos expositores: superfície grafite-ameixa só neste container. */
+.ox {
+  --ox-bg: oklch(0.165 0.018 345);
+  --ox-raise: oklch(0.205 0.022 345);
+  --ox-ink: oklch(0.955 0.018 88);
+  --ox-mute: oklch(0.8 0.018 80);
+  --ox-faint: oklch(0.66 0.016 345);
+  --ox-line: color-mix(in oklab, var(--ox-ink) 12%, transparent);
+  --ox-plum: color-mix(in oklch, var(--brand-plum) 30%, oklch(0.72 0.15 345));
+  --ox-amber: oklch(0.82 0.15 78);
+  --ox-coral: color-mix(in oklch, var(--brand-red) 30%, oklch(0.76 0.15 30));
+  --ox-pad: clamp(0.85rem, 2vw, 1.75rem);
+  position: relative;
+  min-height: calc(100dvh - 3rem);
+  padding: var(--ox-pad);
+  color: var(--ox-ink);
+  background:
+    radial-gradient(60rem 26rem at 30% -6rem, color-mix(in oklab, var(--ox-plum) 14%, transparent), transparent 70%),
+    var(--ox-bg);
+  container: ox / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.ox .tnum {
+  font-variant-numeric: tabular-nums;
+}
+.ox a,
+.ox button,
+.ox select,
+.ox input {
+  font: inherit;
+  color: inherit;
+}
+.ox :focus-visible {
+  outline: 2px solid var(--ox-amber);
+  outline-offset: 2px;
+  border-radius: 0.4rem;
+}
+.ox-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.ox-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem 0 0.65rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ox-back svg {
+  width: 1rem;
+  height: 1rem;
+}
+.ox-back:hover {
+  background: var(--ox-raise);
+}
+.ox-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ox-faint);
+}
+.ox-title h1 {
+  font-size: clamp(1.25rem, 2.6cqi, 1.9rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.ox-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+.ox-select select {
+  min-height: 2.75rem;
+  padding: 0 2rem 0 0.8rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.6rem;
+  background: var(--ox-raise);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ox-select option {
+  color: #111;
+}
+.ox-segment {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, var(--ox-raise) 70%, transparent);
+}
+.ox-segment button {
+  min-height: 2.35rem;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ox-mute);
+}
+.ox-segment button[aria-pressed="true"] {
+  background: var(--ox-ink);
+  color: oklch(0.2 0.02 345);
+}
+.ox-summary {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ox-mute);
+}
+.ox-summary strong {
+  color: var(--ox-ink);
+}
+.ox-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--ox-line);
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--ox-raise) 60%, transparent);
+  overflow: hidden;
+}
+.ox-kpis > div {
+  padding: 0.75rem 0.9rem;
+  border-left: 1px solid var(--ox-line);
+  min-width: 0;
+}
+.ox-kpis > div:first-child {
+  border-left: 0;
+}
+.ox-kpis dt {
+  font-size: 0.7rem;
+  color: var(--ox-mute);
+}
+.ox-kpis dd {
+  font-size: clamp(1.25rem, 2.4cqi, 1.8rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ox-kpis dd.ox-kpi-note {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ox-faint);
+  overflow-wrap: anywhere;
+}
+.ox-kpis [data-host] dd:not(.ox-kpi-note) {
+  color: var(--ox-amber);
+}
+.ox-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
+  gap: 0.9rem;
+  flex: 1;
+  min-height: 0;
+}
+.ox-map,
+.ox-panel {
+  border: 1px solid var(--ox-line);
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--ox-raise) 55%, transparent);
+  min-width: 0;
+}
+.ox-map {
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem;
+  gap: 0.6rem;
+}
+.ox-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ox-layers button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ox-faint);
+}
+.ox-layers button i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.ox-layers button[aria-checked="true"] {
+  color: var(--ox-ink);
+  background: var(--ox-raise);
+  border-color: color-mix(in oklab, var(--ox-ink) 30%, transparent);
+}
+.ox-layers button[aria-checked="true"] i {
+  background: var(--ox-ink);
+  border-color: var(--ox-ink);
+}
+.ox-layers button[data-layer="conexoes"][aria-checked="true"] i {
+  background: var(--ox-plum);
+  border-color: var(--ox-plum);
+}
+.ox-layers button[data-layer="rotas"][aria-checked="true"] i {
+  background: var(--ox-amber);
+  border-color: var(--ox-amber);
+}
+.ox-map-frame {
+  position: relative;
+  flex: 1;
+  min-height: clamp(20rem, 58dvh, 44rem);
+  border-radius: 0.7rem;
+  overflow: hidden;
+  background:
+    radial-gradient(40rem 24rem at 50% 45%, color-mix(in oklab, var(--ox-plum) 12%, transparent), transparent 70%),
+    oklch(0.14 0.016 345);
+}
+.ox-map-svg {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.ox-map-svg:active {
+  cursor: grabbing;
+}
+.ox-map-svg path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.ox-states {
+  stroke: color-mix(in oklab, var(--ox-ink) 13%, transparent);
+  stroke-width: 1;
+}
+.ox-dots {
+  stroke: color-mix(in oklab, var(--ox-ink) 30%, transparent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.ox-dots-fine {
+  stroke: color-mix(in oklab, var(--ox-ink) 20%, transparent);
+  stroke-width: 1.5;
+}
+.ox-link {
+  stroke: color-mix(in oklab, var(--ox-plum) 70%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.ox-link[data-active] {
+  stroke: var(--ox-ink);
+  stroke-width: 1.6;
+}
+.ox-road {
+  stroke: color-mix(in oklab, var(--ox-amber) 75%, transparent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke 0.2s, stroke-width 0.2s;
+}
+.ox-road[data-dim] {
+  stroke: color-mix(in oklab, var(--ox-amber) 26%, transparent);
+  stroke-width: 1.2;
+}
+.ox-road[data-active] {
+  stroke: var(--ox-amber);
+  stroke-width: 3;
+}
+.ox-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.ox-marker-dot {
+  display: block;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ox-ink) 88%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0.14 0.016 345),
+    0 0 1.2rem color-mix(in oklab, var(--ox-ink) 28%, transparent);
+  transition: transform 0.18s ease;
+}
+.ox-marker:hover .ox-marker-dot,
+.ox-marker[data-active] .ox-marker-dot {
+  transform: scale(1.12);
+}
+.ox-marker[data-host] .ox-marker-dot {
+  box-shadow:
+    0 0 0 2px oklch(0.14 0.016 345),
+    0 0 0 4.5px var(--ox-amber),
+    0 0 1.6rem color-mix(in oklab, var(--ox-amber) 45%, transparent);
+}
+.ox-marker[data-active]:not([data-host]) .ox-marker-dot {
+  box-shadow:
+    0 0 0 2px oklch(0.14 0.016 345),
+    0 0 0 4px var(--ox-ink);
+}
+.ox-marker-group {
+  position: absolute;
+  top: 0;
+  right: -0.2rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 999px;
+  background: var(--ox-plum);
+  color: oklch(0.16 0.02 345);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.ox-marker-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.2rem);
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, oklch(0.2 0.02 345) 92%, transparent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ox-marker-label b {
+  color: var(--ox-amber);
+}
+.ox-marker-label i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ox-faint);
+}
+.ox-marker[data-host] .ox-marker-label,
+.ox-marker[data-active] .ox-marker-label,
+.ox-marker:hover .ox-marker-label,
+.ox-marker:focus-visible .ox-marker-label {
+  display: inline-flex;
+}
+.ox-map-presets,
+.ox-map-zoom {
+  position: absolute;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, oklch(0.2 0.02 345) 90%, transparent);
+}
+.ox-map-presets {
+  left: 0.6rem;
+  bottom: 0.6rem;
+  flex-wrap: wrap;
+  max-width: calc(100% - 5rem);
+}
+.ox-map-zoom {
+  right: 0.6rem;
+  bottom: 0.6rem;
+  flex-direction: column;
+}
+.ox-map-presets button,
+.ox-map-zoom button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.ox-map-presets button:hover,
+.ox-map-zoom button:hover {
+  background: color-mix(in oklab, var(--ox-ink) 12%, transparent);
+}
+.ox-map-zoom svg {
+  width: 1rem;
+  height: 1rem;
+}
+.ox-map-scale {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.66rem;
+  color: var(--ox-mute);
+}
+.ox-map-scale span {
+  height: 0.35rem;
+  border: 1px solid var(--ox-mute);
+  border-top: 0;
+}
+.ox-notes {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ox-mute);
+}
+.ox-notes strong {
+  color: var(--ox-ink);
+}
+.ox-key {
+  display: inline-block;
+  width: 1.3rem;
+  vertical-align: middle;
+  border-top: 2px dotted var(--ox-plum);
+}
+.ox-key-road {
+  border-top: 2px solid var(--ox-amber);
+}
+.ox-credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  font-size: 0.7rem;
+  color: var(--ox-mute);
+}
+.ox-credit a {
+  color: var(--ox-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ox-inline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--ox-ink);
+  font-weight: 600;
+}
+.ox-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ox-sheet-handle {
+  display: none;
+}
+.ox-panel-body {
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  max-height: clamp(28rem, 82dvh, 60rem);
+}
+.ox-panel-title {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.ox-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.6rem;
+  background: oklch(0.15 0.016 345);
+}
+.ox-search svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ox-faint);
+}
+.ox-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  font-size: 0.85rem;
+  outline: none;
+}
+.ox-search:focus-within {
+  border-color: var(--ox-amber);
+}
+.ox-search input::placeholder {
+  color: var(--ox-faint);
+}
+.ox-empty {
+  font-size: 0.82rem;
+  color: var(--ox-mute);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ox-rank {
+  display: grid;
+  gap: 0.15rem;
+}
+.ox-rank button,
+.ox-queue-entry {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr) auto 1rem;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.6rem;
+  text-align: left;
+}
+.ox-rank button:hover,
+.ox-queue-entry:hover {
+  background: color-mix(in oklab, var(--ox-ink) 7%, transparent);
+}
+.ox-rank svg,
+.ox-queue-entry svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ox-faint);
+}
+.ox-rank-pos {
+  font-size: 0.72rem;
+  color: var(--ox-faint);
+}
+.ox-rank-name {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.ox-rank small,
+.ox-queue-entry small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ox-mute);
+}
+.ox-rank-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ox-line);
+}
+.ox-rank-bar i {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 2px;
+  background: var(--ox-ink);
+}
+.ox-rank [data-host] .ox-rank-bar i {
+  background: var(--ox-amber);
+}
+.ox-rank-count {
+  text-align: right;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.ox-queue-entry {
+  grid-template-columns: minmax(0, 1fr) auto 1rem;
+  border: 1px dashed color-mix(in oklab, var(--ox-coral) 55%, transparent);
+  font-size: 0.86rem;
+}
+.ox-queue-entry b {
+  font-size: 1rem;
+  color: var(--ox-coral);
+}
+.ox-detail-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: start;
+}
+.ox-detail-head p {
+  font-size: 0.74rem;
+  color: var(--ox-mute);
+}
+.ox-detail-head[data-host] h2 {
+  color: var(--ox-amber);
+}
+.ox-detail-head h2:focus {
+  outline: none;
+}
+.ox-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.6rem;
+}
+.ox-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+.ox-distance,
+.ox-distance-grid {
+  font-size: 0.76rem;
+  color: var(--ox-mute);
+}
+.ox-distance {
+  display: flex;
+  gap: 0.4rem;
+}
+.ox-distance svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: var(--ox-amber);
+}
+.ox-distance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.6rem;
+}
+.ox-distance-grid > div {
+  padding: 0.55rem 0.65rem;
+}
+.ox-distance-grid > div + div {
+  border-left: 1px solid var(--ox-line);
+}
+.ox-distance-grid dt {
+  font-size: 0.68rem;
+}
+.ox-distance-grid dd.tnum {
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--ox-ink);
+}
+.ox-distance-grid dd {
+  font-size: 0.68rem;
+}
+.ox-companies {
+  display: grid;
+}
+.ox-companies > li {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--ox-line);
+  display: grid;
+  gap: 0.12rem;
+}
+.ox-company-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ox-company-name {
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration: none;
+  min-height: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+.ox-company-name:hover {
+  text-decoration: underline;
+}
+.ox-company-doc {
+  font-size: 0.8rem;
+  color: var(--ox-ink);
+}
+.ox-company-legal,
+.ox-company-meta {
+  font-size: 0.72rem;
+  color: var(--ox-mute);
+}
+.ox-company-reason,
+.ox-company-candidate {
+  font-size: 0.74rem;
+  color: var(--ox-mute);
+}
+.ox-company-candidate b {
+  color: var(--ox-coral);
+}
+.ox-badge {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ox-mute);
+}
+.ox-badge[data-status="candidato"] {
+  color: var(--ox-amber);
+  border-color: color-mix(in oklab, var(--ox-amber) 45%, transparent);
+}
+.ox-badge[data-status="divergencia"],
+.ox-badge[data-status="documento_invalido"] {
+  color: var(--ox-coral);
+  border-color: color-mix(in oklab, var(--ox-coral) 45%, transparent);
+}
+.ox-queue-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--ox-mute);
+}
+.ox-queue-summary li {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 999px;
+}
+.ox-queue-summary b {
+  color: var(--ox-ink);
+}
+.ox-occupants {
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px dashed var(--ox-line);
+  border-radius: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--ox-mute);
+}
+.ox-occupants > p {
+  font-weight: 600;
+  color: var(--ox-ink);
+}
+.ox-occupants ul {
+  margin-top: 0.2rem;
+  padding-left: 1rem;
+  list-style: disc;
+}
+.ox-arrival {
+  margin-top: 0.25rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.ox-arrival svg {
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+  background: oklch(0.14 0.016 345);
+}
+.ox-arrival polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ox-arrival-road {
+  stroke: color-mix(in oklab, var(--ox-ink) 26%, transparent);
+  stroke-width: 1.2;
+}
+.ox-arrival-major {
+  stroke: color-mix(in oklab, var(--ox-ink) 60%, transparent);
+  stroke-width: 2.2;
+}
+.ox-arrival-halo {
+  fill: color-mix(in oklab, var(--ox-amber) 22%, transparent);
+}
+.ox-arrival-gate {
+  fill: var(--ox-amber);
+}
+.ox-arrival figcaption {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--ox-mute);
+}
+.ox-arrival figcaption strong,
+.ox-arrival figcaption a {
+  color: var(--ox-ink);
+}
+.ox-arrival figcaption a {
+  text-decoration: underline;
+}
+.ox-state {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1.1rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.9rem;
+  font-size: 0.86rem;
+  color: var(--ox-mute);
+}
+.ox-state strong {
+  color: var(--ox-ink);
+}
+.ox-state svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  margin-top: 0.1rem;
+}
+.ox-button {
+  margin-top: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ox-line);
+  border-radius: 0.6rem;
+  font-weight: 600;
+  color: var(--ox-ink);
+}
+.ox-spin {
+  width: 1rem;
+  height: 1rem;
+  animation: ox-spin 0.9s linear infinite;
+}
+@keyframes ox-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@container ox (max-width: 62rem) {
+  .ox-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ox-panel-body {
+    max-height: none;
+  }
+}
+@container ox (max-width: 46rem) {
+  .ox-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ox-controls {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .ox-kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ox-kpis > div {
+    grid-column: span 2;
+    padding: 0.55rem 0.65rem;
+    border-top: 1px solid var(--ox-line);
+  }
+  .ox-kpis > div:nth-child(-n + 3) {
+    border-top: 0;
+  }
+  .ox-kpis > div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .ox-kpis > div:nth-child(4) {
+    border-left: 0;
+  }
+}
+/* Celular: o painel vira folha inferior presa à base da tela. */
+@media (max-width: 767px) {
+  .ox {
+    padding-bottom: 4.5rem;
+  }
+  .ox-map-frame {
+    min-height: 52dvh;
+  }
+  .ox-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    max-height: 78dvh;
+    border-radius: 1rem 1rem 0 0;
+    border-bottom: 0;
+    background: oklch(0.19 0.022 345);
+    box-shadow: 0 -1rem 2.5rem oklch(0 0 0 / 0.45);
+    transform: translateY(calc(100% - 3.5rem));
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ox[data-sheet] .ox-panel {
+    transform: none;
+  }
+  .ox-sheet-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 3.5rem;
+    flex: none;
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+  .ox-sheet-handle svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s;
+  }
+  .ox[data-sheet] .ox-sheet-handle svg {
+    transform: rotate(180deg);
+  }
+  .ox-panel-body {
+    visibility: hidden;
+    max-height: none;
+    padding-top: 0;
+  }
+  .ox[data-sheet] .ox-panel-body {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ox-panel,
+  .ox-marker-dot,
+  .ox-road,
+  .ox-sheet-handle svg {
+    transition: none;
+  }
+  .ox-spin {
+    animation: none;
+  }
+}
