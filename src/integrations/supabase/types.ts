@@ -2451,6 +2451,7 @@ export type Database = {
           kind: string
           origin: string
           person_id: string
+          position_id: string | null
           starts_on: string
           title: string
         }
@@ -2466,6 +2467,7 @@ export type Database = {
           kind: string
           origin: string
           person_id: string
+          position_id?: string | null
           starts_on?: string
           title: string
         }
@@ -2480,6 +2482,7 @@ export type Database = {
           kind?: string
           origin?: string
           person_id?: string
+          position_id?: string | null
           starts_on?: string
           title?: string
         }
@@ -2497,6 +2500,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "eco_roster"
             referencedColumns: ["edition_id", "person_id"]
+          },
+          {
+            foreignKeyName: "eco_position_scope"
+            columns: ["edition_id", "position_id"]
+            isOneToOne: false
+            referencedRelation: "eco_positions"
+            referencedColumns: ["edition_id", "id"]
           },
         ]
       }
@@ -2575,6 +2585,121 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "eco_roster"
             referencedColumns: ["edition_id", "person_id"]
+          },
+        ]
+      }
+      eco_positions: {
+        Row: {
+          commission_id: string
+          designation: string | null
+          edition_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          commission_id: string
+          designation?: string | null
+          edition_id: string
+          id?: string
+        }
+        Update: {
+          commission_id?: string
+          designation?: string | null
+          edition_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_positions_edition_id_commission_id_fkey"
+            columns: ["edition_id", "commission_id"]
+            isOneToOne: false
+            referencedRelation: "commissions"
+            referencedColumns: ["edition_id", "id"]
+          },
+        ]
+      }
+      eco_relations: {
+        Row: {
+          child_area: string | null
+          child_position: string | null
+          confirmed_by: string
+          display_order: number
+          edition_id: string
+          ended_by: string | null
+          ends_at: string | null
+          evidence: string
+          id: string
+          kind: string
+          parent_area: string | null
+          parent_position: string | null
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_area?: string | null
+          child_position?: string | null
+          confirmed_by: string
+          display_order: number
+          edition_id: string
+          ended_by?: string | null
+          ends_at?: string | null
+          evidence: string
+          id?: string
+          kind?: string
+          parent_area?: string | null
+          parent_position?: string | null
+          starts_at?: string
+        }
+        Update: {
+          child_area?: string | null
+          child_position?: string | null
+          confirmed_by?: string
+          display_order?: number
+          edition_id?: string
+          ended_by?: string | null
+          ends_at?: string | null
+          evidence?: string
+          id?: string
+          kind?: string
+          parent_area?: string | null
+          parent_position?: string | null
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_relations_edition_id_child_area_fkey"
+            columns: ["edition_id", "child_area"]
+            isOneToOne: false
+            referencedRelation: "commissions"
+            referencedColumns: ["edition_id", "id"]
+          },
+          {
+            foreignKeyName: "eco_relations_edition_id_child_position_fkey"
+            columns: ["edition_id", "child_position"]
+            isOneToOne: false
+            referencedRelation: "eco_positions"
+            referencedColumns: ["edition_id", "id"]
+          },
+          {
+            foreignKeyName: "eco_relations_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eco_relations_edition_id_parent_area_fkey"
+            columns: ["edition_id", "parent_area"]
+            isOneToOne: false
+            referencedRelation: "commissions"
+            referencedColumns: ["edition_id", "id"]
+          },
+          {
+            foreignKeyName: "eco_relations_edition_id_parent_position_fkey"
+            columns: ["edition_id", "parent_position"]
+            isOneToOne: false
+            referencedRelation: "eco_positions"
+            referencedColumns: ["edition_id", "id"]
           },
         ]
       }
@@ -4811,6 +4936,16 @@ export type Database = {
         Returns: Json
       }
       activity_snapshot: { Args: { p_activity_id: string }; Returns: Json }
+      adopt_existing_profile: {
+        Args: {
+          account: string
+          ed: string
+          evidence: string
+          expected_name: string
+          op: string
+        }
+        Returns: string
+      }
       apply_company_import: {
         Args: { p_batch_id: string; p_edition_year?: number }
         Returns: Json
@@ -5058,6 +5193,21 @@ export type Database = {
         }
         Returns: undefined
       }
+      eco_org_nodes: {
+        Args: { ed: string }
+        Returns: {
+          area_id: string
+          designation: string
+          node: string
+          position_id: string
+          stable_key: string
+        }[]
+      }
+      eco_org_view: { Args: { ed: string }; Returns: Json }
+      eco_organization: {
+        Args: { ed: string; info: Json; op: string; task: string }
+        Returns: Json
+      }
       enqueue_google_sync: {
         Args: {
           p_activity: string
@@ -5289,6 +5439,10 @@ export type Database = {
         Args: { p_edition_id: string }
         Returns: undefined
       }
+      manage_ecosystem: {
+        Args: { ed: string; info: Json; task: string }
+        Returns: Json
+      }
       normalize_party_name: { Args: { p: string }; Returns: string }
       origin_city_key: { Args: { p_name: string }; Returns: string }
       origin_document_fact: { Args: { p_raw: string }; Returns: Json }
@@ -5339,6 +5493,17 @@ export type Database = {
         Returns: undefined
       }
       person_hint: { Args: { t: string }; Returns: string }
+      person_link_checked: {
+        Args: {
+          op: string
+          p_edition_id: string
+          p_evidence: string
+          p_person: string
+          p_profile: string
+          p_revision: number
+        }
+        Returns: undefined
+      }
       person_operator: { Args: { ed: string; op: string }; Returns: undefined }
       person_review: {
         Args: { ed: string; items: Json; op: string }
