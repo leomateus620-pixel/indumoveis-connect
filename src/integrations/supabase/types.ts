@@ -4283,6 +4283,57 @@ export type Database = {
           },
         ]
       }
+      person_portrait_transfer: {
+        Row: {
+          actor: string
+          detail: string
+          detail_hash: string
+          edition_id: string
+          expires_at: string
+          id: string
+          original_hash: string
+          person_id: string
+          revision: number
+          thumb: string
+          thumb_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          detail: string
+          detail_hash: string
+          edition_id: string
+          expires_at?: string
+          id: string
+          original_hash: string
+          person_id: string
+          revision: number
+          thumb: string
+          thumb_hash: string
+        }
+        Update: {
+          actor?: string
+          detail?: string
+          detail_hash?: string
+          edition_id?: string
+          expires_at?: string
+          id?: string
+          original_hash?: string
+          person_id?: string
+          revision?: number
+          thumb?: string
+          thumb_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "person_portrait_transfer_edition_id_person_id_fkey"
+            columns: ["edition_id", "person_id"]
+            isOneToOne: true
+            referencedRelation: "eco_roster"
+            referencedColumns: ["edition_id", "person_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -5287,6 +5338,7 @@ export type Database = {
         Args: { account: string; ticket: string }
         Returns: undefined
       }
+      person_hint: { Args: { t: string }; Returns: string }
       person_operator: { Args: { ed: string; op: string }; Returns: undefined }
       person_review: {
         Args: { ed: string; items: Json; op: string }
