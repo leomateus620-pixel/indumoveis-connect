@@ -1,7 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Camada única de acesso a dados. Todas as telas usam estas consultas/mutações.
 // Autorização efetiva: RLS + funções transacionais no banco (can_read/can_write).
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import {
+  combinePeople,
+  presentAssignments,
+  splitAssignees,
+  type Directory,
+  type AgendaPerson,
+} from "./ecosystem";
+export type { AgendaPerson } from "./ecosystem";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -87,6 +95,8 @@ export function useMe(userId?: string) {
         "vistorias",
         "financeiro",
         "agenda",
+        "ecossistema",
+        "contatos_ecossistema",
         "documentos",
         "admin",
       ]) {
@@ -509,7 +519,8 @@ export function useCommercialLots(
     queryFn: ({ signal }) =>
       run<CommercialLot[]>(
         db
-          .rpc(mapPresentation ? "get_map_lots" : "get_commercial_lots", {
+          .rpc("get_reconciled_lots", {
+            p_map: mapPresentation,
             p_edition_id: ctx.editionId,
             p_segment: segment ?? null,
           })
@@ -547,7 +558,7 @@ export function useCommercialSale(dealId: string, enabled = true) {
     queryFn: ({ signal }) =>
       run<CommercialSale | null>(
         db
-          .rpc("get_commercial_sale", { p_edition_id: ctx.editionId, p_deal_id: dealId })
+          .rpc("get_reconciled_sale", { p_edition_id: ctx.editionId, p_deal_id: dealId })
           .abortSignal(signal),
       ),
   });
@@ -899,12 +910,77 @@ export const useInspection = (id?: string) =>
       .maybeSingle(),
   );
 
+export function useEcosystem() {
+  const ed = useEditionId(),
+    visibility = useDataVisibilityKey(),
+    eco = useCan("ecossistema"),
+    contact = useCan("contatos_ecossistema"),
+    agenda = useCan("agenda");
+  return useQuery({
+    queryKey: qk.list(
+      "ecosystem",
+      ed,
+      ...visibility,
+      eco.read,
+      eco.write,
+      contact.read,
+      contact.write,
+      agenda.read,
+    ),
+    enabled: !!ed && !!visibility[0] && eco.read,
+    gcTime: 0,
+    retry: 1,
+    queryFn: ({ signal }) =>
+      run<Directory>(db.rpc("get_ecosystem", { p_edition_id: ed }).abortSignal(signal)),
+  });
+}
+export function useEcoPortrait(id: string | null, detail: boolean, visible: boolean) {
+  const ed = useEditionId(),
+    visibility = useDataVisibilityKey(),
+    eco = useCan("ecossistema");
+  return useQuery({
+    queryKey: qk.list("eco-portrait", ed, ...visibility, eco.read, id, detail),
+    enabled: !!ed && !!visibility[0] && eco.read && !!id && visible,
+    gcTime: 0,
+    retry: false,
+    staleTime: 300000,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("eco-portraits")
+        .download(id + (detail ? "/detail.webp" : "/thumb.webp"));
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+function useAttendees() {
+  const ed = useEditionId(),
+    visibility = useDataVisibilityKey(),
+    eco = useCan("ecossistema"),
+    agenda = useCan("agenda");
+  return useQuery({
+    queryKey: qk.list("eco-attendees", ed, ...visibility, eco.read, agenda.read),
+    staleTime: 30000,
+    gcTime: 0,
+    enabled: !!ed && !!visibility[0] && eco.read && agenda.read,
+    retry: 1,
+    queryFn: ({ signal }) =>
+      run<AgendaPerson[]>(db.rpc("get_eco_attendees", { p_edition_id: ed }).abortSignal(signal)),
+  });
+}
 export const useActivities = () => {
+  const attendees = useAttendees();
   const ed = useEditionId();
   const visibility = useDataVisibilityKey();
   const agenda = useCan("agenda");
+  const project = useMemo(() => {
+    const people = new Map((attendees.data ?? []).map((p) => [p.personId!, p]));
+    return (activities: any[]) => activities.map((a) => presentAssignments(a, people));
+  }, [attendees.data]);
+  const eco = useCan("ecossistema");
   const query = useQuery<any[]>({
-    queryKey: qk.list("activities", ed, ...visibility, agenda.read, agenda.write),
+    queryKey: qk.list("activities", ed, ...visibility, agenda.read, agenda.write, eco.read),
+    select: project,
     enabled: !!ed && !!visibility[0] && agenda.read,
     // A instalação não precisa publicar as tabelas de Agenda no Realtime.
     // O observador só existe enquanto a tela está montada e a aba visível.
@@ -918,7 +994,7 @@ export const useActivities = () => {
           db
             .from("activities")
             .select(
-              "*, activity_categories(id,name), activity_assignees(profile_id,is_primary,profiles(id,full_name,email,avatar_url)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at)",
+              "*, activity_categories(id,name), activity_people(person_id,is_primary), activity_assignees(profile_id,is_primary,profiles(id,full_name,email,avatar_url)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at)",
               { count: "exact" },
             )
             .eq("edition_id", ed)
@@ -961,16 +1037,21 @@ export const useCommissions = () => {
   );
 };
 
-export type AgendaPerson = { id: string; full_name: string | null; email: string | null };
 export function useAgendaPeople() {
+  const attendees = useAttendees();
   const ed = useEditionId();
   const visibility = useDataVisibilityKey();
   const agenda = useCan("agenda");
-  return useQuery({
+  const profiles = useQuery({
     queryKey: qk.list("agenda_people", ed, ...visibility, agenda.read, agenda.write),
     enabled: !!ed && !!visibility[0] && agenda.read,
     queryFn: ({ signal }) => run<AgendaPerson[]>(db.rpc("get_agenda_people").abortSignal(signal)),
   });
+  const data = useMemo(
+    () => combinePeople(profiles.data ?? [], attendees.data ?? []),
+    [profiles.data, attendees.data],
+  );
+  return { ...profiles, data, directoryError: attendees.isError };
 }
 
 export type ActivityOrigin = { id: string; label: string; detail: string | null };
@@ -1008,8 +1089,34 @@ export function useActivityOrigins(kind: ActivitySource, query: string, id?: str
   });
 }
 
-export const saveActivity = (args: Record<string, unknown>) =>
-  api.rpc<string>("save_activity", args);
+export function saveActivity({ includePeople, ...args }: Record<string, unknown>) {
+  const parts = splitAssignees(
+    String(args.p_primary_assignee ?? ""),
+    args.p_assignee_ids as string[],
+  );
+  if (includePeople) return api.rpc<string>("save_activity_v2", { ...args, ...parts });
+  return api.rpc<string>("save_activity", {
+    ...args,
+    p_primary_assignee: parts.p_primary_assignee,
+    p_assignee_ids: parts.p_assignee_ids,
+  });
+}
+export const addEcoEmail = (args: {
+  p_edition_id: string;
+  p_person: string;
+  p_revision: number;
+  p_email: string;
+}) => api.rpc("eco_add_email", args);
+export async function ecoInvitation(args: {
+  p_edition_id: string;
+  p_person: string;
+  p_revision: number;
+  p_action: "request" | "approve" | "cancel";
+}) {
+  if (args.p_action !== "approve") return api.rpc("eco_invitation", args);
+  const { approveInvitation } = await import("./ecosystem.functions");
+  return approveInvitation({ data: args });
+}
 export const setActivityStatus = (
   id: string,
   status: "aberta" | "concluida" | "cancelada",

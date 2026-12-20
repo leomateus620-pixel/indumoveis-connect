@@ -137,7 +137,7 @@ try {
   for (const [key, path, amount, rpc] of [
     ["edicao", "/dashboard-comercial", "665.476,32", "get_commercial_details"],
     ["p3", "/dashboard-comercial?segmento=p3", "102.540,00", "get_commercial_details"],
-    ["contrato", "/mapa/pavilhoes/3/interior?lote=90", "5.410,00", "get_commercial_sale"],
+    ["contrato", "/mapa/pavilhoes/3/interior?lote=90", "5.410,00", "get_reconciled_sale"],
   ]) {
     const measures = [];
     for (let i = 0; i < 7; i++) {

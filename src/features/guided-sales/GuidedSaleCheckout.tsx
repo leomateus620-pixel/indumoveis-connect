@@ -30,6 +30,7 @@ import { SaleDialog } from "./SaleDialog";
 import { saleSegmentLabel } from "./selection";
 import {
   agreedPrices,
+  priceChoices,
   civilToday,
   isUncertainSaleError,
   paymentMethods,
@@ -102,7 +103,8 @@ export function GuidedSaleCheckout({
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const segment = lots[0].segmentKey;
   const spaceIds = lots.map((lot) => lot.id);
-  const totals = agreedPrices(lots, fields);
+  const [versions, setVersions] = useState<Record<string, string>>({});
+  const totals = agreedPrices(lots, fields, versions);
 
   useEffect(() => {
     mounted.current = true;
@@ -261,6 +263,8 @@ export function GuidedSaleCheckout({
         return setIssue("Confira o vencimento e os valores previstos das parcelas.");
       if (
         (payment.discountModality && !payment.discountEvidence?.trim()) ||
+        (payment.applicationEvidence !== undefined &&
+          (!payment.appliedBaseCents || !payment.applicationEvidence.trim())) ||
         (payment.feeKeys?.length && !payment.feeEvidence?.trim())
       )
         return setIssue("Informe a evidência das condições registradas.");
@@ -455,7 +459,11 @@ export function GuidedSaleCheckout({
               >
                 {lots.map((lot) => {
                   const field = fields[lot.id];
-                  const manual = lot.grossCents == null || Boolean(field);
+                  const options = priceChoices(lot);
+                  const chosen = lot.priceOptions?.length
+                    ? options.find((o) => o.id === versions[lot.id])
+                    : options[0];
+                  const manual = options.length === 0 || Boolean(field);
                   return (
                     <section key={lot.id} className="guided-price-row">
                       <div className="guided-price-line">
@@ -465,12 +473,14 @@ export function GuidedSaleCheckout({
                           </strong>
                           <small>
                             {area(lot.areaM2)} ·{" "}
-                            {lot.grossCents != null
-                              ? `Tabela ${brl(lot.grossCents)}`
-                              : "Sem tarifa de tabela"}
+                            {chosen
+                              ? chosen.label + " · " + brl(chosen.amountCents)
+                              : options.length
+                                ? "Escolha a base"
+                                : "Informe o acordo documentado"}
                           </small>
                         </div>
-                        {lot.grossCents != null && (
+                        {chosen && (
                           <Button
                             type="button"
                             variant="ghost"
@@ -481,17 +491,48 @@ export function GuidedSaleCheckout({
                                 if (field) delete next[lot.id];
                                 else
                                   next[lot.id] = {
-                                    amount: centsToInput(lot.grossCents),
+                                    amount: centsToInput(chosen.amountCents),
                                     reason: "",
                                   };
                                 return next;
                               })
                             }
                           >
-                            {field ? "Usar tabela" : "Informar outro valor"}
+                            {field ? "Usar referência" : "Informar outro valor"}
                           </Button>
                         )}
                       </div>
+                      {!!lot.priceOptions?.length && (
+                        <SaleField wide label={"Versão de preço · " + lot.code}>
+                          <select
+                            required
+                            value={versions[lot.id] ?? ""}
+                            onChange={(e) => {
+                              setVersions({ ...versions, [lot.id]: e.target.value });
+                              setFields((current) => {
+                                const next = { ...current };
+                                delete next[lot.id];
+                                return next;
+                              });
+                            }}
+                          >
+                            <option value="">Escolha a base documentada</option>
+                            {options.map((o) => (
+                              <option key={o.id} value={o.id}>
+                                {o.label} · {brl(o.amountCents)} · {o.source}
+                              </option>
+                            ))}
+                          </select>
+                        </SaleField>
+                      )}
+                      {chosen?.validFrom && (
+                        <p>
+                          {chosen.source} · {fmtDate(chosen.validFrom)} até{" "}
+                          {chosen.validUntil
+                            ? fmtDate(chosen.validUntil)
+                            : "sem término registrado"}
+                        </p>
+                      )}
                       {manual && (
                         <div className="guided-fields">
                           <SaleField
@@ -542,6 +583,7 @@ export function GuidedSaleCheckout({
                 <strong>{brl(totals.agreedCents)}</strong>
               </div>
               <SalePaymentFields
+                allowApplication
                 payment={payment}
                 minDate={minimumDate}
                 maxDate={policy?.lastDueOn}
@@ -579,6 +621,13 @@ export function GuidedSaleCheckout({
                       </strong>
                       <small>
                         {area(lot.areaM2)}
+                        {lot.choice &&
+                          " · " +
+                            lot.choice.label +
+                            " · " +
+                            brl(lot.choice.amountCents) +
+                            " · " +
+                            lot.choice.source}
                         {lot.priceReason ? ` · ${lot.priceReason}` : ""}
                       </small>
                     </span>
@@ -592,6 +641,12 @@ export function GuidedSaleCheckout({
               </div>
               <SaleSchedule schedule={quote.schedule} />
               <SalePaymentConditions payment={payment} />
+              {payment.appliedBaseCents != null && (
+                <p>
+                  Aplicação já incluída · base {brl(payment.appliedBaseCents)} ·{" "}
+                  {payment.applicationEvidence}
+                </p>
+              )}
               <div className="guided-signature">
                 <h4>
                   <FileCheck2 aria-hidden="true" /> Contrato

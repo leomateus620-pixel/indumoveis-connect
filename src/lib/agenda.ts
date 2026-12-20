@@ -124,7 +124,7 @@ export function buildAgendaItems({
         endAt: last ? activity.end_at : null,
         allDay: activity.all_day,
         status: activity.status,
-        assigneeIds: assignees.map((row: any) => row.profile_id),
+        assigneeIds: assignees.map((row: any) => row.linkedProfile ?? row.profile_id),
         categoryId: activity.category_id,
         commissionIds: commissions.map((row: any) => row.commission_id),
         searchable: [

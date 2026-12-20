@@ -35,6 +35,7 @@ import "./activity-details.css";
 type ActivityStatus = "aberta" | "concluida" | "cancelada";
 type Assignee = {
   profile_id: string;
+  person_id?: string;
   is_primary?: boolean;
   profiles?: {
     id?: string;
@@ -349,7 +350,12 @@ function Person({ person, primary = false }: { person: Assignee; primary?: boole
       <span className="activity-details__avatar" aria-hidden="true">
         {person.profiles?.avatar_url ? <img src={person.profiles.avatar_url} alt="" /> : initials}
       </span>
-      <span className="activity-details__person-name">{name}</span>
+      <span className="activity-details__person-name">
+        {name}
+        {person.person_id && (
+          <small className="block">Atribuição institucional · sem aviso automático</small>
+        )}
+      </span>
       {primary && (
         <small>
           <Check aria-hidden="true" />

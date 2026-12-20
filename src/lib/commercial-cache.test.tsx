@@ -105,7 +105,8 @@ describe("cache da Agenda e das quatro famílias comerciais", () => {
       .getQueryCache()
       .getAll()
       .filter((q) => q.queryKey[1] !== "me" && q.queryKey[1] !== "edition");
-    expect(models).toHaveLength(8);
+    expect(models).toHaveLength(9);
+    expect(models.some((q) => q.queryKey[1] === "eco-attendees")).toBe(true);
     for (const q of models) client.setQueryData(q.queryKey, []);
     client.setQueryData(["auth", "session"], true);
     await act(async () => {

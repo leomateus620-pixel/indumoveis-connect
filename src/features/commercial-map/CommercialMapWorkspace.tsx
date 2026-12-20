@@ -1475,7 +1475,7 @@ export function CommercialMapWorkspace({
                     onStart={close}
                   >
                     <p className="im-unit-source">{entity.source}</p>
-                    {note && <p>{note}</p>}
+                    {!externalLot.physical && note && <p>{note}</p>}
                     {renderExternalReview?.(externalLot)}
                   </CommercialUnitSummary>
                   {walkingAction(entity.id)}

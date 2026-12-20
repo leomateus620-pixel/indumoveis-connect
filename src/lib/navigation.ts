@@ -14,6 +14,7 @@ import {
   Folder,
   Handshake,
   LayoutGrid,
+  Network,
   MapPin,
   MapPinned,
   Settings,
@@ -31,6 +32,7 @@ export type ModuleKey =
   | "vistorias"
   | "financeiro"
   | "agenda"
+  | "ecossistema"
   | "documentos"
   | "admin";
 
@@ -44,6 +46,7 @@ export type DestinationPath =
   | "/vistorias"
   | "/financeiro"
   | "/agenda"
+  | "/ecossistema"
   | "/documentos"
   | "/admin";
 
@@ -63,7 +66,7 @@ export type NavDestination = {
 };
 
 export type NavCategoryId =
-  "agenda" | "mapa" | "empresas" | "financeiro" | "vistorias" | "administracao";
+  "agenda" | "ecossistema" | "mapa" | "empresas" | "financeiro" | "vistorias" | "administracao";
 
 export type NavTone = "plum" | "red" | "taupe";
 
@@ -123,6 +126,23 @@ export const NAV_CATEGORIES: readonly NavCategory[] = [
         openLabel: "Abrir agenda",
         module: "agenda",
         icon: CalendarDays,
+      },
+    ],
+  },
+  {
+    id: "ecossistema",
+    tone: "plum",
+    title: "Ecossistema",
+    description: "Pessoas, comissões e entidades da feira.",
+    icon: Network,
+    destinations: [
+      {
+        to: "/ecossistema",
+        label: "Ecossistema",
+        title: "Ecossistema",
+        module: "ecossistema",
+        openLabel: "Explorar ecossistema",
+        icon: Network,
       },
     ],
   },

@@ -25,6 +25,7 @@ import { Route as AuthenticatedAppContratosRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authenticated/_app/dashboard'
 import { Route as AuthenticatedAppDashboardComercialRouteImport } from './routes/_authenticated/_app/dashboard-comercial'
 import { Route as AuthenticatedAppDocumentosRouteImport } from './routes/_authenticated/_app/documentos'
+import { Route as AuthenticatedAppEcossistemaRouteImport } from './routes/_authenticated/_app/ecossistema'
 import { Route as AuthenticatedAppEmpresasRouteImport } from './routes/_authenticated/_app/empresas'
 import { Route as AuthenticatedAppFinanceiroRouteImport } from './routes/_authenticated/_app/financeiro'
 import { Route as AuthenticatedAppVistoriasRouteImport } from './routes/_authenticated/_app/vistorias'
@@ -128,6 +129,12 @@ const AuthenticatedAppDocumentosRoute =
   AuthenticatedAppDocumentosRouteImport.update({
     id: '/documentos',
     path: '/documentos',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppEcossistemaRoute =
+  AuthenticatedAppEcossistemaRouteImport.update({
+    id: '/ecossistema',
+    path: '/ecossistema',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
 const AuthenticatedAppEmpresasRoute =
@@ -252,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedAppDashboardRoute
   '/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/documentos': typeof AuthenticatedAppDocumentosRoute
+  '/ecossistema': typeof AuthenticatedAppEcossistemaRoute
   '/empresas': typeof AuthenticatedAppEmpresasRouteWithChildren
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
@@ -284,6 +292,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedAppDashboardRoute
   '/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/documentos': typeof AuthenticatedAppDocumentosRoute
+  '/ecossistema': typeof AuthenticatedAppEcossistemaRoute
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
@@ -318,6 +327,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/dashboard': typeof AuthenticatedAppDashboardRoute
   '/_authenticated/_app/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/_authenticated/_app/documentos': typeof AuthenticatedAppDocumentosRoute
+  '/_authenticated/_app/ecossistema': typeof AuthenticatedAppEcossistemaRoute
   '/_authenticated/_app/empresas': typeof AuthenticatedAppEmpresasRouteWithChildren
   '/_authenticated/_app/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/_authenticated/_app/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard-comercial'
     | '/documentos'
+    | '/ecossistema'
     | '/empresas'
     | '/financeiro'
     | '/vistorias'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard-comercial'
     | '/documentos'
+    | '/ecossistema'
     | '/financeiro'
     | '/contratos/$id'
     | '/empresas/$id'
@@ -418,6 +430,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/dashboard'
     | '/_authenticated/_app/dashboard-comercial'
     | '/_authenticated/_app/documentos'
+    | '/_authenticated/_app/ecossistema'
     | '/_authenticated/_app/empresas'
     | '/_authenticated/_app/financeiro'
     | '/_authenticated/_app/vistorias'
@@ -560,6 +573,13 @@ declare module '@tanstack/react-router' {
       path: '/documentos'
       fullPath: '/documentos'
       preLoaderRoute: typeof AuthenticatedAppDocumentosRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/ecossistema': {
+      id: '/_authenticated/_app/ecossistema'
+      path: '/ecossistema'
+      fullPath: '/ecossistema'
+      preLoaderRoute: typeof AuthenticatedAppEcossistemaRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/empresas': {
@@ -742,6 +762,7 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppDashboardRoute: typeof AuthenticatedAppDashboardRoute
   AuthenticatedAppDashboardComercialRoute: typeof AuthenticatedAppDashboardComercialRoute
   AuthenticatedAppDocumentosRoute: typeof AuthenticatedAppDocumentosRoute
+  AuthenticatedAppEcossistemaRoute: typeof AuthenticatedAppEcossistemaRoute
   AuthenticatedAppEmpresasRoute: typeof AuthenticatedAppEmpresasRouteWithChildren
   AuthenticatedAppFinanceiroRoute: typeof AuthenticatedAppFinanceiroRoute
   AuthenticatedAppVistoriasRoute: typeof AuthenticatedAppVistoriasRouteWithChildren
@@ -756,6 +777,7 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppDashboardComercialRoute:
     AuthenticatedAppDashboardComercialRoute,
   AuthenticatedAppDocumentosRoute: AuthenticatedAppDocumentosRoute,
+  AuthenticatedAppEcossistemaRoute: AuthenticatedAppEcossistemaRoute,
   AuthenticatedAppEmpresasRoute: AuthenticatedAppEmpresasRouteWithChildren,
   AuthenticatedAppFinanceiroRoute: AuthenticatedAppFinanceiroRoute,
   AuthenticatedAppVistoriasRoute: AuthenticatedAppVistoriasRouteWithChildren,

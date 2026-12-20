@@ -1,6 +1,9 @@
-import type { CommercialPriceSource, CommercialSegmentKey } from "./commercial";
+import type { CommercialOption, CommercialPriceSource, CommercialSegmentKey } from "./commercial";
 
-export type GuidedSaleOverrides = Record<string, { amountCents: number; reason: string }>;
+export type GuidedSaleOverrides = Record<
+  string,
+  { amountCents?: number; reason?: string; choiceId?: string }
+>;
 export type GuidedSalePayment = {
   method: "pix" | "boleto" | "cartao" | "transferencia" | "dinheiro" | "outro";
   mode: "a_vista" | "parcelado";
@@ -10,6 +13,8 @@ export type GuidedSalePayment = {
   note?: string;
   discountModality?: "cash_full" | "installments_on_time" | "eligible_member";
   discountEvidence?: string;
+  appliedBaseCents?: number;
+  applicationEvidence?: string;
   feeKeys?: string[];
   feeEvidence?: string;
 };
@@ -49,6 +54,7 @@ export type GuidedSaleQuote = {
     grossCents: number | null;
     agreedCents: number | null;
     priceReason: string | null;
+    choice?: CommercialOption;
   }[];
   areaM2: number;
   grossCents: number | null;

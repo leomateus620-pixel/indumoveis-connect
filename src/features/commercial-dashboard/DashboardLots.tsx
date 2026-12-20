@@ -50,7 +50,10 @@ function DealSummary({ lot, financial }: { lot: CommercialLot; financial: boolea
       {lot.deal.companyName && <strong>{lot.deal.companyName}</strong>}
       <StatusBadge map={DEAL_STATUS} value={lot.deal.status} />
       {financial && lot.deal.spacePriceCents != null && (
-        <span className="tnum">{brl(lot.deal.spacePriceCents)}</span>
+        <span className="tnum">
+          {lot.status === "vendido" && "Alocação técnica · "}
+          {brl(lot.deal.spacePriceCents)}
+        </span>
       )}
     </span>
   );
@@ -143,7 +146,7 @@ function LotSheet({
                       {lot.grossCents == null ? "A confirmar" : brl(lot.grossCents)}
                       {lot.grossCents == null && lot.referenceCents != null && (
                         <small className="cd-field-note">
-                          Controle de vendas · {brl(lot.referenceCents)}
+                          Referência técnica · {brl(lot.referenceCents)}
                         </small>
                       )}
                       {lot.grossCents == null && pendingPrice[lot.pricingState] && (

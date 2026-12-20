@@ -87,6 +87,8 @@ export const MODULES: { key: string; label: string }[] = [
   { key: "vistorias", label: "Vistorias" },
   { key: "financeiro", label: "Financeiro Operacional" },
   { key: "agenda", label: "Agenda Indumóveis" },
+  { key: "ecossistema", label: "Ecossistema" },
+  { key: "contatos_ecossistema", label: "Contatos do Ecossistema" },
   { key: "documentos", label: "Documentos" },
   { key: "admin", label: "Administração" },
 ];

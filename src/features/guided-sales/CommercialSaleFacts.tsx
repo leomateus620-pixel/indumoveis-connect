@@ -22,10 +22,8 @@ const feeNames: Record<string, string> = {
   montagem_basica: "Montagem básica",
 };
 
-function priceDifference(sold: number, original: number) {
-  const difference = original - sold;
-  if (difference === 0) return "Sem diferença";
-  return `${difference > 0 ? "Desconto" : "Acréscimo"} de ${brl(Math.abs(difference))}`;
+function delta(sold: number, base: number) {
+  return (sold > base ? "+" : "") + brl(sold - base);
 }
 
 export function CommercialSaleFields({
@@ -36,7 +34,17 @@ export function CommercialSaleFields({
   variant?: "full" | "composition";
 }) {
   const full = variant === "full";
-  const usesControl = sale.lots.some((l) => l.originalCents === null && l.referenceCents != null);
+  const historical = sale.origin === "historical";
+  const outside = sale.lots.some(
+    (l) => l.segmentKey === "external" || l.segmentKey === "automobile",
+  );
+  const grouped = sale.lots.length > 1;
+  const financial = sale.spaceCents !== undefined || sale.quotedCents !== undefined;
+  const recorded = sale.discount;
+  const applied = recorded?.application;
+  const choices = sale.priceChoices;
+  // A recomputed stock total may mix control allocations and today's policy.
+  const reference = historical && outside ? null : sale.originalCents;
   const segments = new Map<CommercialSegmentKey | null, string[]>();
   for (const lot of sale.lots) {
     const codes = segments.get(lot.segmentKey) ?? [];
@@ -75,44 +83,89 @@ export function CommercialSaleFields({
             <Field label="Metragem fechada">{area(sale.areaM2)}</Field>
           </>
         )}
+        {financial && outside && (
+          <Field label="Base da negociação">
+            {choices?.length === sale.lots.length && choices.length > 0
+              ? choices.map(({ code, choice }) => (
+                  <span className="commercial-sale-lots" key={code}>
+                    {code} · {choice.label} · {brl(choice.amountCents)}
+                    <br />
+                    {choice.source}
+                  </span>
+                ))
+              : "Versão não confirmada"}
+          </Field>
+        )}
+        {reference != null && (
+          <Field label={historical ? "Referência do cadastro" : "Referência na prévia"}>
+            {brl(reference)}
+          </Field>
+        )}
+        {sale.quotedCents != null && (
+          <Field label={grouped ? "Orçamento do conjunto" : "Valor orçado no controle"}>
+            {brl(sale.quotedCents)}
+          </Field>
+        )}
         {sale.spaceCents != null && (
-          <>
-            <Field label={full ? "Valor do espaço" : "Espaços da venda"}>
-              {brl(sale.spaceCents)}
-            </Field>
-            <Field label="Taxas e despesas">{brl(sale.feesCents)}</Field>
-            {Object.entries(sale.fees ?? {}).map(([key, value]) => (
-              <Field label={feeNames[key] ?? key} key={key}>
-                {brl(value)}
+          <Field label={full && !grouped ? "Valor do espaço" : "Espaços da venda"}>
+            {brl(sale.spaceCents)}
+            {sale.spaceCents === 0 && (
+              <span className="commercial-sale-lots">Zero registrado · natureza em revisão</span>
+            )}
+          </Field>
+        )}
+        {sale.spaceCents != null && sale.quotedCents != null && (
+          <Field label="Espaço menos orçamento">{delta(sale.spaceCents, sale.quotedCents)}</Field>
+        )}
+        {sale.spaceCents != null && sale.quotedCents == null && reference != null && (
+          <Field label="Espaço menos referência">{delta(sale.spaceCents, reference)}</Field>
+        )}
+        {financial && historical && outside && sale.quotedCents == null && (
+          <Field label="Conferência">Sem orçamento comparável para esta operação.</Field>
+        )}
+        {recorded?.evidence && (
+          <Field
+            label={
+              applied?.state === "applied" && applied.proof
+                ? "Desconto aplicado"
+                : recorded.modality === "installments_on_time"
+                  ? "Condição de pontualidade pendente"
+                  : "Condição pactuada"
+            }
+          >
+            {recorded.basisPoints / 100}% · {recorded.condition} · {recorded.evidence}
+            {applied?.state === "applied" && applied.proof && (
+              <span className="commercial-sale-lots">
+                {brl(applied.amountCents)} sobre {brl(applied.baseCents)} · {applied.proof}
+              </span>
+            )}
+          </Field>
+        )}
+        {historical &&
+          outside &&
+          financial &&
+          Object.entries(feeNames)
+            .filter(([k]) => k !== "montagem_basica" && sale.fees?.[k] == null)
+            .map(([k, name]) => (
+              <Field key={k} label={name}>
+                Em branco no controle
               </Field>
             ))}
-            {full && (
-              <Field label="Total contratual">
-                <strong>{brl(sale.contractCents)}</strong>
-              </Field>
-            )}
-            <Field
-              label={usesControl ? "Referência do controle da venda" : "Valor original na tabela"}
-            >
-              {brl(sale.originalCents)}
+        {Object.entries(sale.fees ?? {})
+          .filter(([, v]) => v != null)
+          .map(([key, value]) => (
+            <Field label={feeNames[key] ?? key} key={key}>
+              {brl(value)}
             </Field>
-            {sale.quotedCents != null && (
-              <Field label="Valor orçado no controle">{brl(sale.quotedCents)}</Field>
-            )}
-            {sale.originalCents != null && (
-              <Field label={usesControl ? "Diferença para o controle" : "Diferença para a tabela"}>
-                {priceDifference(sale.spaceCents, sale.originalCents)}
-              </Field>
-            )}
-            {sale.quotedCents != null && sale.quotedCents !== sale.originalCents && (
-              <Field label="Diferença para o orçamento">
-                {priceDifference(sale.spaceCents, sale.quotedCents)}
-              </Field>
-            )}
-            {sale.originalCents == null && sale.quotedCents == null && (
-              <p>Referência de preço pendente.</p>
-            )}
-          </>
+          ))}
+        {sale.feesCents != null &&
+          !(historical && outside && !Object.values(sale.fees ?? {}).some((v) => v != null)) && (
+            <Field label="Taxas e despesas">{brl(sale.feesCents)}</Field>
+          )}
+        {full && sale.contractCents != null && (
+          <Field label="Total contratual">
+            <strong>{brl(sale.contractCents)}</strong>
+          </Field>
         )}
         {sale.conditionText && <Field label="Condição registrada">{sale.conditionText}</Field>}
       </dl>

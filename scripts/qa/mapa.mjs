@@ -147,7 +147,7 @@ try {
           .press("Enter");
         await panel(p).locator("h2").filter({ hasText: "Módulo 88" }).waitFor();
         assert.equal(drawing, await p.locator(".p3-plan-view>g").first().getAttribute("transform"));
-        assert.equal(calls.filter((c) => c.key === "get_commercial_sale").length, 1);
+        assert.equal(calls.filter((c) => c.key === "get_reconciled_sale").length, 1);
         await p.goBack();
         await panel(p).locator("h2").filter({ hasText: "Módulo 90" }).waitFor();
         await field.fill("23");
@@ -205,7 +205,7 @@ try {
       ]);
       assert.equal((await panel(p).innerText()).match(/Estrada Veículos/g)?.length, 1);
       await panel(p).locator(".im-unit-more > summary").click();
-      for (const expected of ["6.105,28", "1.210,00", "227,00", "4.086,00"])
+      for (const expected of ["6.105,28", "1.210,00", "227 m²", "Espaço menos orçamento"])
         await panel(p).getByText(expected).first().waitFor();
       await snap("externo-composicao");
       await p.keyboard.press("Escape");
@@ -216,7 +216,7 @@ try {
       await p.waitForURL((u) => u.searchParams.get("space") === find("external", "35").id);
       await p.goBack();
       await panel(p).locator("h2").filter({ hasText: "Lote 36" }).waitFor();
-      assert.equal(calls.filter((c) => c.key === "get_commercial_sale").length, 1);
+      assert.equal(calls.filter((c) => c.key === "get_reconciled_sale").length, 1);
       pass("Área externa · contrato, referência, validação, empresa única, grupo e Voltar", first);
       await go("/mapa?space=" + find("automobile", "45").id);
       const car = await checkSummary(p, ["Lote 45", "Disponível", "A confirmar"]);
@@ -311,7 +311,7 @@ try {
         await panel(p).innerHTML(),
         /R\$|Horizonte|934\/2027|saleGroupKey|Adicionar à venda|documento pendente/,
       );
-      assert.equal(calls.filter((c) => c.key === "get_commercial_sale").length, 0);
+      assert.equal(calls.filter((c) => c.key === "get_reconciled_sale").length, 0);
       pass("Consulta · 2D, grupo opaco, sem empresa, preço ou consulta de venda");
     });
   if (!process.env.QA_MAP_ONLY || process.env.QA_MAP_ONLY === "carrinho")

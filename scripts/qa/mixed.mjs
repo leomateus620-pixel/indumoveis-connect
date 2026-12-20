@@ -89,7 +89,7 @@ async function run(t) {
   await reserve([unit("p3", "25")], [0]);
   await t`update spaces set blocked=true where id=${unit("p3", "26")}`;
   const [{ overview, map, deleted }] =
-    await t`select get_commercial_overview(${ed}) overview,get_map_lots(${ed},null) map,get_commercial_sale(${ed},${initial}) deleted`;
+    await t`select get_commercial_overview(${ed}) overview,get_reconciled_lots(${ed},null,true) map,get_commercial_sale(${ed},${initial}) deleted`;
   assert.equal(deleted, null);
   const final = await read();
   assert.equal(final.sales.length, whole.sales.length + 1);
@@ -124,10 +124,10 @@ async function run(t) {
       const functions = {
         get_commercial_overview: async () => overview,
         get_commercial_details: async (args) => read(args.p_segment ?? null),
-        get_map_lots: async (args) =>
+        get_reconciled_lots: async (args) =>
           map.filter((l) => !args.p_segment || l.segmentKey === args.p_segment),
-        get_commercial_sale: async (args) =>
-          (await t`select get_commercial_sale(${ed},${args.p_deal_id}) sale`)[0].sale,
+        get_reconciled_sale: async (args) =>
+          (await t`select get_reconciled_sale(${ed},${args.p_deal_id}) sale`)[0].sale,
       };
       await p.route("**/rest/v1/rpc/*", async (route) => {
         const req = route.request(),

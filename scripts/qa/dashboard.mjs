@@ -125,7 +125,7 @@ try {
     [...asCents].sort((a, b) => b - a),
   );
   pass("Vendas · página, código, referência, nome sem acento, ordem e retorno", {
-    queries: calls.filter((c) => c.key === "get_commercial_sale").length,
+    queries: calls.filter((c) => c.key === "get_reconciled_sale").length,
   });
   await button("Ver vendas importadas").click();
   await p.locator(".cd-import-toggle[aria-pressed=true]").waitFor();
