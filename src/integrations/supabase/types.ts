@@ -307,6 +307,43 @@ export type Database = {
           },
         ]
       }
+      activity_people: {
+        Row: {
+          activity_id: string
+          edition_id: string
+          is_primary: boolean
+          person_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          edition_id: string
+          is_primary?: boolean
+          person_id: string
+        }
+        Update: {
+          activity_id?: string
+          edition_id?: string
+          is_primary?: boolean
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_people_edition_id_activity_id_fkey"
+            columns: ["edition_id", "activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["edition_id", "id"]
+          },
+          {
+            foreignKeyName: "activity_people_edition_id_person_id_fkey"
+            columns: ["edition_id", "person_id"]
+            isOneToOne: false
+            referencedRelation: "eco_roster"
+            referencedColumns: ["edition_id", "person_id"]
+          },
+        ]
+      }
       activity_reminder_deliveries: {
         Row: {
           activity_id: string
@@ -2311,6 +2348,284 @@ export type Database = {
             columns: ["root_id"]
             isOneToOne: false
             referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eco_history: {
+        Row: {
+          action: string
+          actor: string
+          changes: NonNullable<Json>
+          created_at: string
+          edition_id: string
+          id: string
+          person_id: string | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor: string
+          changes: NonNullable<Json>
+          created_at?: string
+          edition_id: string
+          id?: string
+          person_id?: string | null
+          source: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          changes?: NonNullable<Json>
+          created_at?: string
+          edition_id?: string
+          id?: string
+          person_id?: string | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_history_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eco_invitations: {
+        Row: {
+          decided_at: string | null
+          decided_by: string | null
+          edition_id: string
+          id: string
+          person_id: string
+          requested_at: string
+          requested_by: string
+          revision: number
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          decided_at?: string | null
+          decided_by?: string | null
+          edition_id: string
+          id?: string
+          person_id: string
+          requested_at?: string
+          requested_by: string
+          revision: number
+          state: string
+        }
+        Update: {
+          decided_at?: string | null
+          decided_by?: string | null
+          edition_id?: string
+          id?: string
+          person_id?: string
+          requested_at?: string
+          requested_by?: string
+          revision?: number
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_invitations_edition_id_person_id_fkey"
+            columns: ["edition_id", "person_id"]
+            isOneToOne: false
+            referencedRelation: "eco_roster"
+            referencedColumns: ["edition_id", "person_id"]
+          },
+        ]
+      }
+      eco_memberships: {
+        Row: {
+          commission_id: string | null
+          created_at: string
+          created_by: string
+          edition_id: string
+          ends_on: string | null
+          evidence: string
+          id: string
+          kind: string
+          origin: string
+          person_id: string
+          starts_on: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          commission_id?: string | null
+          created_at?: string
+          created_by: string
+          edition_id: string
+          ends_on?: string | null
+          evidence: string
+          id?: string
+          kind: string
+          origin: string
+          person_id: string
+          starts_on?: string
+          title: string
+        }
+        Update: {
+          commission_id?: string | null
+          created_at?: string
+          created_by?: string
+          edition_id?: string
+          ends_on?: string | null
+          evidence?: string
+          id?: string
+          kind?: string
+          origin?: string
+          person_id?: string
+          starts_on?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_memberships_edition_id_commission_id_fkey"
+            columns: ["edition_id", "commission_id"]
+            isOneToOne: false
+            referencedRelation: "commissions"
+            referencedColumns: ["edition_id", "id"]
+          },
+          {
+            foreignKeyName: "eco_memberships_edition_id_person_id_fkey"
+            columns: ["edition_id", "person_id"]
+            isOneToOne: false
+            referencedRelation: "eco_roster"
+            referencedColumns: ["edition_id", "person_id"]
+          },
+        ]
+      }
+      eco_people: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          profile_id: string | null
+          revision: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          profile_id?: string | null
+          revision?: number
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          profile_id?: string | null
+          revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_people_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eco_portraits: {
+        Row: {
+          created_at: string
+          created_by: string
+          edition_id: string
+          id: string
+          person_id: string
+          proof: string
+          retired_at: string | null
+          sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          edition_id: string
+          id?: string
+          person_id: string
+          proof: string
+          retired_at?: string | null
+          sha256: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          edition_id?: string
+          id?: string
+          person_id?: string
+          proof?: string
+          retired_at?: string | null
+          sha256?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_portraits_edition_id_person_id_fkey"
+            columns: ["edition_id", "person_id"]
+            isOneToOne: false
+            referencedRelation: "eco_roster"
+            referencedColumns: ["edition_id", "person_id"]
+          },
+        ]
+      }
+      eco_roster: {
+        Row: {
+          created_at: string
+          created_by: string
+          edition_id: string
+          person_id: string
+          review: boolean
+          source_hash: string
+          source_key: string
+          source_ref: string
+          source_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          edition_id: string
+          person_id: string
+          review?: boolean
+          source_hash: string
+          source_key: string
+          source_ref: string
+          source_version: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          edition_id?: string
+          person_id?: string
+          review?: boolean
+          source_hash?: string
+          source_key?: string
+          source_ref?: string
+          source_version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eco_roster_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eco_roster_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "eco_people"
             referencedColumns: ["id"]
           },
         ]
@@ -4595,6 +4910,35 @@ export type Database = {
         Args: { _name: string; _size: number }
         Returns: undefined
       }
+      eco_add_email: {
+        Args: {
+          p_edition_id: string
+          p_email: string
+          p_person: string
+          p_revision: number
+        }
+        Returns: undefined
+      }
+      eco_can_read_portrait: { Args: { object_name: string }; Returns: boolean }
+      eco_invitation: {
+        Args: {
+          p_action: string
+          p_edition_id: string
+          p_person: string
+          p_revision: number
+        }
+        Returns: string
+      }
+      eco_link_profile: {
+        Args: {
+          p_edition_id: string
+          p_evidence: string
+          p_person: string
+          p_profile: string
+          p_revision: number
+        }
+        Returns: undefined
+      }
       enqueue_google_sync: {
         Args: {
           p_activity: string
@@ -4697,6 +5041,8 @@ export type Database = {
         Args: { p_contract_id: string }
         Returns: Json
       }
+      get_eco_attendees: { Args: { p_edition_id: string }; Returns: Json }
+      get_ecosystem: { Args: { p_edition_id: string }; Returns: Json }
       get_exhibitor_origin_sales: {
         Args: { p_edition_id: string }
         Returns: Json
@@ -4952,6 +5298,30 @@ export type Database = {
           p_id: string
           p_is_active: boolean
           p_name: string
+        }
+        Returns: string
+      }
+      save_activity_v2: {
+        Args: {
+          p_activity_id: string
+          p_all_day: boolean
+          p_assignee_ids: string[]
+          p_category_id: string
+          p_commission_ids: string[]
+          p_description: string
+          p_edition_id: string
+          p_end_local: string
+          p_expected_version: number
+          p_idempotency_key: string
+          p_kind: string
+          p_location: string
+          p_person_ids: string[]
+          p_primary_assignee: string
+          p_primary_person: string
+          p_related_id: string
+          p_related_type: string
+          p_start_local: string
+          p_title: string
         }
         Returns: string
       }
