@@ -981,6 +981,73 @@ export type Database = {
           },
         ]
       }
+      commercial_price_options: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          edition_id: string
+          evidence: string
+          fixed_cents: number | null
+          id: string
+          label: string
+          policy_version: number
+          rate_cents: number | null
+          retired_at: string | null
+          source: string
+          space_id: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          edition_id: string
+          evidence: string
+          fixed_cents?: number | null
+          id?: string
+          label: string
+          policy_version: number
+          rate_cents?: number | null
+          retired_at?: string | null
+          source: string
+          space_id: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          edition_id?: string
+          evidence?: string
+          fixed_cents?: number | null
+          id?: string
+          label?: string
+          policy_version?: number
+          rate_cents?: number | null
+          retired_at?: string | null
+          source?: string
+          space_id?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_price_options_edition_id_policy_version_fkey"
+            columns: ["edition_id", "policy_version"]
+            isOneToOne: false
+            referencedRelation: "commercial_pricing_policies"
+            referencedColumns: ["edition_id", "version"]
+          },
+          {
+            foreignKeyName: "commercial_price_options_edition_id_space_id_fkey"
+            columns: ["edition_id", "space_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_external_space_links"
+            referencedColumns: ["edition_id", "space_id"]
+          },
+        ]
+      }
       commercial_pricing_policies: {
         Row: {
           document_date: string
@@ -2299,6 +2366,120 @@ export type Database = {
           year?: number
         }
         Relationships: []
+      }
+      external_control_quotes: {
+        Row: {
+          area_m2: number
+          closed_m2: number | null
+          edition_id: string
+          formula: string | null
+          lot_numbers: number[]
+          quoted_cents: number
+          rate_cents: number | null
+          recorded_at: string
+          sheet: string
+          source_code: string
+          source_name: string
+          source_row: number
+          source_sha256: string
+          space_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          area_m2: number
+          closed_m2?: number | null
+          edition_id: string
+          formula?: string | null
+          lot_numbers: number[]
+          quoted_cents: number
+          rate_cents?: number | null
+          recorded_at?: string
+          sheet: string
+          source_code: string
+          source_name: string
+          source_row: number
+          source_sha256: string
+          space_ids: string[]
+        }
+        Update: {
+          area_m2?: number
+          closed_m2?: number | null
+          edition_id?: string
+          formula?: string | null
+          lot_numbers?: number[]
+          quoted_cents?: number
+          rate_cents?: number | null
+          recorded_at?: string
+          sheet?: string
+          source_code?: string
+          source_name?: string
+          source_row?: number
+          source_sha256?: string
+          space_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_control_quotes_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      external_measurements: {
+        Row: {
+          axis: string
+          edition_id: string
+          evidence: string
+          locator: string
+          part: number
+          revision: number
+          source: string
+          space_id: string
+          status: string
+          value: number | null
+          verified_at: string
+          verified_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          axis: string
+          edition_id: string
+          evidence: string
+          locator: string
+          part?: number
+          revision: number
+          source: string
+          space_id: string
+          status: string
+          value?: number | null
+          verified_at?: string
+          verified_by: string
+        }
+        Update: {
+          axis?: string
+          edition_id?: string
+          evidence?: string
+          locator?: string
+          part?: number
+          revision?: number
+          source?: string
+          space_id?: string
+          status?: string
+          value?: number | null
+          verified_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_measurements_edition_id_space_id_fkey"
+            columns: ["edition_id", "space_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_external_space_links"
+            referencedColumns: ["edition_id", "space_id"]
+          },
+        ]
       }
       floor_plans: {
         Row: {
@@ -4424,6 +4605,10 @@ export type Database = {
         Returns: undefined
       }
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: Json }
+      external_price_choices: {
+        Args: { ed: string; m2: number; policy: number; unit_id: string }
+        Returns: Json
+      }
       finalize_document_upload: { Args: { p_id: string }; Returns: Json }
       finish_agenda_push: {
         Args: {
@@ -4555,6 +4740,14 @@ export type Database = {
           p_pavilion_number?: number
           p_revision: number
         }
+        Returns: Json
+      }
+      get_reconciled_lots: {
+        Args: { p_edition_id: string; p_map?: boolean; p_segment?: string }
+        Returns: Json
+      }
+      get_reconciled_sale: {
+        Args: { p_deal_id: string; p_edition_id: string }
         Returns: Json
       }
       get_sale_attachment_counts: {
