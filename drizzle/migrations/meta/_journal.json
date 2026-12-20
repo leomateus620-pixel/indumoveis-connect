@@ -148,6 +148,13 @@
       "when": 1797748684286,
       "tag": "0020_0020_ecosystem",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797809797761,
+      "tag": "0021_people",
+      "breakpoints": true
     }
   ]
 }

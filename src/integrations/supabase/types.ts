@@ -4219,6 +4219,70 @@ export type Database = {
           },
         ]
       }
+      person_access: {
+        Row: {
+          actor: string
+          approved_role: Database["public"]["Enums"]["app_role"]
+          created_at: string
+          edition_id: string
+          evidence: string
+          expires_at: string
+          operation: string
+          person_id: string
+          policy: NonNullable<Json>
+          profile_id: string | null
+          revision: number
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          approved_role: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          edition_id: string
+          evidence: string
+          expires_at?: string
+          operation?: string
+          person_id: string
+          policy: NonNullable<Json>
+          profile_id?: string | null
+          revision: number
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          actor?: string
+          approved_role?: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          edition_id?: string
+          evidence?: string
+          expires_at?: string
+          operation?: string
+          person_id?: string
+          policy?: NonNullable<Json>
+          profile_id?: string | null
+          revision?: number
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "person_access_edition_id_person_id_fkey"
+            columns: ["edition_id", "person_id"]
+            isOneToOne: false
+            referencedRelation: "eco_roster"
+            referencedColumns: ["edition_id", "person_id"]
+          },
+          {
+            foreignKeyName: "person_access_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: true
+            referencedRelation: "eco_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -4897,6 +4961,10 @@ export type Database = {
         Returns: string
       }
       deal_snapshot: { Args: { p_deal_id: string }; Returns: Json }
+      delivery_transition: {
+        Args: { actor_id: string; next_state: string; ticket: string }
+        Returns: string
+      }
       doc_entity_label: {
         Args: { _id: string; _type: string }
         Returns: string
@@ -5053,6 +5121,7 @@ export type Database = {
         Args: { p_edition_id: string }
         Returns: Json
       }
+      get_identities: { Args: { p_module: string }; Returns: Json }
       get_map_lots: {
         Args: { p_edition_id: string; p_segment?: string }
         Returns: Json
@@ -5139,6 +5208,19 @@ export type Database = {
         Returns: boolean
       }
       historical_party_name: { Args: { p_name: string }; Returns: string }
+      identity_eligible: {
+        Args: { p_module: string; p_profile: string }
+        Returns: boolean
+      }
+      identity_visible: {
+        Args: {
+          ed: string
+          p_module: string
+          p_person: string
+          p_profile: string
+        }
+        Returns: boolean
+      }
       link_commercial_external_space: {
         Args: {
           p_edition_id: string
@@ -5166,6 +5248,50 @@ export type Database = {
       pavilion_valid_path: { Args: { p: string }; Returns: boolean }
       pavilion_valid_point: { Args: { p: Json }; Returns: boolean }
       pavilion_valid_polygon: { Args: { p: Json }; Returns: boolean }
+      person_apply: {
+        Args: {
+          ed: string
+          evidence: string
+          expected: string
+          item: Json
+          op: string
+          unit: string
+        }
+        Returns: Json
+      }
+      person_change: {
+        Args: {
+          action_key: string
+          ed: string
+          expected: number
+          info: Json
+          op: string
+          subject: string
+        }
+        Returns: string
+      }
+      person_claim: {
+        Args: {
+          approved: Json
+          ed: string
+          evidence: string
+          expected: number
+          op: string
+          scope: Database["public"]["Enums"]["app_role"]
+          subject: string
+        }
+        Returns: Json
+      }
+      person_directory: { Args: { ed: string }; Returns: Json }
+      person_finish: {
+        Args: { account: string; ticket: string }
+        Returns: undefined
+      }
+      person_operator: { Args: { ed: string; op: string }; Returns: undefined }
+      person_review: {
+        Args: { ed: string; items: Json; op: string }
+        Returns: Json
+      }
       prepare_agenda_event: {
         Args: { p_claimed_at: string; p_event: string; p_profiles: string[] }
         Returns: number
