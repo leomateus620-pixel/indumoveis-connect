@@ -70,7 +70,7 @@ try {
   await a.p.getByText("Inclusão para Bruno Lima.").waitFor();
   await a.snap("amanha-a");
   const save = a.p.waitForResponse(
-    (res) => res.url().endsWith("/rpc/save_activity") && res.request().method() === "POST",
+    (res) => /\/rpc\/save_activity(?:_v2)?$/.test(res.url()) && res.request().method() === "POST",
   );
   await button(a.p, "Salvar").click();
   const response = await save;

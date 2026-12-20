@@ -500,11 +500,13 @@ function ShellHeader({
               <span className="font-semibold text-foreground">{edition.name}</span>
               <span
                 className={
-                  current.to === "/agenda" ||
-                  current.to === "/dashboard-comercial" ||
-                  current.to === "/mapa"
-                    ? "hidden sm:inline"
-                    : undefined
+                  current.to === "/ecossistema"
+                    ? "hidden lg:inline"
+                    : current.to === "/agenda" ||
+                        current.to === "/dashboard-comercial" ||
+                        current.to === "/mapa"
+                      ? "hidden sm:inline"
+                      : undefined
                 }
               >
                 {" "}

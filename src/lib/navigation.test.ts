@@ -11,9 +11,10 @@ const perms = (...modules: string[]) =>
   Object.fromEntries(modules.map((m) => [m, { read: true, write: false }]));
 
 describe("navigation registry", () => {
-  it("groups the operational destinations in six categories", () => {
+  it("groups the operational destinations in seven categories", () => {
     expect(NAV_CATEGORIES.map((c) => c.title)).toEqual([
       "Agenda",
+      "Ecossistema",
       "Mapa Comercial",
       "Empresas / Expositores",
       "Financeiro",
@@ -24,6 +25,7 @@ describe("navigation registry", () => {
       [
         "/admin",
         "/agenda",
+        "/ecossistema",
         "/comercializacao",
         "/contratos",
         "/dashboard",

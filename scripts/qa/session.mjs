@@ -41,7 +41,7 @@ try {
     await button(p, "Amanhã").click();
     const keys = [];
     let fail = true;
-    await p.route("**/rest/v1/rpc/save_activity", async (route) => {
+    await p.route(/\/rest\/v1\/rpc\/save_activity(?:_v2)?$/, async (route) => {
       if (route.request().method() !== "POST") return route.fallback();
       keys.push(route.request().postDataJSON().p_idempotency_key);
       if (fail) {
@@ -69,7 +69,10 @@ try {
     await p.getByRole("dialog", { name: unique }).waitFor();
     const [{ id }] = await db`select id from activities where title=${unique} and created_by=${A}`;
     assert.equal(new URL(p.url()).searchParams.get("activity"), id);
-    assert.equal(calls.filter((e) => e.key === "save_activity").length, 1);
+    assert.equal(
+      calls.filter((e) => ["save_activity", "save_activity_v2"].includes(e.key)).length,
+      1,
+    );
     pass("Reenvio após erro, mesma chave, clique duplo e atividade fora da busca");
     await p.keyboard.press("Escape");
     await p.getByRole("dialog").waitFor({ state: "hidden" });
@@ -194,7 +197,7 @@ try {
       !calls
         .slice(from)
         .some((e) =>
-          ["get_commercial_details", "get_commercial_sale", "get_commercial_overview"].includes(
+          ["get_commercial_details", "get_reconciled_sale", "get_commercial_overview"].includes(
             e.key,
           ),
         ),

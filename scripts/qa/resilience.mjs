@@ -70,7 +70,7 @@ try {
     "Sem referência inventada enquanto a venda está indisponível. Repetição por toque",
     mobile,
     async ({ p, go, snap }) => {
-      const recover = await fail(p, "get_commercial_sale");
+      const recover = await fail(p, "get_reconciled_sale");
       await go(sold);
       await button(p, "Planta").tap();
       const retry = button(p, "Tentar carregar a venda");
@@ -87,7 +87,7 @@ try {
     "Falha no inventário, sem oferta obsoleta. A planta volta a usar a fonte principal",
     {},
     async ({ p, go, snap }) => {
-      const recover = await fail(p, "get_map_lots");
+      const recover = await fail(p, "get_reconciled_lots");
       await go("/mapa/pavilhoes/3/interior?lote=23");
       await button(p, "Planta").click();
       const retry = button(p, "Tentar novamente");
@@ -107,10 +107,10 @@ try {
     async ({ p, go, snap }) => {
       const name =
         "Associação Regional de Fabricantes de Móveis, Acessórios e Equipamentos para Ambientes de Trabalho e Convivência do Noroeste";
-      await p.route(rpc("get_commercial_sale"), async (route) => {
+      await p.route(rpc("get_reconciled_sale"), async (route) => {
         if (route.request().method() !== "POST") return route.fallback();
         const response = await route.fetch({
-          url: rest + "/rpc/get_commercial_sale",
+          url: rest + "/rpc/get_reconciled_sale",
           maxRedirects: 0,
         });
         assert.equal(response.status(), 200);

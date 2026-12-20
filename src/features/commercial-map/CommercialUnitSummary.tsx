@@ -4,7 +4,8 @@ import type { CommercialLot } from "@/lib/commercial";
 import { commercialDocumentStates } from "@/lib/commercial";
 import { area, brl, SPACE_STATUS } from "@/lib/format";
 import { useUnitTerms } from "@/lib/use-unit-terms";
-import { termFor } from "@/lib/terminology";
+import { ExternalFacts } from "./ExternalFacts";
+import { isOutdoorSegment, termFor } from "@/lib/terminology";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
 import { saleLotProblem } from "@/features/guided-sales/selection";
 import {
@@ -48,18 +49,21 @@ function Individual({ lot }: { lot: CommercialLot }) {
 function SelectedFacts({ lot }: { lot: CommercialLot }) {
   return (
     <dl className="im-unit-technical">
-      {lot.status === "vendido" && lot.deal?.spacePriceCents != null && (
-        <>
-          <dt>Valor registrado da unidade</dt>
-          <dd>{brl(lot.deal.spacePriceCents)}</dd>
-        </>
-      )}
+      {!isOutdoorSegment(lot.segmentKey) &&
+        lot.status === "vendido" &&
+        lot.deal?.spacePriceCents != null && (
+          <>
+            <dt>Valor registrado da unidade</dt>
+            <dd>{brl(lot.deal.spacePriceCents)}</dd>
+          </>
+        )}
       {lot.pricingBasis === "fixed" ? (
         <>
           <dt>Base de cálculo</dt>
           <dd>Preço fixo</dd>
         </>
       ) : (
+        !isOutdoorSegment(lot.segmentKey) &&
         lot.tariffCents != null && (
           <>
             <dt>Tarifa por m²</dt>
@@ -69,13 +73,17 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
       )}
       {lot.referenceCents != null && (
         <>
-          <dt>Referência do controle individual</dt>
+          <dt>
+            {lot.control && !lot.control.conflict && lot.control.codes.length > 1
+              ? "Alocação técnica do orçamento"
+              : "Referência técnica do controle"}
+          </dt>
           <dd>{brl(lot.referenceCents)}</dd>
         </>
       )}
       {lot.cornerState && (
         <>
-          <dt>Classificação</dt>
+          <dt>Classificação no cadastro</dt>
           <dd>
             {lot.cornerState === "corner"
               ? "Esquina"
@@ -87,7 +95,7 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
       )}
       {lot.policyVersion != null && (
         <>
-          <dt>Versão da tabela</dt>
+          <dt>Política do cadastro</dt>
           <dd>{lot.policyVersion}</dd>
         </>
       )}
@@ -198,6 +206,7 @@ function UnitContent({
   const mode = useCommercialSaleMode();
   const { lot, note } = view;
   const sold = view.kind === "sold";
+  const outside = isOutdoorSegment(lot.segmentKey);
   const sale = sold ? view.sale : undefined;
   const label = terms.unit(lot.segmentKey);
   const status = SPACE_STATUS[lot.status]?.label ?? "Situação a confirmar";
@@ -234,10 +243,11 @@ function UnitContent({
           {view.kind === "operational" && lot.deal?.companyName && (
             <Buyer name={lot.deal.companyName} />
           )}
-          <Individual lot={lot} />
+          {!outside && <Individual lot={lot} />}
         </>
       )}
-      {note && (
+      {outside && <ExternalFacts lot={lot} />}
+      {note && !(outside && lot.pricingState === "no_tariff") && (
         <p className="im-unit-note">
           <TriangleAlert size={15} aria-hidden="true" />
           {note}
@@ -277,7 +287,7 @@ function UnitContent({
               <CommercialSaleFields sale={sale} variant="composition" />
             </>
           )}
-          {sold && (
+          {sold && !outside && (
             <>
               <h3>
                 {label} {lot.code}

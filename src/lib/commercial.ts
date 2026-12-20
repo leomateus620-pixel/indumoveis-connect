@@ -46,7 +46,56 @@ export type CommercialOverview = {
   activity: boolean;
 };
 
+export type CommercialOption = {
+  id: string;
+  label: string;
+  source: string;
+  amountCents: number;
+  rateCents?: number | null;
+  validFrom?: string;
+  validUntil?: string | null;
+  evidence?: string;
+};
+export type ControlQuote =
+  | { conflict: true }
+  | {
+      conflict?: false;
+      row: number;
+      codes: number[];
+      area: number;
+      rateCents: number | null;
+      quotedCents: number;
+      source: string;
+      sheet: string;
+      sha256: string;
+      formula: string | null;
+    };
+export type PhysicalMeasure = {
+  axis: "frontage" | "side" | "area";
+  part: number;
+  value: number | null;
+  status: "confirmed" | "conflicting" | "pending" | "block_reference";
+  source: string;
+  locator: string;
+  evidence: string;
+  revision: number;
+  verifiedAt: string;
+};
 export type CommercialLot = {
+  physical?: {
+    number: number;
+    plan: string;
+    page: number;
+    sha256: string;
+    street: string | null;
+    areaEvidence: string;
+    measurements: PhysicalMeasure[] | null;
+  };
+  control?: ControlQuote | null;
+  regularCents?: number | null;
+  cornerCents?: number | null;
+  cornerReviewed?: boolean;
+  priceOptions?: CommercialOption[];
   id: string;
   segmentKey: CommercialSegmentKey;
   code: string;
@@ -143,6 +192,20 @@ export type CommercialSale = Omit<CommercialSaleSummary, "lotCount"> & {
     referenceCents?: number | null;
     originalCents?: number | null;
   }[];
+  priceChoices?: { code: string; choice: CommercialOption; agreedCents: number }[] | null;
+  discount?: {
+    modality: string;
+    evidence: string;
+    basisPoints: number;
+    condition: string;
+    version: number;
+    application?: {
+      state: "conditional" | "agreed" | "applied";
+      proof?: string;
+      baseCents?: number;
+      amountCents?: number;
+    } | null;
+  } | null;
   occupants?: { code: string; buyer: string; sourceCode: string }[] | null;
   spaceCents?: number | null;
   feesCents?: number | null;

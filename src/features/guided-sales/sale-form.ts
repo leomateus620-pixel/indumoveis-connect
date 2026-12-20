@@ -1,4 +1,5 @@
-import type { CommercialLot } from "@/lib/commercial";
+import type { GuidedSaleOverrides } from "@/lib/guided-sales";
+import type { CommercialLot, CommercialOption } from "@/lib/commercial";
 import { fileExt, validateDocFile } from "@/lib/documents";
 import { errMsg } from "@/lib/format";
 
@@ -33,13 +34,43 @@ export function readPositiveCents(value: string): number | null {
   return Number.isSafeInteger(cents) && cents > 0 && cents <= 999_999_999_999 ? cents : null;
 }
 
-export function agreedPrices(lots: readonly CommercialLot[], fields: PriceFields) {
-  const overrides: Record<string, { amountCents: number; reason: string }> = {};
+export function priceChoices(lot: CommercialLot): CommercialOption[] {
+  const policy =
+    lot.grossCents != null && !(lot.cornerState === "corner" && lot.cornerReviewed === false)
+      ? [
+          {
+            id: "policy",
+            label: "Política " + (lot.policyVersion ?? "do cadastro"),
+            source: lot.policySource ?? "Cadastro comercial",
+            amountCents: lot.grossCents,
+          },
+        ]
+      : [];
+  return [...policy, ...(lot.priceOptions ?? [])];
+}
+export function agreedPrices(
+  lots: readonly CommercialLot[],
+  fields: PriceFields,
+  selected: Record<string, string> = {},
+) {
+  const overrides: GuidedSaleOverrides = {};
   let agreedCents = 0;
   for (const lot of lots) {
     const field = fields[lot.id];
-    if (!field && lot.grossCents != null) {
-      agreedCents += lot.grossCents;
+    const options = priceChoices(lot);
+    const choice = lot.priceOptions?.length
+      ? options.find((o) => o.id === selected[lot.id])
+      : options[0];
+    if (lot.priceOptions?.length && !choice)
+      return {
+        overrides,
+        agreedCents: null,
+        issue: "Escolha a versão de preço da unidade " + lot.code + ".",
+      };
+    const selection = choice && lot.priceOptions?.length ? { choiceId: choice.id } : {};
+    if (!field && choice) {
+      if (selection.choiceId) overrides[lot.id] = selection;
+      agreedCents += choice.amountCents;
       continue;
     }
     const amountCents = readPositiveCents(field?.amount ?? "");
@@ -51,7 +82,7 @@ export function agreedPrices(lots: readonly CommercialLot[], fields: PriceFields
         issue: `Informe o valor positivo e o motivo para a unidade ${lot.code}.`,
       };
     }
-    overrides[lot.id] = { amountCents, reason };
+    overrides[lot.id] = { ...selection, amountCents, reason };
     agreedCents += amountCents;
   }
   return { overrides, agreedCents, issue: null };

@@ -133,7 +133,7 @@ export async function lab(browser, opts = {}) {
         json: { code: "503", message: "Fonte temporariamente indisponível" },
       });
     if (empty && key === "activities") return route.fulfill({ headers, json: [] });
-    if (delay && key === "get_commercial_sale") await new Promise((r) => setTimeout(r, delay));
+    if (delay && key === "get_reconciled_sale") await new Promise((r) => setTimeout(r, delay));
     try {
       const result = await route.fetch({
         url: api + path.slice(8) + url.search,

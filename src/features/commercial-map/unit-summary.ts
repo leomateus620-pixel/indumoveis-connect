@@ -85,9 +85,17 @@ export function presentUnit(
   const localIds = new Set(local.map((m) => m.id));
   const mixed = members.some((m) => !localIds.has(m.id));
   const measured = local.every((m) => m.areaM2 != null && !m.areaPending);
+  const unresolvedArea = local.some(
+    (m) =>
+      m.physical &&
+      [41, 42].includes(m.physical.number) &&
+      !m.physical.measurements?.some((d) => d.axis === "area" && d.status === "confirmed"),
+  );
   const groupArea =
     sale?.areaM2 ??
-    (!mixed && measured ? local.reduce((sum, l) => sum + (l.areaM2 ?? 0), 0) : null);
+    (!mixed && measured && !unresolvedArea
+      ? local.reduce((sum, l) => sum + (l.areaM2 ?? 0), 0)
+      : null);
   return {
     ...base,
     kind: "sold" as const,

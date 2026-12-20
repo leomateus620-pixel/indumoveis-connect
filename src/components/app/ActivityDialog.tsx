@@ -52,12 +52,19 @@ import {
   type ActivitySource,
 } from "@/lib/agenda";
 import { civilOffset, durationLabel } from "@/lib/agenda-week";
+import { normalizeSearch, orgId, organizationalNotice, type AgendaPerson } from "@/lib/ecosystem";
 import { errMsg } from "@/lib/format";
 import { ActivityOriginPicker } from "./ActivityOriginPicker";
 import { cn } from "@/lib/utils";
 import "./ActivityDialog.css";
 
-type ActivityDefaults = { title?: string; description?: string; date?: string };
+type ActivityDefaults = {
+  assignee?: string;
+  commission?: string;
+  title?: string;
+  description?: string;
+  date?: string;
+};
 type Related = { type: string; id: string };
 type ActivityForm = ReturnType<typeof blankForm>;
 type EditorSession = {
@@ -95,7 +102,27 @@ export function ActivityDialog({
   const { data: me } = useMe();
   const { data: categories = [] } = useActivityCategories();
   const { data: commissions = [] } = useCommissions();
-  const { data: people = [] } = useAgendaPeople();
+  const { data: directory = [], directoryError } = useAgendaPeople();
+  const [memberFilter, setMemberFilter] = useState("");
+  const [personSearch, setPersonSearch] = useState("");
+  const people = useMemo(() => {
+    const list = [...directory];
+    for (const row of activity?.activity_assignees ?? []) {
+      if (row.person_id && !list.some((p) => p.id === row.profile_id)) {
+        const i = list.findIndex((p) => p.personId === row.person_id);
+        const unchanged = {
+          id: row.profile_id,
+          full_name: row.profiles.full_name,
+          commissions: list[i]?.commissions,
+        };
+        if (i < 0) list.push(unchanged);
+        else list[i] = unchanged;
+      }
+    }
+    return list;
+  }, [directory, activity]);
+  const personName = (p: AgendaPerson) =>
+    (p.full_name || p.email || "Participante") + (orgId(p.id) ? " · " + organizationalNotice : "");
   const idempotency = useRef(crypto.randomUUID());
   const session = useRef<EditorSession | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -128,6 +155,8 @@ export function ActivityDialog({
       setForm(
         activity ? activityForm(activity, edition?.timezone) : blankForm(defaults, related, me?.id),
       );
+      setPersonSearch("");
+      setMemberFilter("");
       setDirty(false);
       if (!activity) idempotency.current = crypto.randomUUID();
       return;
@@ -161,7 +190,7 @@ export function ActivityDialog({
       }
       if (current.relatedType !== related?.type) fill("relatedType", related?.type ?? "");
       if (current.relatedId !== related?.id) fill("relatedId", related?.id ?? "");
-      if (current.userId !== me?.id) fill("primaryAssignee", me?.id ?? "");
+      if (current.userId !== me?.id) fill("primaryAssignee", defaults?.assignee ?? me?.id ?? "");
       current.title = defaults?.title;
       current.description = defaults?.description;
       current.relatedType = related?.type;
@@ -215,9 +244,15 @@ export function ActivityDialog({
         : "";
   const missingOrigin = !!form.relatedType && !form.relatedId;
   const peopleIds = [...new Set([form.primaryAssignee, ...form.assigneeIds].filter(Boolean))];
+  const filtered = people.filter(
+    (p) =>
+      peopleIds.includes(p.id) ||
+      ((!memberFilter || p.commissions?.includes(memberFilter)) &&
+        normalizeSearch(personName(p)).includes(normalizeSearch(personSearch))),
+  );
   const names = (ids: string[]) =>
     people
-      .filter((row) => ids.includes(row.id))
+      .filter((row) => !orgId(row.id) && ids.includes(row.id))
       .map((row) => row.full_name || row.email)
       .join(", ");
   const previousIds = new Set<string>(
@@ -242,6 +277,8 @@ export function ActivityDialog({
       if (submitting.current) throw new Error("Salvamento em andamento");
       if (!edition) throw new Error("A edição ainda não foi carregada");
       if (invalid) throw new Error(invalid);
+      if (peopleIds.some((id) => orgId(id) && !people.some((p) => p.id === id)))
+        throw new Error("Confirme a seleção no diretório antes de salvar.");
       if (missingOrigin) throw new Error("Escolha o registro da origem.");
       submitting.current = true;
       try {
@@ -263,6 +300,7 @@ export function ActivityDialog({
           p_related_id: form.relatedId || null,
           p_expected_version: session.current?.expectedVersion ?? 0,
           p_idempotency_key: activity ? null : idempotency.current,
+          includePeople: !!me?.perms?.ecossistema?.read,
         });
       } finally {
         submitting.current = false;
@@ -510,6 +548,40 @@ export function ActivityDialog({
             </FormGroup>
 
             <FormGroup title="Equipe" icon={Users}>
+              {directoryError && (
+                <p role="alert">
+                  Não foi possível consultar o diretório. Os vínculos atuais serão preservados.
+                </p>
+              )}
+              <div className="activity-editor__columns">
+                <FormRow label="Buscar pessoa" htmlFor="activity-person-search">
+                  <Input
+                    id="activity-person-search"
+                    type="search"
+                    value={personSearch}
+                    onChange={(e) => setPersonSearch(e.target.value)}
+                    placeholder="Nome do responsável ou participante"
+                  />
+                </FormRow>
+                {people.some((p) => p.commissions?.length) && (
+                  <FormRow label="Filtrar integrantes" htmlFor="activity-members">
+                    <NativeSelect
+                      id="activity-members"
+                      value={memberFilter}
+                      onChange={(e) => setMemberFilter(e.target.value)}
+                    >
+                      <option value="">Todas as comissões</option>
+                      {commissions
+                        .filter((c) => c.is_active)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </NativeSelect>
+                  </FormRow>
+                )}
+              </div>
               <FormRow label="Responsável principal" htmlFor="activity-primary">
                 <NativeSelect
                   id="activity-primary"
@@ -524,10 +596,15 @@ export function ActivityDialog({
                     );
                   }}
                 >
+                  {form.primaryAssignee && !people.some((p) => p.id === form.primaryAssignee) && (
+                    <option value={form.primaryAssignee} disabled>
+                      {directoryError ? "Responsável indisponível" : "Carregando responsável…"}
+                    </option>
+                  )}
                   <option value="">Sem responsável principal</option>
-                  {people.map((person: any) => (
+                  {filtered.map((person) => (
                     <option key={person.id} value={person.id}>
-                      {person.full_name || person.email}
+                      {personName(person)}
                     </option>
                   ))}
                 </NativeSelect>
@@ -535,11 +612,11 @@ export function ActivityDialog({
               <div className="activity-editor__columns">
                 <MultiSelect
                   label="Participantes"
-                  items={people
+                  items={filtered
                     .filter((person) => person.id !== form.primaryAssignee)
                     .map((person: any) => ({
                       id: person.id,
-                      label: person.full_name || person.email,
+                      label: personName(person),
                     }))}
                   values={form.assigneeIds.filter((id) => id !== form.primaryAssignee)}
                   onChange={(values) => set("assigneeIds", values)}
@@ -595,6 +672,7 @@ export function ActivityDialog({
                 />
               )}
               {missingOrigin && <p role="status">Selecione um registro para salvar o vínculo.</p>}
+              {peopleIds.some((id) => orgId(id)) && <p>{organizationalNotice}</p>}
               <div className="activity-editor__notice">
                 <b>Avisos da atividade</b>
                 {added && (!activity || activity.status === "aberta") && (
@@ -776,9 +854,9 @@ function blankForm(defaults?: ActivityDefaults, related?: Related, me?: string) 
     end: defaults?.date ? defaults.date + "T10:00" : "",
     allDay: false,
     location: "",
-    primaryAssignee: me ?? "",
+    primaryAssignee: defaults?.assignee ?? me ?? "",
     assigneeIds: [] as string[],
-    commissionIds: [] as string[],
+    commissionIds: defaults?.commission ? [defaults.commission] : ([] as string[]),
     relatedType: related?.type ?? "",
     relatedId: related?.id ?? "",
   };

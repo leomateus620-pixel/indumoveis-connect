@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { fileExt, fmtBytes, validateDocFile } from "@/lib/documents";
 import { brl, fmtDate } from "@/lib/format";
 import type { GuidedSalePayment, GuidedSaleQuote } from "@/lib/guided-sales";
-import { discountLabels, feeNames, paymentMethods } from "./sale-form";
+import { readPositiveCents, discountLabels, feeNames, paymentMethods } from "./sale-form";
 
 export function SaleField({
   label,
@@ -33,6 +33,7 @@ export function SalePaymentFields({
   maxDate,
   maxInstallments = 18,
   external,
+  allowApplication = false,
   onChange,
 }: {
   payment: GuidedSalePayment;
@@ -40,9 +41,17 @@ export function SalePaymentFields({
   maxDate?: string;
   maxInstallments?: number;
   external: boolean;
+  allowApplication?: boolean;
   onChange(next: GuidedSalePayment): void;
 }) {
-  const update = (patch: Partial<GuidedSalePayment>) => onChange({ ...payment, ...patch });
+  const update = (patch: Partial<GuidedSalePayment>) =>
+    onChange({
+      ...payment,
+      ...("discountModality" in patch
+        ? { appliedBaseCents: undefined, applicationEvidence: undefined }
+        : {}),
+      ...patch,
+    });
   const fees: Array<keyof typeof feeNames> = external
     ? ["external_cleaning", "external_ppci", "provisional_license"]
     : ["internal_cleaning", "provisional_license"];
@@ -179,6 +188,53 @@ export function SalePaymentFields({
                 onChange={(event) => update({ discountEvidence: event.target.value })}
               />
             </SaleField>
+          )}
+          {payment.discountModality && external && allowApplication && (
+            <>
+              <label className="guided-field-wide">
+                <input
+                  type="checkbox"
+                  checked={payment.applicationEvidence !== undefined}
+                  onChange={(e) =>
+                    update({
+                      applicationEvidence: e.target.checked ? "" : undefined,
+                      appliedBaseCents: undefined,
+                    })
+                  }
+                />{" "}
+                O benefício já foi aplicado aos valores informados
+              </label>
+              {payment.applicationEvidence !== undefined && (
+                <>
+                  <SaleField
+                    label="Base anterior, sem taxas (R$)"
+                    help="O total líquido permanece o informado."
+                  >
+                    <Input
+                      required
+                      inputMode="decimal"
+                      pattern="[0-9]+(,[0-9]{1,2})?"
+                      defaultValue={
+                        payment.appliedBaseCents
+                          ? (payment.appliedBaseCents / 100).toFixed(2).replace(".", ",")
+                          : ""
+                      }
+                      onChange={(e) =>
+                        update({ appliedBaseCents: readPositiveCents(e.target.value) ?? 0 })
+                      }
+                    />
+                  </SaleField>
+                  <SaleField label="Comprovação da aplicação ou cumprimento">
+                    <Input
+                      required
+                      maxLength={800}
+                      value={payment.applicationEvidence}
+                      onChange={(e) => update({ applicationEvidence: e.target.value })}
+                    />
+                  </SaleField>
+                </>
+              )}
+            </>
           )}
           <fieldset className="guided-check-list guided-field-wide">
             <legend>Taxas registradas</legend>

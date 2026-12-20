@@ -18,6 +18,15 @@ const SYMBOLS: Record<NavCategoryId, ReactNode> = {
       <rect x="23.25" y="20.75" width="5.5" height="8.5" rx="1.75" className="e-accent" />
     </>
   ),
+  ecossistema: (
+    <>
+      <path className="e-line" d="M20 14v6m-10 5v-5h20v5M20 20v5" />
+      <circle className="e-accent" cx="20" cy="11" r="4" />
+      {[10, 20, 30].map((x) => (
+        <circle key={x} className="e-line" cx={x} cy="28" r="3" />
+      ))}
+    </>
+  ),
   mapa: (
     <>
       <path d="M7.5 13.5 15 10.5l9 3 8.5-3v17l-8.5 3-9-3-7.5 3Z" className="e-line" />
