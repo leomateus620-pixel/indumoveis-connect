@@ -5,7 +5,15 @@ import { isOutdoorSegment, segmentNames, termFor } from "@/lib/terminology";
 import { useUnitTerms } from "@/lib/use-unit-terms";
 import "./commercial-evidence.css";
 
-export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
+/** `audit` é a conciliação completa das telas administrativas. `map` é a ficha
+ * aberta no mapa e nas plantas: só valores, sem a origem documental. */
+export function CommercialEvidence({
+  lot: l,
+  variant = "audit",
+}: {
+  lot: CommercialLot;
+  variant?: "audit" | "map";
+}) {
   const terms = useUnitTerms();
   if (l.grossCents === undefined) return null;
   const outdoor = isOutdoorSegment(l.segmentKey);
@@ -18,6 +26,33 @@ export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
   const reason = priceReason(l);
   const official = hasOfficialSpacePrice(l) && !l.saleBlock;
   const ref = l.areaReference;
+  if (variant === "map") {
+    const hold = reason && <p className="unit-hold">{reason} · Nova venda bloqueada</p>;
+    if (!outdoor) return hold || null;
+    const negotiated =
+      l.status === "vendido" ? (l.deal?.spacePriceCents ?? (pair ? null : q?.spaceCents)) : null;
+    return (
+      <section className="unit-proof" data-variant="map" aria-label="Valores">
+        <dl>
+          <dt>Valor oficial</dt>
+          <dd>{l.grossCents === null ? "A confirmar" : brl(l.grossCents)}</dd>
+          {q && (
+            <>
+              <dt>{pair ? "Orçamento do conjunto" : "Orçamento"}</dt>
+              <dd>{brl(q.quotedCents)}</dd>
+            </>
+          )}
+          {negotiated != null && negotiated > 0 && (
+            <>
+              <dt>Valor negociado</dt>
+              <dd>{brl(negotiated)}</dd>
+            </>
+          )}
+        </dl>
+        {hold}
+      </section>
+    );
+  }
   return (
     <section className="unit-proof" aria-label="Conciliação comercial">
       <header>

@@ -1,6 +1,8 @@
 import { useWalkingReload } from "./walking/useWalkingReload";
 import { CommercialUnitSummary } from "./CommercialUnitSummary";
 import { mapUnitNote } from "./unit-summary";
+import { edgeMeasure } from "./measurements";
+import type { LotEdgeMeasure } from "./lotDimensions";
 import { termFor } from "@/lib/terminology";
 import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
@@ -372,6 +374,15 @@ export function CommercialMapWorkspace({
     (segment) => segment.pavilionNumber === pavilionNumber,
   );
   const externalLot = entity?.kind === "lot" ? lotsByGeometry?.get(entity.id) : undefined;
+  // Só o lote com frente e lateral confirmadas no registro recebe cotas nas bordas.
+  const lotMeasures = useMemo(() => {
+    const measures = new Map<string, LotEdgeMeasure>();
+    for (const [geometryId, lot] of lotsByGeometry ?? []) {
+      const measure = edgeMeasure(lot);
+      if (measure) measures.set(geometryId, measure);
+    }
+    return measures;
+  }, [lotsByGeometry]);
   const note = mapUnitNote(
     entity?.notes,
     terms.map,
@@ -726,6 +737,7 @@ export function CommercialMapWorkspace({
     }
   }
   const common: MapRendererProps = {
+    lotMeasures,
     editionYear,
     active,
     showNumbers,
@@ -1474,8 +1486,6 @@ export function CommercialMapWorkspace({
                     }}
                     onStart={close}
                   >
-                    <p className="im-unit-source">{entity.source}</p>
-                    {!externalLot.physical && note && <p>{note}</p>}
                     {renderExternalReview?.(externalLot)}
                   </CommercialUnitSummary>
                   {walkingAction(entity.id)}
@@ -1554,22 +1564,18 @@ export function CommercialMapWorkspace({
                     inert={!selection.expanded && insets.bottom > 0}
                   >
                     <div>
-                      <dl>
-                        {entity.kind === "lot" && (
-                          <>
-                            <dt>Situação comercial</dt>
-                            <dd
-                              className={`im-map-commercial-status ${status ? "is-confirmed" : ""}`}
-                            >
-                              {status
-                                ? (SPACE_STATUS[status]?.label ?? "Não confirmada")
-                                : "Não confirmada"}
-                            </dd>
-                          </>
-                        )}
-                        <dt>Referência</dt>
-                        <dd>{entity.source}</dd>
-                      </dl>
+                      {entity.kind === "lot" && (
+                        <dl>
+                          <dt>Situação comercial</dt>
+                          <dd
+                            className={`im-map-commercial-status ${status ? "is-confirmed" : ""}`}
+                          >
+                            {status
+                              ? (SPACE_STATUS[status]?.label ?? "Não confirmada")
+                              : "Não confirmada"}
+                          </dd>
+                        </dl>
+                      )}
                       {note && <p>{note}</p>}
                       {entity.kind === "pavilion" && (
                         <>

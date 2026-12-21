@@ -3,7 +3,7 @@ import { ACTIVE_REFERENCE_ROADS } from "./urbanReference";
 import { EAST_APPROACH, PUBLIC_AVENUE } from "./urbanPavement";
 import { memo } from "react";
 import { WalkingPlanOverlay } from "./walking/WalkingPlanOverlay";
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from "react";
+import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef } from "react";
 import { MAP_BOUNDS, TREES } from "./data/territory";
 import {
   PARK_CORE_ENTITIES as ENTITIES,
@@ -38,6 +38,12 @@ import {
 import { getPavilionPresentation } from "./architectureOrientation";
 import { pavilionMarkerScale } from "./pavilionSalesProgress";
 import { PARK_LOT_TREES } from "./parkLotPlanting";
+import {
+  allLotDimensionEdges,
+  applyDimensionLayout,
+  layoutDimensions,
+  type DimensionNode,
+} from "./lotDimensions";
 
 const fullWidth = MAP_BOUNDS.maxX - MAP_BOUNDS.minX;
 const fullHeight = MAP_BOUNDS.maxY - MAP_BOUNDS.minY;
@@ -191,6 +197,14 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
   const labels = useRef<{ node: SVGTextElement; entity: MapEntity }[]>([]);
   const soldChecks = useRef(new Map<string, SVGSVGElement>());
   const streetState = useRef(new Map<string, { scale: number; visible: boolean }>());
+  // Edges come from the lot geometry and its documented street; the texts from
+  // the confirmed record. Pan and zoom only move and hide the existing nodes.
+  const dimensionEdges = useMemo(
+    () => allLotDimensionEdges(ENTITIES, props.lotMeasures),
+    [props.lotMeasures],
+  );
+  const dimensionRest = useMemo(() => layoutDimensions(dimensionEdges), [dimensionEdges]);
+  const dimensionNodes = useRef<DimensionNode[]>([]);
   const current = useRef(props);
   current.current = props;
   const pointers = useRef(new Map<number, Point>());
@@ -326,6 +340,37 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
             : "hidden";
       }
       if (visible) accepted.push(bounds);
+    }
+    if (dimensionNodes.current.length) {
+      const toPixel = (p: Point): Point => [
+        (p[0] - b.x) * pixelsPerUnit,
+        (p[1] - b.y) * pixelsPerUnit,
+      ];
+      const placed = layoutDimensions(
+        dimensionNodes.current.map(({ edge }) => ({
+          ...edge,
+          a: toPixel(edge.a),
+          b: toPixel(edge.b),
+          inside: toPixel(edge.inside),
+        })),
+        {
+          selectedId: current.current.selectedId,
+          viewport: { width: rect.width, height: rect.height },
+          // Lot numbers and street names already on screen keep their place.
+          obstacles: accepted.map((r) => ({
+            left: r.left - rect.left,
+            right: r.right - rect.left,
+            top: r.top - rect.top,
+            bottom: r.bottom - rect.top,
+          })),
+        },
+      );
+      applyDimensionLayout(
+        dimensionNodes.current,
+        placed,
+        ([x, y]) => [b.x + x / pixelsPerUnit, b.y + y / pixelsPerUnit],
+        1 / pixelsPerUnit,
+      );
     }
   };
   const cancelAnimation = () => {
@@ -547,9 +592,16 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           (a.entity.id === props.selectedId ? 0 : priority[a.entity.kind]) -
           (b.entity.id === props.selectedId ? 0 : priority[b.entity.kind]),
       );
+    dimensionNodes.current = Array.from(
+      svg.current?.querySelectorAll<SVGGElement>("[data-dimension-lot]") ?? [],
+    ).flatMap((group, index) => {
+      const edge = dimensionEdges[index];
+      return edge ? [{ group, edge }] : [];
+    });
     write();
     // Labels share the existing SVG; selection only changes their priority.
   }, [
+    dimensionEdges,
     props.active,
     props.showNumbers,
     props.selectedId,
@@ -978,6 +1030,22 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
             {entity.kind === "lot" && props.statuses[entity.id] === "vendido" && (
               <SoldLotCheck x={entity.anchor[0]} y={entity.anchor[1]} size={0} />
             )}
+          </g>
+        ))}
+      </g>
+      <g className="im-map-dimensions" pointerEvents="none" aria-hidden="true">
+        {dimensionRest.map((item) => (
+          <g
+            key={item.lotId + item.axis}
+            data-dimension-lot={item.lotId}
+            data-axis={item.axis}
+            data-angle={item.angle.toFixed(2)}
+            transform={`translate(${item.x} ${item.y}) rotate(${item.angle.toFixed(2)}) scale(0.1)`}
+            style={{ visibility: "hidden" }}
+          >
+            <line className="im-dimension-casing" />
+            <line className="im-dimension-line" />
+            <text>{item.text}</text>
           </g>
         ))}
       </g>

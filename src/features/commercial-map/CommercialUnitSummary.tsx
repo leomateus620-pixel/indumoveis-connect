@@ -74,7 +74,7 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
       )}
       {!lot.control && lot.referenceCents != null && (
         <>
-          <dt>Referência técnica do controle</dt>
+          <dt>Orçamento</dt>
           <dd>{brl(lot.referenceCents)}</dd>
         </>
       )}
@@ -95,15 +95,6 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
           <dt>Política do cadastro</dt>
           <dd>{lot.policyVersion}</dd>
         </>
-      )}
-      {(lot.priceSource?.name || lot.policySource) && (
-        <div>
-          <dt>Fonte</dt>
-          <dd>
-            {lot.priceSource?.name ?? lot.policySource}
-            {lot.priceSource?.page != null && ` · p. ${lot.priceSource.page}`}
-          </dd>
-        </div>
       )}
     </dl>
   );
@@ -243,7 +234,7 @@ function UnitContent({
           {!outside && <Individual lot={lot} />}
         </>
       )}
-      {outside ? <ExternalFacts lot={lot} /> : <CommercialEvidence lot={lot} />}
+      {outside ? <ExternalFacts lot={lot} /> : <CommercialEvidence lot={lot} variant="map" />}
       {note && !(outside && lot.pricingState === "no_tariff") && (
         <p className="im-unit-note">
           <TriangleAlert size={15} aria-hidden="true" />

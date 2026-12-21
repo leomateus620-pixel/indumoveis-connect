@@ -44,8 +44,7 @@ a subdivisão visual não é, por si só, evidência cadastral de que um membro
 específico seja de esquina.
 
 Nos lotes externos a metragem é a medida nominal declarada para o módulo da
-quadra (203 ou 227 m²), com a anotação individual de 243 m² nos lotes 14 e
-28. A medida de 227 m² do lote 57 foi confirmada expressamente pelo usuário
+quadra (203 ou 227 m²), com a anotação individual de 243 m² nos lotes 14 e 28. A medida de 227 m² do lote 57 foi confirmada expressamente pelo usuário
 em 13/11/2026, em complemento à planta, que não a imprime nesse lote.
 Divisas reconstruídas dentro dos antigos contornos compartilhados são
 descritas no registro geométrico; áreas comerciais não são extraídas de
@@ -151,6 +150,48 @@ na assinatura, lotes preservados, exceções, contratos anteriores e a recusa
 do P8-08. Os testes de interface estão em
 `src/features/guided-sales/external-regularization.test.tsx`.
 
+## Medidas de frente e lateral (migração 0029)
+
+Só medidas e apresentação. Preço, disponibilidade, venda, contrato, pagamento, permissão e pavilhões não mudaram; a migração compara áreas, preços fixos, regras, negociações, vínculos e contratos antes e depois e aborta se algo diferir.
+
+### Registro
+
+`external_measurements` guarda, por `edition_id` e `space_id`, a frente e a lateral confirmadas na prancha `V1 - Mapa parque Externo (10).pdf` (página 1), com quadra, face e rua no localizador e a evidência do módulo da quadra. A área declarada continua em `spaces.area_m2` e em `commercial_external_geometry.declared_area_m2`: 203 m² e 227 m² nunca são trocados pelo produto das cotas (203,4 e 227,13).
+
+| Lotes       | Quadra | Frente documental       | Área   | Frente | Lateral |
+| ----------- | ------ | ----------------------- | ------ | ------ | ------- |
+| EXT-01 a 08 | I      | face Sul, Rua Argentina | 203 m² | 11,3 m | 18 m    |
+| EXT-11 a 13 | D      | face Sul, Rua Argentina | 203 m² | 11,3 m | 18 m    |
+| EXT-15 a 22 | I      | face Norte, Rua Uruguai | 203 m² | 11,3 m | 18 m    |
+| EXT-23 a 27 | D      | face Norte, Rua Uruguai | 203 m² | 11,3 m | 18 m    |
+| EXT-29 e 30 | J      | face Sul, Rua Uruguai   | 227 m² | 11,3 m | 20,1 m  |
+| EXT-45 a 48 | J      | face Norte, Rua Brasil  | 227 m² | 11,3 m | 20,1 m  |
+| EXT-51 a 56 | E      | face Norte, Rua Brasil  | 227 m² | 11,3 m | 20,1 m  |
+| EXT-58 a 65 | L      | face Sul, Rua Brasil    | 227 m² | 11,3 m | 20,1 m  |
+| EXT-66 a 68 | F      | face Sul, Rua Brasil    | 227 m² | 11,3 m | 20,1 m  |
+
+São 47 lotes e 94 registros (revisão 1, estado `confirmed`), mais uma linha em `audit_log` por registro (`migration: 0029`). O conferente gravado é o identificador nulo: o registro veio da migração, sem conta individual.
+
+Ficam sem frente e sem lateral, com `A confirmar` na ficha e nenhuma cota no mapa:
+
+- EXT-14 e EXT-28 (243 m²) e EXT-57 (227 m², Quadra O): sem cota individual na prancha.
+- Os 18 lotes em envelopes conjuntos, cuja divisa interna é esquemática: 09/10, 31 a 34, 35/36, 49/50, 37/38, 39/40, 41/42 e 43/44. A medida do grupo não é repetida em cada lote.
+
+A migração confere, para cada lote, o hash da prancha, a quadra, a rua da frente, a área e a ausência de envelope conjunto, e para se uma exceção receber medida. Reexecutada, não duplica nada; se encontrar outra medida no mesmo eixo, aborta.
+
+### Cotas no mapa
+
+`get_reconciled_lots` já devolvia `physical.measurements` e `physical.street`. No cliente:
+
+- `edgeMeasure` (`measurements.ts`) só aceita um registro confirmado de frente, um de lateral e a rua documental.
+- `lotDimensions.ts` escolhe a borda da frente pela rua no próprio desenho (a face que encosta na via, nunca um lado fixo da tela) e a lateral vizinha, de preferência a livre da esquina. Lote com divisa esquemática não recebe borda, mesmo que uma medida chegue.
+- A mesma função posiciona as cotas em pixels de tela no 2D (`Map2D.tsx`) e na camada vetorial sobre a cena 3D (`MapRenderer.tsx`): texto alinhado à borda, por dentro do lote, nunca de cabeça para baixo (borda vertical lida de baixo para cima), oculto quando a borda não comporta o texto, sem cobrir números de lote, nomes de rua ou outra cota. O lote selecionado tem prioridade e mantém as duas cotas.
+- No 3D as cotas aparecem com a câmera elevada (até cerca de 35° da vertical) e somem nas vistas inclinadas. A camada é atualizada com a câmera; a cena não é refeita. Em ambos os mapas a camada não recebe cliques.
+
+### Ficha do mapa sem origem documental
+
+`CommercialEvidence` tem duas variantes. `audit` (padrão) é a conciliação completa e segue em Comercialização, Dashboard Comercial, resumo do controle, exportação e venda guiada. `map` é usada pela ficha do mapa e das plantas: mostra Área, Frente, Lateral, Valor oficial e, quando houver, Orçamento e Valor negociado, sem planilha, prancha, linha, célula, página ou hash. A referência do desenho também saiu da ficha de pavilhões e referências do parque.
+
 ## Verificação reproduzível
 
 Execute `scripts/verify-commercial-pricing.sql` e
@@ -172,14 +213,14 @@ Os seis primeiros arquivos foram aplicados em uma transação e o leitor de
 revisões de esquina em outra. Os textos integrais foram registrados no
 histórico do Supabase, com hash conferido contra cada arquivo local.
 
-| Versão | Migração |
-| --- | --- |
-| 20261113080000 | Domínio comercial |
-| 20261113081000 | Política e áreas internas 2027 |
-| 20261113082000 | Evidência externa |
-| 20261113082500 | Identidade e inventário externo |
-| 20261113083000 | Termos de contrato e parcelamento |
-| 20261113123000 | Consultas de análise comercial |
+| Versão         | Migração                                    |
+| -------------- | ------------------------------------------- |
+| 20261113080000 | Domínio comercial                           |
+| 20261113081000 | Política e áreas internas 2027              |
+| 20261113082000 | Evidência externa                           |
+| 20261113082500 | Identidade e inventário externo             |
+| 20261113083000 | Termos de contrato e parcelamento           |
+| 20261113123000 | Consultas de análise comercial              |
 | 20261113124000 | Evidência e histórico de revisão de esquina |
 
 A conferência após aplicação contou **423 espaços comerciais distintos**,

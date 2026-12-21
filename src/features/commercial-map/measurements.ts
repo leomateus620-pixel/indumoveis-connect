@@ -47,3 +47,19 @@ export function dimensions(lot: CommercialLot) {
     ),
   };
 }
+
+/** One confirmed frontage and one confirmed side, with the documented street.
+ * Anything else stays in the record only and is never drawn on an edge. */
+export function edgeMeasure(lot: CommercialLot) {
+  const street = lot.physical?.street;
+  const one = (axis: PhysicalMeasure["axis"]) => {
+    const parts = (lot.physical?.measurements ?? []).filter((m) => m.axis === axis);
+    const m = parts[0];
+    return parts.length === 1 && m.status === "confirmed" && m.value != null
+      ? number.format(m.value) + " m"
+      : null;
+  };
+  const frontage = one("frontage"),
+    side = one("side");
+  return street && frontage && side ? { street, frontage, side } : null;
+}

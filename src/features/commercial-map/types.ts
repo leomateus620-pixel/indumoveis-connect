@@ -1,6 +1,7 @@
 import type { WalkingOverlay } from "./walking/useParkWalking";
 import type { Point } from "./data/territory";
 import type { PermanentParkLandmark } from "./permanentParkLayout";
+import type { LotEdgeMeasures } from "./lotDimensions";
 
 export type MapView = "perspective" | "top" | "front";
 export type MapQuality = "auto" | "light" | "balanced" | "detailed";
@@ -76,6 +77,8 @@ export interface MapRendererProps {
   /** Independent from inspection selection and persisted commercial status. */
   saleSelectedGeometryIds?: ReadonlySet<string>;
   soldGroup?: { ids: ReadonlySet<string>; label?: string | null };
+  /** Confirmed frontage and side per lot geometry, drawn on its edges from above. */
+  lotMeasures?: LotEdgeMeasures;
   /** Visible roof centres in CSS pixels, relative to the map stage. */
   onPavilionProjection?: ReportPavilionProjections;
   initialFocus?: Point;

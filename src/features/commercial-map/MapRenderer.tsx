@@ -67,6 +67,14 @@ import {
   streetLabelPresentation,
   streetLabelVisible,
 } from "./labelPolicy";
+import {
+  allLotDimensionEdges,
+  applyDimensionLayout,
+  createDimensionNodes,
+  DIMENSION_MAX_POLAR,
+  layoutDimensions,
+  type DimensionNode,
+} from "./lotDimensions";
 import { MAP_BOUNDS, type MapEntity, type Point } from "./data/territory";
 import {
   framingDistance,
@@ -402,6 +410,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
     props.saleSelectedGeometryIds,
     props.onPavilionProjection,
     props.walkingContext,
+    props.lotMeasures,
   ]);
 
   useEffect(() => {
@@ -1447,6 +1456,60 @@ function initializeMapRuntime(
   const labelWorld = new THREE.Matrix4(),
     labelProjection = new THREE.Matrix4();
   let labelsDirty = true;
+  // Frente e lateral dos lotes numa camada vetorial acima da cena. Só os nós
+  // desta camada mudam com a câmera, a seleção ou a chegada das medidas: a
+  // cena não é refeita e a camada nunca recebe o clique destinado ao lote.
+  const dimensionLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  dimensionLayer.setAttribute("class", "im-map-dimensions im-map-dimensions-overlay");
+  dimensionLayer.setAttribute("aria-hidden", "true");
+  dimensionLayer.style.pointerEvents = "none";
+  dimensionLayer.style.display = "none";
+  host.appendChild(dimensionLayer);
+  rollback.push(() => dimensionLayer.remove());
+  let dimensionMeasures: MapRendererProps["lotMeasures"];
+  let dimensionNodes: DimensionNode[] = [];
+  const dimensionPoint = new THREE.Vector3();
+  const dimensionScreen = (point: Point): Point => {
+    dimensionPoint.set(point[0], 0.23, point[1]).project(camera);
+    return dimensionPoint.z > 1 || dimensionPoint.z < -1
+      ? [Number.NaN, Number.NaN]
+      : [((dimensionPoint.x + 1) * width) / 2, ((1 - dimensionPoint.y) * height) / 2];
+  };
+  function updateDimensions() {
+    const state = props();
+    if (dimensionMeasures !== state.lotMeasures) {
+      dimensionMeasures = state.lotMeasures;
+      dimensionNodes = createDimensionNodes(
+        dimensionLayer,
+        allLotDimensionEdges(ENTITIES, dimensionMeasures),
+      );
+    }
+    // Lidas como numa planta: só com a câmera elevada sobre os lotes.
+    const elevated = dimensionNodes.length > 0 && controls.getPolarAngle() <= DIMENSION_MAX_POLAR;
+    dimensionLayer.style.display = elevated ? "" : "none";
+    if (!elevated) return;
+    const placed = layoutDimensions(
+      dimensionNodes.map(({ edge }) => ({
+        ...edge,
+        a: dimensionScreen(edge.a),
+        b: dimensionScreen(edge.b),
+        inside: dimensionScreen(edge.inside),
+      })),
+      {
+        selectedId: state.selectedId,
+        viewport: { width, height },
+        obstacles: labels
+          .filter((label) => label.drawn)
+          .map(({ rect }) => ({
+            left: rect.x - rect.w / 2,
+            right: rect.x + rect.w / 2,
+            top: rect.y - rect.h / 2,
+            bottom: rect.y + rect.h / 2,
+          })),
+      },
+    );
+    applyDimensionLayout(dimensionNodes, placed, (point) => point, 1);
+  }
   function updateLabels() {
     const state = props();
     collisionRects.length = 0;
@@ -2527,6 +2590,7 @@ function initializeMapRuntime(
       !labelProjection.equals(camera.projectionMatrix)
     ) {
       timed("labels", updateLabels);
+      updateDimensions();
       labelsDirty = false;
       labelWorld.copy(camera.matrixWorld);
       labelProjection.copy(camera.projectionMatrix);
@@ -3518,6 +3582,7 @@ function initializeMapRuntime(
       scene.clear();
       renderer.dispose();
       renderer.forceContextLoss();
+      dimensionLayer.remove();
       canvas.remove();
       // Retain only a resource-free terminal count for cleanup assertions.
       diag.project = () => null;

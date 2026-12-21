@@ -66,6 +66,9 @@ vi.mock("./MapRenderer", async () => {
           data-lighting={props.lighting}
           data-quality={props.quality}
           data-numbers={props.showNumbers}
+          data-measures={Array.from(props.lotMeasures ?? [])
+            .map(([id, m]) => `${id.slice(-2)}:${m.frontage}:${m.side}:${m.street}`)
+            .join("|")}
           data-selected={props.selectedId ?? ""}
           data-view={props.view}
           data-initial-camera={JSON.stringify(props.initialCamera ?? null)}
@@ -218,6 +221,81 @@ describe("selection presentation session", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select A" }));
     expect(renderer).toHaveAttribute("data-sales", ids[1]);
     expect(commands.rendererMount).toHaveBeenCalledOnce();
+  });
+  it("opens a clean lot record from the map and hands only confirmed edge measures to the renderers", async () => {
+    const unit = (n: number, measured: boolean) =>
+      ({
+        id: `space-${n}`,
+        geometryId: `indumoveis:external:lot:0${n}`,
+        environmentId: null,
+        segmentKey: "external",
+        code: `0${n}`,
+        areaM2: 203,
+        areaPending: false,
+        status: "disponivel",
+        cornerState: "regular",
+        pricingState: "priced",
+        pricingBasis: "fixed",
+        grossCents: 345100,
+        policyVersion: 1,
+        policySource: "Política 2027.pdf",
+        priceSource: { name: "Controle 2027(1).xlsx", page: 7, sha256: "abc" },
+        physical: {
+          number: n,
+          plan: "V1 - Mapa parque Externo (10).pdf",
+          page: 1,
+          sha256: "5f00945cc6ed5af18cbfc83be5334cd4a17850f6d9e356203268f197a50d35d0",
+          street: "Rua Argentina",
+          areaEvidence: "Área de 203 m² declarada para o módulo da faixa.",
+          measurements: measured
+            ? (["frontage", "side"] as const).map((axis) => ({
+                axis,
+                part: 1,
+                value: axis === "side" ? 18 : 11.3,
+                status: "confirmed" as const,
+                source: "V1 - Mapa parque Externo (10).pdf",
+                locator: "p. 1 · Quadra I · face Sul · Rua Argentina",
+                evidence: "Módulo da quadra",
+                revision: 1,
+                verifiedAt: "2026-12-21T00:00:00Z",
+              }))
+            : [],
+        },
+        control: {
+          row: 7,
+          codes: [n],
+          area: 203,
+          rateCents: 1700,
+          quotedCents: 345100,
+          source: "Controle 2027(1).xlsx",
+          sheet: "Área Externa",
+          sha256: "def",
+          formula: null,
+        },
+      }) satisfies CommercialLot;
+    const lots = new Map([unit(1, true), unit(2, false)].map((lot) => [lot.geometryId, lot]));
+    render(<CommercialMapWorkspace lotsByGeometry={lots} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Select A" }));
+    expect(screen.getByTestId("navigation-renderer")).toHaveAttribute(
+      "data-measures",
+      "01:11,3 m:18 m:Rua Argentina",
+    );
+    const record = screen.getByRole("complementary", { name: "Detalhes da área" });
+    record.querySelectorAll("details").forEach((node) => (node.open = true));
+    const terms = Array.from(record.querySelectorAll(".im-dimensions dt")).map(
+      (n) => n.textContent,
+    );
+    expect(terms).toEqual(["Área", "Frente", "Lateral"]);
+    expect(within(record).getByText("11,3 m")).toBeInTheDocument();
+    expect(within(record).getByText("18 m")).toBeInTheDocument();
+    expect(within(record).getByText("Valor oficial")).toBeInTheDocument();
+    expect(record.textContent).not.toMatch(
+      /\.pdf|\.xlsx|SHA-256|linha \d|página|p\. \d|\b[FGHIJN]\d{1,3}\b|Origem das medidas|Fontes e revisões|[0-9a-f]{40}/,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Select B" }));
+    expect(screen.getByRole("complementary", { name: "Detalhes da área" }).textContent).not.toMatch(
+      /\.pdf|\.xlsx|Referência/,
+    );
   });
   it("exposes keyboard-focusable rotation and zoom controls while help is closed", async () => {
     render(<CommercialMapWorkspace />);

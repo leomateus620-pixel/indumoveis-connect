@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-reconciliation";
 import { selectLots } from "../commercial-dashboard/presentation";
 import { ExternalFacts } from "./ExternalFacts";
+import { CommercialEvidence } from "./CommercialEvidence";
 import { dimensions } from "./measurements";
 import { CommercialSaleFields } from "../guided-sales/CommercialSaleFacts";
 import { agreedPrices } from "../guided-sales/sale-form";
@@ -131,9 +132,10 @@ describe("Composição comercial", () => {
         formula: null,
       },
     };
-    const html = renderToStaticMarkup(<ExternalFacts lot={{ ...unit, grossCents: null }} />);
+    const html = renderToStaticMarkup(<CommercialEvidence lot={{ ...unit, grossCents: null }} />);
     expect(html).toContain("Valor orçado no controle");
     expect(html).toContain("203,00");
+    expect(renderToStaticMarkup(<CommercialEvidence lot={unit} />)).not.toContain("203,00");
     expect(renderToStaticMarkup(<ExternalFacts lot={unit} />)).not.toContain("203,00");
     expect(agreedPrices([unit], {}).agreedCents).toBeNull();
   });
@@ -199,7 +201,7 @@ describe("Identidade e orçamento por linha", () => {
     expect(tableForLine(quoteFor(c)!)).toBe(20000);
     expect(reconciliationCsv([a, c, d], true)?.match(/"40600"/g)).toHaveLength(2);
     expect(reconciliationCsv([a], true)).toContain("filtro parcial");
-    expect(renderToStaticMarkup(<ExternalFacts lot={a} />)).toContain("Zero registrado");
+    expect(renderToStaticMarkup(<CommercialEvidence lot={a} />)).toContain("Zero registrado");
     expect(reconciliationCsv([a, b], false)).toBeNull();
     expect(reconciliationCsv([{ ...a, grossCents: undefined }], true)).toBeNull();
     expect(quoteFor({ ...a, id: "outro" })).toBeUndefined();
