@@ -258,18 +258,30 @@
   flex-direction: column;
   gap: var(--gap);
   width: var(--width);
-  margin-left: calc(var(--width) / -2);
   text-align: center;
   border-radius: 14px;
   padding: 0;
 }
-.org-node[data-inline="true"] {
+.org-node[data-role="axis"],
+.org-node[data-side] {
   flex-direction: row;
-  width: calc(var(--width) + var(--size) + 14px);
-  margin-left: calc(var(--size) / -2);
   height: var(--size);
   text-align: left;
   gap: 14px;
+}
+.org-node[data-role="axis"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--axis-diameter) minmax(0, 1fr);
+}
+.org-node[data-role="axis"] .org-medallion {
+  justify-self: center;
+}
+.org-position,
+.org-node[data-side="left"] {
+  text-align: right;
+}
+.org-node[data-side="left"] {
+  flex-direction: row-reverse;
 }
 .org-medallion {
   position: relative;
@@ -342,7 +354,7 @@
   color: var(--mist);
 }
 .org-node[data-role="axis"] small {
-  margin: 0 0 2px;
+  margin: 0;
   color: var(--copper);
   text-transform: uppercase;
   font-size: var(--caption);
@@ -908,7 +920,8 @@
   }
 }
 
-.org-node[data-inline="true"]::after {
+.org-node[data-role="axis"]::after,
+.org-node[data-side]::after {
   content: "";
   position: absolute;
   inset: 50% 0 auto;

@@ -9,7 +9,7 @@ export type Node = {
   area?: Commission;
   people: Person[];
   person?: Person;
-  kind: "commission" | "central" | "member" | "office" | "entity" | "pending";
+  kind: "commission" | "central" | "office" | "entity" | "pending";
 };
 export type Edge = { id: string; from: string; to: string; order: number };
 export type Graph = ReturnType<typeof buildGraph>;
@@ -136,7 +136,7 @@ export function buildGraph(data: Directory) {
   const axis = [...new Set([...nominated.map((id) => nodes.get("office:" + id)), central])].filter(
     (n): n is Node => !!n,
   );
-  // A Central participant appears beside the other members, never as a command edge.
+  // Membership alone is shown in the Central panel. Only its offices flank the spine.
   // Officers already in the hierarchy are represented only by their real position.
   const represented = new Set(
     [...axis, ...[...nodes.values()].filter((n) => n.kind === "office" && formal.has(n.id))]
@@ -147,32 +147,26 @@ export function buildGraph(data: Directory) {
   if (central)
     for (const person of central.people) {
       if (represented.has(person.id)) continue;
-      const roles = index.roles(person.id).filter((r) => r.commissionId === centralId);
-      const office = roles.find((r) => r.kind === "office");
-      const id = office?.id ? "office:" + office.id : "member:" + person.id;
+      const offices = index
+        .roles(person.id)
+        .filter((r) => r.commissionId === centralId && r.kind === "office" && r.id);
+      if (!offices.length) continue;
+      const id = "office:" + offices[0].id;
       const member: Node = {
         id,
         area: central.area,
         title: person.name,
         person,
         people: [person],
-        kind: office ? "office" : "member",
-        subtitle: [
-          ...new Set(
-            roles.map((r) =>
-              r.kind === "commission" && r.title === "Integra" ? "Integra a Central" : r.title,
-            ),
-          ),
-        ].join(" · "),
+        kind: "office",
+        subtitle: [...new Set(offices.map((r) => r.title))].join(" · "),
       };
       nodes.set(id, member);
       team.push(member);
     }
   team.sort(
     (a, b) =>
-      Number(b.kind === "office") - Number(a.kind === "office") ||
-      b.subtitle.localeCompare(a.subtitle, "pt-BR") ||
-      a.title.localeCompare(b.title, "pt-BR"),
+      b.subtitle.localeCompare(a.subtitle, "pt-BR") || a.title.localeCompare(b.title, "pt-BR"),
   );
   const directory = [...nodes.values()].filter((n) => n.kind === "entity" || n.kind === "pending");
   const priority = (n: Node) => (parents.has(n.id) ? 0 : 2) + (n.people.length ? 0 : 1);

@@ -104,7 +104,7 @@ export function ChartNode({
       data-node={node.id}
       data-role={role}
       data-kind={node.kind}
-      data-inline={box.inline}
+      data-side={box.side}
       data-small={radius < 19}
       title={[node.title, node.subtitle].filter(Boolean).join(" · ")}
       data-lit={highlight}
@@ -117,7 +117,7 @@ export function ChartNode({
           "--caption": captionSize + "px",
           "--delay":
             (axis ? index * 95 : role === "member" ? 335 : Math.min(640, 300 + index * 25)) + "ms",
-          left: x,
+          left: x - box.anchor,
           top: y - radius,
         } as CSSProperties
       }
@@ -133,11 +133,15 @@ export function ChartNode({
       onBlur={() => hover()}
       onClick={activate}
     >
+      {axis && (
+        <span className="org-caption org-position">
+          <small>{box.caption}</small>
+        </span>
+      )}
       <span className="org-medallion" aria-hidden>
         <Face node={node} />
       </span>
       <span className="org-caption">
-        {axis && box.caption && <small>{box.caption}</small>}
         {box.label && <strong>{box.label}</strong>}
         {!axis && box.caption && <small>{box.caption}</small>}
       </span>

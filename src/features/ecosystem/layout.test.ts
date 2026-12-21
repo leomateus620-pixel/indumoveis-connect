@@ -86,10 +86,11 @@ describe("Relações e participação", () => {
     const d = source(2);
     d.links.push({ personId: "1", commissionId: "core", kind: "commission", title: "Integra" });
     const g = buildGraph(d);
-    expect(g.team.map((n) => n.person?.id)).toEqual(["1"]);
+    expect(g.team).toHaveLength(0);
+    expect(g.central?.people.some((p) => p.id === "1")).toBe(true);
     expect(g.visibleCount).toBe(4);
     expect(matchSelection(g, { person: "1", area: "1" })?.id).toBe("area:1");
-    expect(matchSelection(g, { person: "1", area: "core" })?.id).toBe("member:1");
+    expect(matchSelection(g, { person: "1", area: "core" })?.id).toBe("area:core");
   });
   it("admite 22 áreas sem pessoas nem comando confirmado", () => {
     const d = source(21);
@@ -130,7 +131,7 @@ describe("Enquadramento e corredores", () => {
         );
         if (Math.hypot(x - b.x, y - b.y) < b.radius)
           throw Error("Interseção entre conector e retrato");
-        const left = b.role === "axis" ? b.x + b.radius + 14 : b.x - b.width / 2;
+        const left = b.x - b.anchor;
         const top = b.role === "axis" ? b.y - b.radius : b.y + b.radius + chart.nodeGap;
         if (
           Math.max(segment.x1, segment.x2) > left &&
@@ -143,7 +144,7 @@ describe("Enquadramento e corredores", () => {
     }
     expect(shown).toEqual(g.branches.map((b) => b.id));
   });
-  it("agrupa os três integrantes sob a Central, preserva o eixo iniciado no CCP e mantém os demais no diretório", () => {
+  it("centraliza os quatro níveis, espelha os dois cargos e conserva a composição da Central na ficha", () => {
     const d = source();
     d.people.push({ id: "c", name: "Exemplo de Presidência Superior", portrait: null });
     d.links.push({
@@ -175,7 +176,18 @@ describe("Enquadramento e corredores", () => {
       [360, 672],
     ]) {
       const chart = layout(g, g.branches, width, height);
-      expect(chart.boxes).toHaveLength(31);
+      expect(chart.boxes).toHaveLength(30);
+      const axis = chart.boxes.filter((n) => n.role === "axis");
+      for (const b of axis) {
+        expect(b.x).toBe(width / 2);
+        expect(b.anchor).toBe(b.width / 2);
+      }
+      const spine = chart.segments.filter((line) => line.y1 < chart.fan);
+      expect(spine).toHaveLength(4);
+      for (const line of spine) {
+        expect(line.x1).toBe(width / 2);
+        expect(line.x2).toBe(width / 2);
+      }
       expect(chart.boxes.slice(0, 4).map((b) => b.id)).toEqual([
         "office:3",
         "office:1",
@@ -184,18 +196,24 @@ describe("Enquadramento e corredores", () => {
       ]);
       expect(chart.boxes.filter((b) => b.role === "unit")).toHaveLength(24);
       const team = chart.boxes.filter((b) => b.role === "member");
-      expect(team).toHaveLength(3);
+      expect(team).toHaveLength(2);
+      expect(team[0].x).toBeLessThan(width / 2);
+      expect(team[1].x).toBeGreaterThan(width / 2);
+      expect(team[0].x + team[1].x).toBeCloseTo(width);
+      expect(team[0].anchor + team[1].anchor).toBeCloseTo(team[0].width);
+      expect(chart.boxes.some((b) => b.node.person?.id === "other2")).toBe(false);
       expect(new Set(team.map((b) => b.y)).size).toBe(1);
       expect(g.central?.people).toHaveLength(5);
       expect(g.directory).toHaveLength(3);
-      expect(matchSelection(g, { person: "other2", area: "core" })?.kind).toBe("member");
+      expect(matchSelection(g, { person: "other2", area: "core" })).toBe(g.central);
+      expect(matchSelection(g, { person: "other2" })).toBe(g.central);
+      expect(g.visibleCount).toBe(30);
       const core = chart.boxes[3];
       for (const member of team) {
         expect(member.y - member.radius).toBeGreaterThan(core.bottom);
         expect(member.bottom).toBeLessThan(chart.fan);
-        const left = member.x - (member.inline ? member.radius : member.width / 2);
-        const right =
-          member.x + (member.inline ? member.width + 14 + member.radius : member.width / 2);
+        const left = member.x - member.anchor;
+        const right = left + member.width;
         expect(core.x < left || core.x > right).toBe(true);
         expect(g.parents.has(member.id)).toBe(false);
       }
@@ -205,6 +223,34 @@ describe("Enquadramento e corredores", () => {
       expect(chart.boxes.every((b) => b.bottom <= height)).toBe(true);
     }
   });
+  it.each([0, 1, 2, 3, 4])(
+    "mantém o centro com %i cargos laterais, inclusive em larguras ímpares",
+    (count) => {
+      const d = source();
+      for (let i = 0; i < count; i++) {
+        const id = "officer" + i;
+        d.people.push({ id, name: "Pessoa " + i, portrait: null });
+        d.links.push({
+          id,
+          commissionId: "core",
+          kind: "office",
+          title: "Cargo " + i,
+          personId: id,
+        });
+      }
+      const g = buildGraph(d);
+      for (const width of [361, 769, 1365]) {
+        const { boxes } = layout(g, g.branches, width, 700);
+        for (const b of boxes.filter((n) => n.role === "axis")) expect(b.x).toBe(width / 2);
+        for (const b of boxes.filter((n) => n.role === "member")) {
+          const left = b.x - b.anchor;
+          expect(left + b.width < width / 2 || left > width / 2).toBe(true);
+          expect(left).toBeGreaterThan(0);
+          expect(left + b.width).toBeLessThan(width);
+        }
+      }
+    },
+  );
   it("exibe o último resultado e percorre os vizinhos com o teclado", () => {
     const g = buildGraph(source(62));
     const chart = layout(g, g.branches, 1440, 720);

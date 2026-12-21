@@ -13,7 +13,9 @@ export type Box = {
   captionSize: number;
   role: "axis" | "member" | "unit";
   row: number;
-  inline: boolean;
+  // Distance from the button's left edge to the centre of its medallion.
+  anchor: number;
+  side?: "left" | "right";
   label: string;
   caption: string;
 };
@@ -55,8 +57,7 @@ export function captionLines(
 // Shorten a current caption only when the official wording cannot fit the available space.
 // The accessible name and the details always use the complete source text.
 function abbreviated(node: Node) {
-  if (node.kind === "office" || node.kind === "member")
-    return node.subtitle.replace(/ da Indumóveis$/iu, "");
+  if (node.kind === "office") return node.subtitle.replace(/ da Indumóveis$/iu, "");
   if (node.kind === "central") return node.subtitle;
   return (node.area?.name ?? node.subtitle)
     .replace(/^Comissão (?:d[aeo]s? )?/iu, "")
@@ -120,8 +121,11 @@ export function layout(
   const nodeGap = mobile ? 3 : compact ? 4 : 6;
   const grid = units;
   const count = graph.team.length;
-  const memberPitch = Math.min(256, (width - outer * 2) / Math.max(count, 1));
-  const horizontal = memberPitch >= 194;
+  // Reserve equal slots on each side, including when an office is vacant.
+  const pairs = Math.ceil(count / 2);
+  const xAxis = width / 2;
+  const memberPitch = Math.min(420, (xAxis - outer) / Math.max(1, pairs));
+  const horizontal = memberPitch >= 280;
   const band = count ? Math.min(height * 0.135, horizontal ? 58 : 72) : 0;
   const levels = graph.axis.length;
   const head = levels
@@ -131,31 +135,27 @@ export function layout(
       )
     : 0;
   const step = (head - band) / Math.max(1, levels);
-  // Centre the group as a whole. For an odd count the vertical spine runs in the
-  // gutter before the middle portrait, keeping the links clear of every caption.
-  const xAxis = width / 2 - (count % 2 ? memberPitch / 2 : 0);
   const fan = head + Math.min(12, height * 0.015);
   const fanPad = Math.max(8, Math.min(18, height * 0.022));
+  // One shared portrait column keeps both label columns flush even for smaller medallions.
+  const axisRadius = Math.max(8, Math.floor(Math.min((step - 10) / 2, mobile ? 17 : 30)));
+  const halfWidth = Math.min(325, xAxis - Math.max(outer, 10));
   for (const [i, node] of graph.axis.entries()) {
     const central = node.kind === "central";
-    const radius = Math.max(
-      8,
-      Math.floor(
-        Math.min((step - 10) / 2, mobile ? (central ? 15 : 17) : central ? 23 : i ? 27 : 30),
-      ),
-    );
+    const radius = Math.min(axisRadius, mobile ? (central ? 15 : 17) : central ? 23 : i ? 27 : 30);
     const y = (i + 0.5) * step;
-    const w = Math.min(width - outer, xAxis + 325) - xAxis - radius - 14;
+    const w = halfWidth - axisRadius - 14;
     let nameSize = Math.min(step * 0.34, mobile ? 12.5 : wide ? 20 : 16);
     let captionSize = Math.min(step * 0.2, mobile ? 9 : 10.5);
     const caption = wide && height >= 570 ? node.subtitle : abbreviated(node);
     const title = node.title;
     const heightOfLabel = () =>
-      captionLines(title, w - 3, nameSize, true, measure) * nameSize * 1.19 +
-      captionLines(caption.toUpperCase(), w - 3, captionSize * 1.12, true, measure) *
-        captionSize *
-        1.25 +
-      2;
+      Math.max(
+        captionLines(title, w - 3, nameSize, true, measure) * nameSize * 1.19,
+        captionLines(caption.toUpperCase(), w - 3, captionSize * 1.12, true, measure) *
+          captionSize *
+          1.25,
+      );
     while (heightOfLabel() > step - 4 && nameSize > 9) {
       nameSize -= 0.5;
       captionSize = Math.max(8, captionSize - 0.25);
@@ -166,14 +166,14 @@ export function layout(
       node,
       x: xAxis,
       y,
-      width: w,
+      width: 2 * halfWidth,
+      anchor: halfWidth,
       radius,
       bottom: y + half,
       nameSize,
       captionSize,
       role: "axis",
       row: -1,
-      inline: true,
       label: title,
       caption,
     });
@@ -187,18 +187,21 @@ export function layout(
         memberPitch * 0.26,
       ),
     );
-    const inline = horizontal;
-    const w = memberPitch - (inline ? 2 * radius + 42 : 12);
-    const x = width / 2 + (i - count / 2) * memberPitch + (inline ? radius + 14 : memberPitch / 2);
-    const y = head - band + (inline ? band / 2 : radius + 5);
-    const font = mobile ? 10.5 : inline ? 13.5 : 12;
-    const sub = mobile ? 9.5 : inline ? 11.5 : 10.5;
+    const left = i % 2 === 0;
+    const slot = Math.floor(i / 2);
+    const w = horizontal ? Math.min(232, memberPitch - 2 * radius - 60) : memberPitch - 12;
+    const span = horizontal ? w + radius * 2 + 14 : w;
+    const offset = horizontal ? memberPitch - span + radius - 10 : memberPitch / 2;
+    const x = xAxis + (left ? -1 : 1) * (slot * memberPitch + offset);
+    const y = head - band + (horizontal ? band / 2 : radius + 5);
+    const font = mobile ? 10.5 : horizontal ? 13.5 : 12;
+    const sub = mobile ? 9.5 : horizontal ? 11.5 : 10.5;
     const { label, caption, text } = captions(
       node,
       w,
       font,
       sub,
-      band - (inline ? 4 : radius * 2 + nodeGap + 8),
+      band - (horizontal ? 4 : radius * 2 + nodeGap + 8),
       measure,
     );
     members.push({
@@ -206,16 +209,17 @@ export function layout(
       node,
       x,
       y,
-      width: w,
+      width: span,
+      anchor: horizontal ? (left ? span - radius : radius) : span / 2,
+      side: horizontal ? (left ? "left" : "right") : undefined,
       radius,
       nameSize: font,
       captionSize: sub,
       role: "member",
       row: -1,
-      inline,
       label,
       caption,
-      bottom: inline ? y + Math.max(radius, text / 2) : y + radius + nodeGap + text,
+      bottom: horizontal ? y + Math.max(radius, text / 2) : y + radius + nodeGap + text,
     });
   }
   const free = Math.max(1, height - fan - fanPad - 3);
@@ -265,7 +269,7 @@ export function layout(
       row,
       label,
       caption,
-      inline: false,
+      anchor: w / 2,
       bottom: y + radius + (text ? nodeGap + text : 0),
     };
   });
@@ -278,6 +282,7 @@ export function layout(
     columns,
     rows,
     nodeGap,
+    axisDiameter: axisRadius * 2,
   };
 }
 

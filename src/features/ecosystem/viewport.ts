@@ -106,8 +106,8 @@ export function useViewport(width: number, height: number, initial: Camera, scen
     const { x, y, zoom } = current.current;
     const shift = (start: number, end: number, limit: number) =>
       start < 8 ? 8 - start : end > limit - 8 ? limit - 8 - end : 0;
-    const left = box.x - (box.inline ? box.radius : box.width / 2);
-    const right = box.x + (box.inline ? box.width + box.radius + 14 : box.width / 2);
+    const left = box.x - box.anchor;
+    const right = left + box.width;
     move(
       {
         x: x + shift(left * zoom + x, right * zoom + x, width),

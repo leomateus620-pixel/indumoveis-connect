@@ -371,7 +371,12 @@ function DirectoryView({
               <div
                 ref={viewport.stage}
                 className="org-stage"
-                style={{ "--gap": display.nodeGap + "px" } as CSSProperties}
+                style={
+                  {
+                    "--gap": display.nodeGap + "px",
+                    "--axis-diameter": display.axisDiameter + "px",
+                  } as CSSProperties
+                }
               >
                 {!showLinear && <Lines segments={display.segments} active={context.edges} />}
                 {boxes.map(({ node, id }, i) => {
