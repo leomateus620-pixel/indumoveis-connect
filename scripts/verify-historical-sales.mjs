@@ -49,6 +49,7 @@ try {
     await sql.begin(async (t) => {
       const admin = randomUUID();
       const reader = randomUUID();
+      await t`insert into auth.users(id) values (${admin}),(${reader})`;
       await t`insert into public.user_roles(user_id,role) values (${admin},'admin'),(${reader},'consulta')`;
       await t`insert into storage.buckets(id,name,public) values('documents','documents',false) on conflict do nothing`;
       await t`select set_config('request.jwt.claim.sub',${admin},true)`;

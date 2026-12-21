@@ -107,9 +107,9 @@ export function inventoryFromOverview(
         areaPercent: s.soldAreaPercent,
         valueCents:
           basis === "contracted"
-            ? (contracted.get(s.key) ?? 0)
-            : basis === "table" && s.grossCents != null
-              ? s.grossCents - (s.availableGrossCents ?? 0)
+            ? (contracted.get(s.key) ?? (s.sold === 0 ? 0 : null))
+            : basis === "table" && s.grossCents != null && s.availableGrossCents != null
+              ? s.grossCents - s.availableGrossCents
               : null,
       })),
   };

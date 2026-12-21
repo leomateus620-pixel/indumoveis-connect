@@ -191,7 +191,7 @@ describe("commercial dashboard", () => {
     expect(screen.queryByRole("columnheader", { name: "Preço de tabela" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Potencial de tabela" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Movimentação comercial" })).toBeNull();
-    expect(screen.getByRole("columnheader", { name: "Área confirmada" })).toBeVisible();
+    expect(screen.getByRole("columnheader", { name: "Área cadastrada" })).toBeVisible();
     expect(screen.queryByRole("columnheader", { name: "Preço de referência" })).toBeNull();
     expect(screen.queryByText(/1\.080,00/)).toBeNull();
   });

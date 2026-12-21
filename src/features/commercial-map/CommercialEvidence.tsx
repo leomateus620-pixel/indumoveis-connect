@@ -1,0 +1,172 @@
+import type { CommercialLot } from "@/lib/commercial";
+import { groupLabel, priceReason, quoteFor, tableForLine } from "@/lib/commercial-reconciliation";
+import { area, brl } from "@/lib/format";
+import { isOutdoorSegment, segmentNames, termFor } from "@/lib/terminology";
+import { useUnitTerms } from "@/lib/use-unit-terms";
+import "./commercial-evidence.css";
+
+export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
+  const terms = useUnitTerms();
+  if (l.grossCents === undefined) return null;
+  const outdoor = isOutdoorSegment(l.segmentKey);
+  if (!outdoor && !(l.areaPending && (l.segmentKey === "p8" || l.segmentKey === "p13")))
+    return null;
+  const q = quoteFor(l),
+    pair = q && q.codes.length > 1;
+  const term = termFor(terms.map, l.segmentKey);
+  const table = q ? tableForLine(q) : null;
+  const reason = priceReason(l);
+  const ref = l.areaReference;
+  return (
+    <section className="unit-proof" aria-label="Conciliação comercial">
+      <header>
+        <strong>
+          {segmentNames[l.segmentKey]} · {l.code}
+        </strong>
+        {outdoor && (
+          <span>
+            {l.cornerState === "corner"
+              ? "Esquina"
+              : l.cornerState === "regular"
+                ? "Não esquina"
+                : "Classe pendente"}
+          </span>
+        )}
+      </header>
+      <dl>
+        <dt>
+          Área d{term.article} {term.singular.toLowerCase()}
+        </dt>
+        <dd>{l.areaM2 == null ? "Pendente" : area(l.areaM2)}</dd>
+        <dt>Tabela vigente {l.policyVersion != null && "· v" + l.policyVersion}</dt>
+        <dd>{l.grossCents === null ? "Pendente" : brl(l.grossCents)}</dd>
+        {l.tariffCents != null && (
+          <>
+            <dt>Tarifa aplicada</dt>
+            <dd>{brl(l.tariffCents)}/m²</dd>
+          </>
+        )}
+        {!outdoor && l.regularCents != null && (
+          <>
+            <dt>Política por m²</dt>
+            <dd>{brl(l.regularCents)}</dd>
+          </>
+        )}
+      </dl>
+      {reason && <p className="unit-hold">{reason} · Nova venda bloqueada</p>}
+      {l.scenarioCents != null && (
+        <p>Simulação de esquina · {brl(l.scenarioCents)}. Sem autorização de cobrança.</p>
+      )}
+      {outdoor && !q && (
+        <p>{l.control ? "Vínculo ou fórmula do controle em revisão" : "Sem orçamento vinculado"}</p>
+      )}
+      {q && (
+        <>
+          <div className="unit-budget">
+            <span>
+              {pair ? "Orçamento conjunto" : "Valor orçado no controle"} · {groupLabel(q)}
+            </span>
+            <strong>{brl(q.quotedCents)}</strong>
+          </div>
+          <dl>
+            <dt>Área orçada · F{q.row}</dt>
+            <dd>{area(q.area)}</dd>
+            <dt>Área fechada · G{q.row}</dt>
+            <dd>{q.closed == null ? "Em branco" : area(q.closed)}</dd>
+            <dt>R$/m² do controle · H{q.row}</dt>
+            <dd>{brl(q.rateCents)}</dd>
+            <dt>Orçado · I{q.row}</dt>
+            <dd>{brl(q.quotedCents)}</dd>
+            {q.spaceCents != null && (
+              <>
+                <dt>Valor do espaço · J{q.row}</dt>
+                <dd>
+                  {brl(q.spaceCents)}
+                  {q.spaceCents === 0 && " · Zero registrado"}
+                </dd>
+              </>
+            )}
+            {q.contractCents != null && (
+              <>
+                <dt>Total contratado · N{q.row}</dt>
+                <dd>{brl(q.contractCents)}</dd>
+              </>
+            )}
+          </dl>
+          {pair && (
+            <>
+              <p>Área física do conjunto · {area(q.physicalArea)}</p>
+              {l.unitBudgetCents != null && (
+                <p>
+                  Referência por unidade · {area(l.areaM2)} × {brl(q.rateCents)} ={" "}
+                  {brl(l.unitBudgetCents)}. Cálculo físico, sem rateio de I.
+                </p>
+              )}
+              {q.members?.map((m) => (
+                <p key={m.id}>
+                  <b>{m.code}</b> · {area(m.area)} ·{" "}
+                  {m.grossCents == null ? "Tabela pendente" : brl(m.grossCents) + " de tabela"}
+                </p>
+              ))}
+              {q.physicalArea != null && q.physicalArea !== q.area && (
+                <p className="unit-hold">
+                  Diferença de {area(Math.abs(q.area - q.physicalArea))} entre controle e cadastro.
+                  Confirmar a discriminação das áreas e eventual complemento.
+                  {q.physicalBudgetCents != null &&
+                    " Diferença orçamentária de " +
+                      brl(q.quotedCents - q.physicalBudgetCents) +
+                      "."}
+                </p>
+              )}
+            </>
+          )}
+          {table != null && table !== q.quotedCents && (
+            <p>Tabela menos orçamento · {brl(table - q.quotedCents)}</p>
+          )}
+          <p>
+            {q.sheet} · linha {q.row}
+            {pair ? " · Valores da linha inteira" : ""}
+          </p>
+        </>
+      )}
+      {ref && (
+        <p>
+          {ref.sheet} · linha {ref.row} · {ref.literal} · {area(ref.area)} a {brl(ref.rateCents)}
+          /m². Orçamento conjunto de {brl(ref.quotedCents)} com sobreposição na linha 14. Sem
+          rateio.
+        </p>
+      )}
+      {!outdoor && !ref && (
+        <p>
+          Sem orçamento individual comprovado.{" "}
+          {l.segmentKey === "p8" && l.code === "08" && l.policyVersion === 1
+            ? "Conferir o vínculo e a altura perpendicular na planta. A faixa E7–E12 de Pav. 08 cobre somente 01–06."
+            : "Conferir planta, ocupação e área."}
+        </p>
+      )}
+      <details>
+        <summary>Fontes e revisões</summary>
+        {(q || ref) && (
+          <p>
+            {(q ?? ref)?.source} · {(q ?? ref)?.sha256} {q?.formula}
+          </p>
+        )}
+        <p>
+          {l.policySource} {l.priceSource?.sha256}
+        </p>
+        {l.cornerRevision && (
+          <p>
+            Classe · revisão {l.cornerRevision} · {l.cornerEvidence}
+          </p>
+        )}
+        {reason && l.holdEvidence && <p>{l.holdEvidence}</p>}
+        {l.priceOptions?.map((o) => (
+          <p key={o.id}>
+            {o.label} · {brl(o.amountCents)} · {o.source} · {o.validFrom} a{" "}
+            {o.validUntil ?? "prazo aberto"}
+          </p>
+        ))}
+      </details>
+    </section>
+  );
+}

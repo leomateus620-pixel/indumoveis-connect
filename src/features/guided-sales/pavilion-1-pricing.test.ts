@@ -49,10 +49,10 @@ describe("P1 fixed documentary prices in sales", () => {
     ).toMatchObject({ agreedCents: 400000, issue: null });
   });
 
-  it("blocks P1 without its price while retaining the automobile exception and stock checks", () => {
+  it("blocks P1 without its price and blocks unpriced automobile lots and stock checks", () => {
     const missing = { ...lots[0], pricingState: "no_tariff", grossCents: null };
     expect(saleLotProblem(missing)).toMatch(/aguarda um valor de tabela/);
-    expect(saleLotProblem({ ...missing, segmentKey: "automobile" })).toBeNull();
+    expect(saleLotProblem({ ...missing, segmentKey: "automobile" })).toContain("tabela");
     expect(saleLotProblem({ ...lots[14], status: "reservado" })).toBeTruthy();
     expect(saleLotProblem({ ...lots[14], areaPending: true })).toBeTruthy();
   });

@@ -1,3 +1,4 @@
+import { CommercialEvidence } from "@/features/commercial-map/CommercialEvidence";
 import { useState, type ReactNode, type Ref } from "react";
 import { Check, ChevronDown, FileClock, ShoppingCart, TriangleAlert } from "lucide-react";
 import type { CommercialLot } from "@/lib/commercial";
@@ -71,13 +72,9 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
           </>
         )
       )}
-      {lot.referenceCents != null && (
+      {!lot.control && lot.referenceCents != null && (
         <>
-          <dt>
-            {lot.control && !lot.control.conflict && lot.control.codes.length > 1
-              ? "Alocação técnica do orçamento"
-              : "Referência técnica do controle"}
-          </dt>
+          <dt>Referência técnica do controle</dt>
           <dd>{brl(lot.referenceCents)}</dd>
         </>
       )}
@@ -246,7 +243,7 @@ function UnitContent({
           {!outside && <Individual lot={lot} />}
         </>
       )}
-      {outside && <ExternalFacts lot={lot} />}
+      {outside ? <ExternalFacts lot={lot} /> : <CommercialEvidence lot={lot} />}
       {note && !(outside && lot.pricingState === "no_tariff") && (
         <p className="im-unit-note">
           <TriangleAlert size={15} aria-hidden="true" />

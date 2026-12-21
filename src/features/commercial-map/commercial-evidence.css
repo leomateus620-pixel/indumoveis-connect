@@ -1,0 +1,59 @@
+.unit-proof {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.unit-proof header,
+.unit-proof .unit-budget {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.unit-proof header span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  padding: 0.125rem 0.5rem;
+}
+.unit-proof .unit-budget {
+  border-block: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding: 0.6rem 0;
+}
+.unit-proof .unit-budget strong {
+  font-size: 1rem;
+}
+.unit-proof dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
+}
+.unit-proof dd {
+  text-align: right;
+  font-weight: 600;
+  margin: 0;
+}
+.unit-proof p {
+  margin: 0;
+}
+.unit-proof summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.unit-proof details p {
+  font-size: 0.75rem;
+  margin-top: 0.375rem;
+  overflow-wrap: anywhere;
+}
+.unit-proof .unit-hold {
+  border-inline-start: 3px solid #cd9432;
+  padding: 0.4rem 0.6rem;
+  background: color-mix(in srgb, #cd9432 10%, transparent);
+}

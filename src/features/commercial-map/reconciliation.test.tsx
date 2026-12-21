@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import {
+  controlTotals,
+  quoteFor,
+  reconciliationCsv,
+  tableForLine,
+} from "@/lib/commercial-reconciliation";
+import { selectLots } from "../commercial-dashboard/presentation";
 import { ExternalFacts } from "./ExternalFacts";
 import { dimensions } from "./measurements";
 import { CommercialSaleFields } from "../guided-sales/CommercialSaleFacts";
@@ -146,5 +153,73 @@ describe("Composição comercial", () => {
       agreedPrices([{ ...l, cornerState: "corner", cornerReviewed: false }], {}, { id: "policy" })
         .issue,
     ).toBeTruthy();
+  });
+});
+
+describe("Identidade e orçamento por linha", () => {
+  function fixture(n: number) {
+    const row = n < 20 ? 11 : 22;
+    const codes = row === 11 ? [9, 10] : [35, 36];
+    return {
+      ...lot(n),
+      id: "ext" + n,
+      cornerState: n === 9 ? "corner" : "regular",
+      grossCents: n === 9 ? null : 10000,
+      control: {
+        edition: "ed",
+        source: "arquivo",
+        sha256: "versão",
+        sheet: "Controle",
+        row,
+        codes,
+        area: 406,
+        rateCents: 100,
+        quotedCents: 40600,
+        spaceCents: 0,
+        formula: null,
+        members: codes.map((c) => ({
+          id: "ext" + c,
+          code: String(c).padStart(2, "0"),
+          area: 203,
+          grossCents: c === 9 ? null : 10000,
+        })),
+      },
+    } as CommercialLot;
+  }
+  it("soma linhas de mesmo valor uma vez cada e separa seleção parcial", () => {
+    const [a, b, c, d] = [9, 10, 35, 36].map(fixture);
+    expect(controlTotals([a, b, c, d, a], true)).toMatchObject({
+      total: 81200,
+      partial: null,
+      pending: 1,
+      missing: 0,
+    });
+    expect(controlTotals([a, c, d], true)).toMatchObject({ total: 40600, partial: 40600 });
+    expect(tableForLine(quoteFor(a)!)).toBeNull();
+    expect(tableForLine(quoteFor(c)!)).toBe(20000);
+    expect(reconciliationCsv([a, c, d], true)?.match(/"40600"/g)).toHaveLength(2);
+    expect(reconciliationCsv([a], true)).toContain("filtro parcial");
+    expect(renderToStaticMarkup(<ExternalFacts lot={a} />)).toContain("Zero registrado");
+    expect(reconciliationCsv([a, b], false)).toBeNull();
+    expect(reconciliationCsv([{ ...a, grossCents: undefined }], true)).toBeNull();
+    expect(quoteFor({ ...a, id: "outro" })).toBeUndefined();
+    expect(quoteFor({ ...a, segmentKey: "p13" })).toBeUndefined();
+    expect(
+      agreedPrices([{ ...a, segmentKey: "automobile" }], {
+        ext9: { amount: "100", reason: "manual" },
+      }).issue,
+    ).toBeTruthy();
+  });
+  it("normaliza a pesquisa sem confundir identificadores ou pavilhões", () => {
+    const stock = [8, 9, 19, 36, 37, 69].map(fixture);
+    for (const n of [8, 36, 37, 69])
+      stock.push({ ...fixture(n), id: "p" + n, segmentKey: n === 8 ? "p8" : "p13" });
+    const filter = (q: string) => selectLots(stock, { financial: true, q }).map((l) => l.id);
+    expect(filter("9")).toEqual(filter("09"));
+    expect(filter("09")).toEqual(["ext9"]);
+    for (const n of [8, 36, 37, 69]) {
+      expect(filter("ext-" + n)).toEqual(["ext" + n]);
+      expect(filter(n === 8 ? "P8/08" : "P13/" + n)).toEqual(["p" + n]);
+    }
   });
 });

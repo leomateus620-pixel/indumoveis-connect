@@ -1,3 +1,6 @@
+import { priceReason, quoteFor } from "@/lib/commercial-reconciliation";
+import { CommercialEvidence } from "@/features/commercial-map/CommercialEvidence";
+import { ControlSummary } from "./ControlSummary";
 import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, FilterX } from "lucide-react";
@@ -120,7 +123,7 @@ function LotSheet({
               <h3 id="cd-sheet-lot">Dados da unidade</h3>
               <dl className="cd-sheet-fields">
                 <Field label="Localização">{segment?.label}</Field>
-                <Field label="Área confirmada">
+                <Field label="Área cadastrada">
                   {area(lot.areaM2)}
                   {lot.areaPending && (
                     <small className="cd-field-note">
@@ -136,7 +139,9 @@ function LotSheet({
                 {financial && (
                   <>
                     {lot.pricingBasis !== "fixed" && (
-                      <Field label="Tarifa por m²">{brl(lot.tariffCents)}</Field>
+                      <Field label="Tarifa por m²">
+                        {lot.tariffCents == null ? "Pendente" : brl(lot.tariffCents)}
+                      </Field>
                     )}
                     <Field
                       label={
@@ -144,7 +149,7 @@ function LotSheet({
                       }
                     >
                       {lot.grossCents == null ? "A confirmar" : brl(lot.grossCents)}
-                      {lot.grossCents == null && lot.referenceCents != null && (
+                      {!lot.control && lot.grossCents == null && lot.referenceCents != null && (
                         <small className="cd-field-note">
                           Referência técnica · {brl(lot.referenceCents)}
                         </small>
@@ -163,6 +168,7 @@ function LotSheet({
                 </p>
               )}
             </section>
+            {financial && <CommercialEvidence lot={lot} />}
             {lot.deal && lot.status === "vendido" && (
               <CommercialSaleFacts dealId={lot.deal.id} dashboard />
             )}
@@ -220,6 +226,7 @@ function LotSheet({
 }
 
 export function DashboardLots({
+  unlinked,
   lots,
   segments,
   status,
@@ -230,6 +237,7 @@ export function DashboardLots({
   onFilter,
 }: {
   lots: CommercialLot[];
+  unlinked?: import("@/lib/commercial").UnlinkedReference[] | null;
   segments: CommercialSegmentAggregate[];
   status?: CommercialLotStatus;
   issue?: UnitIssue;
@@ -275,7 +283,7 @@ export function DashboardLots({
       cell: (lot: CommercialLot) => segmentByKey.get(lot.segmentKey)?.label ?? "—",
     },
     {
-      header: "Área confirmada",
+      header: "Área cadastrada",
       cell: (lot: CommercialLot) => (
         <span className="tnum whitespace-nowrap">
           {lot.areaM2 == null ? "A confirmar" : area(lot.areaM2)}
@@ -286,20 +294,31 @@ export function DashboardLots({
       ? [
           {
             header: "Preço de tabela",
-            cell: (lot: CommercialLot) => (
-              <span className="tnum">
-                {lot.grossCents == null ? "A confirmar" : brl(lot.grossCents)}
-                <small className="cd-field-note">
-                  {lot.grossCents == null
-                    ? (pendingPrice[lot.pricingState] ?? "Sem preço de tabela")
-                    : lot.pricingBasis === "fixed"
-                      ? commercialPriceLabel(lot)
-                      : lot.tariffCents != null
-                        ? `${brl(commercialUnitPrice(lot))}/m²`
-                        : null}
-                </small>
-              </span>
-            ),
+            cell: (lot: CommercialLot) => {
+              const control = quoteFor(lot);
+              return (
+                <span className="tnum">
+                  {lot.grossCents == null ? "A confirmar" : brl(lot.grossCents)}
+                  <small className="cd-field-note">
+                    {lot.grossCents == null
+                      ? (priceReason(lot) ??
+                        pendingPrice[lot.pricingState] ??
+                        "Sem preço de tabela")
+                      : lot.pricingBasis === "fixed"
+                        ? commercialPriceLabel(lot)
+                        : lot.tariffCents != null
+                          ? `${brl(commercialUnitPrice(lot))}/m²`
+                          : null}
+                  </small>
+                  {control && (
+                    <small className="cd-field-note">
+                      {control.codes.length > 1 ? "Orçamento conjunto" : "Orçado"} ·{" "}
+                      {brl(control.quotedCents)}
+                    </small>
+                  )}
+                </span>
+              );
+            },
           },
         ]
       : []),
@@ -314,6 +333,16 @@ export function DashboardLots({
   ];
   return (
     <div className="cd-lots">
+      <ControlSummary
+        lots={results}
+        financial={financial}
+        unlinked={
+          !status && !issue && (!q.trim() || /^(ext[- /]?)?0*69$/i.test(q.trim()))
+            ? unlinked
+            : undefined
+        }
+        exportable
+      />
       <div className="cd-results-toolbar">
         <SearchInput
           value={q}

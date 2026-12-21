@@ -1,3 +1,4 @@
+import { CommercialEvidence } from "@/features/commercial-map/CommercialEvidence";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -230,6 +231,7 @@ function DealDetail({
 }) {
   const q = useDeal(id);
   const guided = useGuidedSale(id, !!q.data);
+  const { data: inventory } = useCommercialLots(undefined, !!q.data);
   const { data: d, isLoading } = q;
   const { data: contracts = [] } = useContracts();
   const { data: edition } = useEdition();
@@ -365,16 +367,31 @@ function DealDetail({
           }
         >
           <ul className="divide-y text-sm">
-            {d.deal_spaces?.map((x: any) => (
-              <li key={x.space_id} className="flex justify-between py-1.5">
-                <RelatedLink type="space" id={x.space_id}>
-                  {x.spaces?.code}
-                </RelatedLink>
-                <span className="tnum text-muted-foreground">
-                  {area(x.spaces?.area_m2)} · {brl(x.price_cents)}
-                </span>
-              </li>
-            ))}
+            {d.deal_spaces?.map((x: any) => {
+              const unit = inventory?.find((l) => l.id === x.space_id);
+              return (
+                <li key={x.space_id} className="py-1.5">
+                  <div className="flex justify-between gap-2">
+                    <RelatedLink type="space" id={x.space_id}>
+                      {x.spaces?.code}
+                    </RelatedLink>
+                    <span className="tnum text-muted-foreground">
+                      {area(unit ? unit.areaM2 : x.spaces?.area_m2)} ·{" "}
+                      {d.deal_spaces.length > 1 && "Alocação técnica · "}
+                      {brl(x.price_cents)}
+                    </span>
+                  </div>
+                  {unit && unit.grossCents !== undefined && (unit.physical || unit.areaPending) && (
+                    <details className="my-1">
+                      <summary className="cursor-pointer font-semibold">
+                        Área, orçamento e tabela
+                      </summary>
+                      <CommercialEvidence lot={unit} />
+                    </details>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </Section>
         {guided.data && d.status === "contratada" && <CommercialSaleFacts dealId={d.id} />}
@@ -588,6 +605,7 @@ function DealDialog({
                     <Checkbox
                       id={`sp-${s.id}`}
                       checked={on}
+                      disabled={!on && !!table?.saleBlock}
                       onCheckedChange={(v) =>
                         setSel((p) => {
                           const n = { ...p };
@@ -600,7 +618,8 @@ function DealDialog({
                     <label htmlFor={`sp-${s.id}`} className="min-w-0 break-words text-sm">
                       <strong>{s.code}</strong>{" "}
                       <span className="text-muted-foreground">
-                        {s.sector} · {area(table?.areaM2 ?? s.area_m2)}
+                        {s.sector} · {area(table ? table.areaM2 : s.area_m2)}{" "}
+                        {table?.saleBlock && " · Aplicação da tabela em revisão"}
                       </span>
                     </label>
                     {on && (
@@ -614,7 +633,7 @@ function DealDialog({
                           onChange={(e) => setSel({ ...sel, [s.id]: e.target.value })}
                           placeholder="Valor acordado"
                         />
-                        {table?.grossCents != null && (
+                        {table?.grossCents != null && !table.saleBlock && (
                           <button
                             type="button"
                             className="text-xs font-semibold text-primary underline underline-offset-2"
@@ -630,6 +649,16 @@ function DealDialog({
                         )}
                       </div>
                     )}
+                    {table &&
+                      table.grossCents !== undefined &&
+                      (table.physical || table.areaPending) && (
+                        <details className="col-span-full text-xs">
+                          <summary className="cursor-pointer">
+                            Conferir área, orçamento e tabela
+                          </summary>
+                          <CommercialEvidence lot={table} />
+                        </details>
+                      )}
                   </div>
                 );
               })}

@@ -176,6 +176,20 @@
       "when": 1797811671914,
       "tag": "0024_institutional_position",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797841120675,
+      "tag": "0025_commercial_reconciliation",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797841392484,
+      "tag": "0026_operational_finance",
+      "breakpoints": true
     }
   ]
 }

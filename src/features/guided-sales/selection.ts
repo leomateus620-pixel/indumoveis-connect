@@ -1,3 +1,4 @@
+import { priceReason } from "@/lib/commercial-reconciliation";
 import type { CommercialLot, CommercialSegmentKey } from "@/lib/commercial";
 import { SPACE_STATUS } from "@/lib/format";
 
@@ -28,10 +29,11 @@ export function saleLotProblem(lot: CommercialLot): string | null {
     return `A unidade ${lot.code} aguarda confirmação de metragem.`;
   if (lot.cornerState === "pending" || lot.pricingState === "corner_pending")
     return `A unidade ${lot.code} aguarda a classificação de esquina.`;
-  if (
-    !(lot.pricingState === "priced" && (lot.grossCents ?? 0) > 0) &&
-    !(lot.pricingState === "no_tariff" && lot.segmentKey === "automobile")
-  )
+  if (lot.saleBlock || (lot.cornerState === "corner" && lot.cornerReviewed === false))
+    return (
+      "Unidade " + lot.code + " · " + (priceReason(lot) ?? "Aplicação da tabela em revisão") + "."
+    );
+  if (lot.pricingState !== "priced" || lot.grossCents == null || lot.grossCents <= 0)
     return `A unidade ${lot.code} aguarda um valor de tabela.`;
   return null;
 }

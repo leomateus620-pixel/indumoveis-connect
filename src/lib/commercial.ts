@@ -56,12 +56,34 @@ export type CommercialOption = {
   validUntil?: string | null;
   evidence?: string;
 };
+export type ControlReference = {
+  source: string;
+  sheet: string;
+  row: number;
+  sha256: string;
+  area: number;
+  rateCents: number;
+};
+export type UnlinkedReference = ControlReference & {
+  code: string;
+  quotedCents: null;
+  calculatedCents: number;
+  planSha256: string;
+};
 export type ControlQuote =
   | { conflict: true }
   | {
       conflict?: false;
       row: number;
       codes: number[];
+      edition?: string;
+      literal?: string;
+      members?: { id: string; code: string; area: number | null; grossCents: number | null }[];
+      closed?: number | null;
+      spaceCents?: number | null;
+      contractCents?: number | null;
+      physicalArea?: number | null;
+      physicalBudgetCents?: number | null;
       area: number;
       rateCents: number | null;
       quotedCents: number;
@@ -92,6 +114,15 @@ export type CommercialLot = {
     measurements: PhysicalMeasure[] | null;
   };
   control?: ControlQuote | null;
+  areaReference?: (ControlReference & { literal: string; quotedCents: number }) | null;
+  unitBudgetCents?: number | null;
+  pendingArea?: boolean;
+  pendingScope?: boolean;
+  saleBlock?: string | null;
+  holdEvidence?: string;
+  scenarioCents?: number | null;
+  cornerEvidence?: string;
+  cornerRevision?: number | null;
   regularCents?: number | null;
   cornerCents?: number | null;
   cornerReviewed?: boolean;
@@ -153,6 +184,7 @@ export type CommercialFinancialTotals = {
 };
 
 export type CommercialDetails = {
+  unlinked?: UnlinkedReference[] | null;
   lots: CommercialLot[];
   events: CommercialSalesEvent[];
   totals: CommercialFinancialTotals | null;

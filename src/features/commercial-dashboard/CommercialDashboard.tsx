@@ -1,3 +1,4 @@
+import { ControlSummary } from "./ControlSummary";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, Layers3 } from "lucide-react";
 import { ErrorBox, NativeSelect, Restricted } from "@/components/app/ui";
@@ -144,6 +145,9 @@ export function CommercialDashboard({
             sales={data?.sales?.length}
           />
           <QualityLinks issues={issues} onUnits={units} />
+          {data && tab !== "unidades" && (
+            <ControlSummary lots={data.lots} financial={financial} unlinked={data.unlinked} />
+          )}
         </>
       ) : (
         <div className="cd-no-inventory" role="status">
@@ -211,6 +215,7 @@ export function CommercialDashboard({
             )}
             <TabsContent value="unidades">
               <DashboardLots
+                unlinked={data.unlinked}
                 key={`${scope}-${jump}`}
                 lots={data.lots}
                 segments={segments}
