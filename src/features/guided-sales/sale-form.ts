@@ -35,6 +35,7 @@ export function readPositiveCents(value: string): number | null {
 }
 
 export function priceChoices(lot: CommercialLot): CommercialOption[] {
+  if (lot.saleBlock) return [];
   const policy =
     lot.grossCents != null && !(lot.cornerState === "corner" && lot.cornerReviewed === false)
       ? [
@@ -56,6 +57,17 @@ export function agreedPrices(
   const overrides: GuidedSaleOverrides = {};
   let agreedCents = 0;
   for (const lot of lots) {
+    if (
+      lot.saleBlock ||
+      (lot.cornerState === "corner" && lot.cornerReviewed === false) ||
+      (lot.grossCents == null && (lot.segmentKey === "external" || lot.segmentKey === "automobile"))
+    ) {
+      return {
+        overrides,
+        agreedCents: null,
+        issue: "A unidade " + lot.code + " aguarda tabela autorizada.",
+      };
+    }
     const field = fields[lot.id];
     const options = priceChoices(lot);
     const choice = lot.priceOptions?.length

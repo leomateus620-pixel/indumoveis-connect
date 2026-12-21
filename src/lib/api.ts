@@ -503,7 +503,8 @@ export function useCommercialOverview(enabled = true) {
     queryKey: qk.list("commercial-overview", ctx.editionId, ...ctx.scope),
     enabled: ctx.enabled && ctx.admin,
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 0,
+    gcTime: 0,
     queryFn: ({ signal }) =>
       run<CommercialOverview>(
         db.rpc("get_commercial_overview", { p_edition_id: ctx.editionId }).abortSignal(signal),
@@ -521,7 +522,8 @@ export function useCommercialLots(
     queryKey: qk.list("commercial-lots", ctx.editionId, segment, ...ctx.scope, mapPresentation),
     enabled: ctx.enabled,
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 0,
+    gcTime: 0,
     refetchOnMount: mapPresentation ? "always" : true,
     queryFn: ({ signal }) =>
       run<CommercialLot[]>(
@@ -542,7 +544,8 @@ export function useCommercialDetails(segment?: CommercialSegmentKey, enabled = t
     queryKey: qk.list("commercial-details", ctx.editionId, segment, ...ctx.scope),
     enabled: ctx.enabled && ctx.admin,
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 0,
+    gcTime: 0,
     queryFn: ({ signal }) =>
       run<CommercialDetails>(
         db
@@ -560,7 +563,8 @@ export function useCommercialSale(dealId: string, enabled = true) {
   return useQuery({
     queryKey: qk.list("commercial-sale", ctx.editionId, dealId, ...ctx.scope),
     enabled: ctx.enabled && ctx.admin && ctx.contracts && !!dealId,
-    staleTime: 30_000,
+    staleTime: 0,
+    gcTime: 0,
     retry: 1,
     queryFn: ({ signal }) =>
       run<CommercialSale | null>(
@@ -1851,3 +1855,61 @@ export const notificationsApi = {
     if (error) throw error;
   },
 };
+
+// Financeiro operacional. A projeção já sai filtrada do banco por edição, perfil e módulos.
+export function useFinanceLedger() {
+  const edition = useEditionId();
+  const { data: me } = useMe();
+  const scope = ["financeiro", "contratos", "empresas", "mapa", "comercial"].map(
+    (k) => !!me?.perms[k]?.read,
+  );
+  return useQuery({
+    queryKey: qk.list("finance-ledger", edition, me?.id, me?.roles.includes("admin"), ...scope),
+    enabled: !!edition && !!me && scope[0],
+    retry: 1,
+    gcTime: 0,
+    refetchOnMount: "always",
+    refetchInterval: 60_000,
+    queryFn: ({ signal }) =>
+      run<import("@/features/finance/model").FinanceLedger>(
+        db.rpc("get_finance_ledger", { p_edition_id: edition }).abortSignal(signal),
+      ),
+  });
+}
+
+export function useFinanceSchedule() {
+  const edition = useEditionId();
+  return useDbMutation(
+    (input: import("@/features/finance/model").ScheduleCommand) =>
+      run<string>(
+        db.rpc("finance_schedule_sale", {
+          p_edition_id: edition,
+          p_contract_id: input.contractId,
+          p_request_id: input.requestId,
+          p_schedule: input.schedule,
+          p_evidence: input.evidence,
+        }),
+      ),
+    { success: "Parcelas lançadas" },
+  );
+}
+export function useFinanceReceipt() {
+  const edition = useEditionId();
+  return useDbMutation(
+    (input: import("@/features/finance/model").ReceiptCommand) =>
+      run<string>(
+        db.rpc("finance_receive_installment", {
+          p_edition_id: edition,
+          p_installment_id: input.installmentId,
+          p_request_id: input.requestId,
+          p_paid_on: input.paidOn,
+          p_expected_paid: input.expectedPaid,
+          p_received: input.received,
+          p_discount: input.discount,
+          p_method: input.method,
+          p_note: input.note,
+        }),
+      ),
+    { success: "Recebimento conferido" },
+  );
+}

@@ -1,3 +1,4 @@
+import { CommercialEvidence } from "@/features/commercial-map/CommercialEvidence";
 import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, FileCheck2, LockKeyhole } from "lucide-react";
@@ -466,6 +467,12 @@ export function GuidedSaleCheckout({
                   const manual = options.length === 0 || Boolean(field);
                   return (
                     <section key={lot.id} className="guided-price-row">
+                      {lot.physical && (
+                        <details className="text-sm">
+                          <summary className="cursor-pointer">Conferir orçamento e tabela</summary>
+                          <CommercialEvidence lot={lot} />
+                        </details>
+                      )}
                       <div className="guided-price-line">
                         <div>
                           <strong>

@@ -27,7 +27,10 @@ export function dimensions(lot: CommercialLot) {
             : states[m.status],
         )
         .join(" / ");
-    return axis === "area" && !disputed && !lot.areaPending && lot.areaM2 != null
+    return axis === "area" &&
+      (!disputed || lot.areaM2 === 227) &&
+      !lot.areaPending &&
+      lot.areaM2 != null
       ? number.format(lot.areaM2) + " m²"
       : "A confirmar";
   };

@@ -7,7 +7,8 @@ perform set_config('request.jwt.claim.sub',a::text,true);
 select space_id into u from commercial_external_space_links where lot_number=2;
 select space_id into v from commercial_external_space_links where lot_number=45;
 select public.get_reconciled_lots(ed,null,true) into q;
-assert jsonb_array_length(q)=566;
+assert jsonb_array_length(q)=(select count(*) from commercial_inventory_v where edition_id=ed);
+assert jsonb_array_length(q)=566; -- current seed, no invented geometry for the extra code
 assert (select count(*) from jsonb_array_elements(q) x where x?'physical')=68;
 select public.preview_guided_sale(ed,array[u]) into z;
 assert z->'lots'->0->'choice'->>'id'='policy';
@@ -26,6 +27,12 @@ update commercial_price_options set valid_from=null where id=opt;
 assert public.preview_guided_sale(ed,array[u])->'lots'->0->'choice'->>'id'='policy';
 begin perform public.preview_guided_sale(ed,array[u],opts); raise exception 'Aceitou vigência ausente'; exception when serialization_failure then null; end;
 begin perform public.preview_guided_sale(ed,array[v]); raise exception 'Sem preço'; exception when sqlstate '22023' then null; end;
+opts:=jsonb_build_object(v::text,jsonb_build_object('amountCents',9000,'reason','Ata exemplo'));
+begin
+ perform public.preview_guided_sale(ed,array[v],opts);
+ raise exception 'Valor manual liberou o Salão sem tarifa';
+exception when sqlstate '22023' then null; end;
+select space_id into v from commercial_external_space_links where edition_id=ed and lot_number=4;
 opts:=jsonb_build_object(v::text,jsonb_build_object('amountCents',9000,'reason','Ata exemplo'));
 z:=public.preview_guided_sale(ed,array[v],opts,jsonb_build_object('method','pix','mode','a_vista','firstDueOn',current_date+1,'installmentCount',1,'discountModality','cash_full','discountEvidence','Ata','appliedBaseCents',10000,'applicationEvidence','Recibo'));
 assert z->'discountApplication'->>'amountCents'='1000' and z->>'totalCents'='9000';

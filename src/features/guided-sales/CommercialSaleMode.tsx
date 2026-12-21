@@ -1,3 +1,4 @@
+import { quoteFor, groupLabel } from "@/lib/commercial-reconciliation";
 import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -354,7 +355,15 @@ function CartContents({
                 <strong>
                   {terms.unit(lot.segmentKey)} {lot.code}
                 </strong>
-                <small>{area(lot.areaM2)}</small>
+                <small>
+                  {area(lot.areaM2)}{" "}
+                  {lot.cornerState === "corner"
+                    ? "· Esquina"
+                    : lot.cornerState === "regular"
+                      ? "· Não esquina"
+                      : ""}
+                </small>
+                <CartReference lot={lot} />
               </span>
               <span>{lot.grossCents == null ? "A definir" : brl(lot.grossCents)}</span>
               <Button
@@ -402,4 +411,14 @@ function CartContents({
       </div>
     </>
   );
+}
+
+function CartReference({ lot }: { lot: CommercialLot }) {
+  const q = quoteFor(lot);
+  return q ? (
+    <small>
+      {q.codes.length > 1 ? "Orçamento conjunto" : "Orçado"} · {groupLabel(q)} ·{" "}
+      {brl(q.quotedCents)} · {brl(q.rateCents)}/m² · I{q.row}
+    </small>
+  ) : null;
 }

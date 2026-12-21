@@ -63,6 +63,7 @@ function ReviewForm({ editionId, review }: { editionId: string; review: Commerci
   const id = useId();
   const [classification, setClassification] = useState(review.classification);
   const [evidence, setEvidence] = useState("");
+  const unchanged = review.revision > 0 && classification === review.classification;
   const save = useDbMutation(
     () =>
       api.rpc<number>("review_commercial_corner", {
@@ -89,9 +90,13 @@ function ReviewForm({ editionId, review }: { editionId: string; review: Commerci
         className="space-y-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (evidence.trim()) save.mutate(undefined);
+          if (!unchanged && !save.isPending && evidence.trim()) save.mutate(undefined);
         }}
       >
+        <p className="text-xs text-muted-foreground">
+          {unchanged && "Esta classificação já foi revisada. "}A revisão física mantém as pendências
+          de área e de tarifa.
+        </p>
         <FormRow label="Classificação" htmlFor={`${id}-classification`}>
           <NativeSelect
             id={`${id}-classification`}
@@ -115,7 +120,7 @@ function ReviewForm({ editionId, review }: { editionId: string; review: Commerci
             required
           />
         </FormRow>
-        <Button size="sm" type="submit" disabled={!evidence.trim() || save.isPending}>
+        <Button size="sm" type="submit" disabled={unchanged || !evidence.trim() || save.isPending}>
           Registrar revisão
         </Button>
       </form>

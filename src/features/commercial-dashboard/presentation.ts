@@ -94,18 +94,25 @@ export function selectLots(
   { q = "", status, issue, financial, order }: LotQuery,
 ) {
   const key = normalize(q);
+  const code = /^(?:(p\d+|ext|external|automobile)[- /])?0*(\d+)$/.exec(key);
   return lots
     .filter(
       (lot) =>
         (!status || lot.status === status) &&
         (!issue || !canFilterIssue(issue, financial) || matches[issue](lot)) &&
         (!key ||
-          [
-            lot.code,
-            `${lot.segmentKey}-${lot.code}`,
-            segmentNames[lot.segmentKey],
-            lot.deal?.companyName,
-          ].some((v) => v && normalize(v).includes(key))),
+          (code
+            ? (!code[1] ||
+                code[1] === lot.segmentKey ||
+                (code[1] === "ext" && ["external", "automobile"].includes(lot.segmentKey))) &&
+              /^\d+$/.test(lot.code) &&
+              Number(lot.code) === Number(code[2])
+            : [
+                lot.code,
+                `${lot.segmentKey}-${lot.code}`,
+                segmentNames[lot.segmentKey],
+                lot.deal?.companyName,
+              ].some((v) => v && normalize(v).includes(key)))),
     )
     .sort((a, b) => {
       const amount =

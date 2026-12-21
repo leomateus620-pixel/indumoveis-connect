@@ -22,6 +22,7 @@ try {
     join public.space_commercial_state_v s on s.id=i.space_id
     where i.edition_id=${editionId} and i.segment_key='p12' and s.commercial_status='disponivel'
     order by i.lot_code::int limit 1`;
+  await sql`insert into auth.users(id) values (${actor})`;
   await sql`insert into public.user_roles(user_id,role) values(${actor},'admin')`;
   await sql`insert into public.companies(id,legal_name,trade_name)
             values(${buyer},'Concorrência de teste','Concorrência')`;

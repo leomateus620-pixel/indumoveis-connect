@@ -37,7 +37,13 @@ assert.equal(classify(alias, [current]).action, "equivalência");
 assert.equal(classify(alias, [{ ...current, is_active: false }]).action, "revisar catálogo");
 assert.equal(classify(alias, [current, { ...current, id: "b", name: "Comissão A" }]).id, "b");
 try {
-  for (const path of ["ecosystem", "reconciliation", "central", "organization"]) {
+  for (const path of [
+    "ecosystem",
+    "reconciliation",
+    "reconciliation-pricing",
+    "central",
+    "organization",
+  ]) {
     const body = await readFile(new URL(path + ".sql", import.meta.url), "utf8");
     const rollback = new Error("Final do ensaio");
     try {
