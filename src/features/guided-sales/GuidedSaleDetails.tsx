@@ -18,6 +18,7 @@ import type { GuidedSalePayment, GuidedSaleView } from "@/lib/guided-sales";
 import { splitInstallments } from "@/lib/journey";
 import { SaleDialog } from "./SaleDialog";
 import {
+  SaleCharges,
   SaleContractFile,
   SaleField,
   SalePaymentConditions,
@@ -26,8 +27,10 @@ import {
 } from "./SaleFormFields";
 import {
   civilToday,
+  discountLabels,
   isUncertainSaleError,
   paymentMethods,
+  saleCharges,
   saleError,
   validSaleFile,
 } from "./sale-form";
@@ -340,8 +343,8 @@ function LoadedDetails({
               <small>{fmtDateTime(view.createdAt)}</small>
             </div>
             <div>
-              <span>Valor acordado</span>
-              <strong>{brl(view.quote.totalCents)}</strong>
+              <span>{view.charges?.fees.length ? "Valor do espaço" : "Valor acordado"}</span>
+              <strong>{brl(view.charges?.spaceTotalCents ?? view.quote.totalCents)}</strong>
               <small>
                 {area(view.quote.areaM2)} · {lots.map((lot) => lot.code).join(", ")}
               </small>
@@ -359,6 +362,17 @@ function LoadedDetails({
                 <CalendarDays aria-hidden="true" /> Pagamento ·{" "}
                 {paymentMethods[view.payment.method]}
               </summary>
+              {view.charges && (
+                <SaleCharges
+                  spaceCents={view.charges.spaceTotalCents}
+                  condition={
+                    view.payment.discountModality && discountLabels[view.payment.discountModality]
+                  }
+                  fees={view.charges.fees}
+                  feesTotalCents={view.charges.feesTotalCents}
+                  totalCents={view.charges.grandTotalCents}
+                />
+              )}
               <SaleSchedule schedule={schedule} />
               <SalePaymentConditions payment={view.payment} />
             </details>
@@ -385,7 +399,18 @@ function LoadedDetails({
                   external={
                     view.quote.segmentKey === "external" || view.quote.segmentKey === "automobile"
                   }
+                  feeOptions={view.quote.feeOptions}
                   onChange={setPayment}
+                />
+              )}
+              {revising && payment && view.charges && (
+                <SaleCharges
+                  {...saleCharges(
+                    view.charges.spaceTotalCents,
+                    payment.feeKeys,
+                    view.quote.feeOptions,
+                  )}
+                  condition={payment.discountModality && discountLabels[payment.discountModality]}
                 />
               )}
             </div>

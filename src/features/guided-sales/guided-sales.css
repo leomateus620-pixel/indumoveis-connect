@@ -708,3 +708,84 @@
     min-width: 0;
   }
 }
+
+.guided-fees {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+.guided-fees legend {
+  padding: 0 4px;
+  font-weight: 650;
+}
+.guided-fees > p {
+  margin: 2px 0 8px;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+.guided-fees ul {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.guided-fees li label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.guided-fees li label:hover,
+.guided-fees li label:focus-within {
+  background: var(--secondary);
+}
+.guided-fees li small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+}
+.guided-fees li strong,
+.guided-charges dd {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.guided-charges {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--secondary);
+  font-size: 0.85rem;
+}
+.guided-charges > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.guided-charges dd {
+  text-align: right;
+}
+.guided-charges-note dd {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.guided-charges-item {
+  padding-left: 12px;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.guided-charges-total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 1rem;
+}

@@ -1,5 +1,9 @@
-import type { GuidedSaleOverrides } from "@/lib/guided-sales";
-import type { CommercialLot, CommercialOption } from "@/lib/commercial";
+import type { GuidedSaleFee, GuidedSaleFeeOption, GuidedSaleOverrides } from "@/lib/guided-sales";
+import {
+  hasOfficialSpacePrice,
+  type CommercialLot,
+  type CommercialOption,
+} from "@/lib/commercial";
 import { fileExt, validateDocFile } from "@/lib/documents";
 import { errMsg } from "@/lib/format";
 
@@ -36,13 +40,18 @@ export function readPositiveCents(value: string): number | null {
 
 export function priceChoices(lot: CommercialLot): CommercialOption[] {
   if (lot.saleBlock) return [];
+  const official = hasOfficialSpacePrice(lot);
   const policy =
-    lot.grossCents != null && !(lot.cornerState === "corner" && lot.cornerReviewed === false)
+    lot.grossCents != null &&
+    (official || !(lot.cornerState === "corner" && lot.cornerReviewed === false))
       ? [
           {
             id: "policy",
-            label: "Política " + (lot.policyVersion ?? "do cadastro"),
-            source: lot.policySource ?? "Cadastro comercial",
+            label: official
+              ? "Preço oficial do espaço"
+              : "Política " + (lot.policyVersion ?? "do cadastro"),
+            source:
+              (official ? lot.priceSource?.name : null) ?? lot.policySource ?? "Cadastro comercial",
             amountCents: lot.grossCents,
           },
         ]
@@ -59,7 +68,9 @@ export function agreedPrices(
   for (const lot of lots) {
     if (
       lot.saleBlock ||
-      (lot.cornerState === "corner" && lot.cornerReviewed === false) ||
+      (!hasOfficialSpacePrice(lot) &&
+        lot.cornerState === "corner" &&
+        lot.cornerReviewed === false) ||
       (lot.grossCents == null && (lot.segmentKey === "external" || lot.segmentKey === "automobile"))
     ) {
       return {
@@ -98,6 +109,40 @@ export function agreedPrices(
     agreedCents += amountCents;
   }
   return { overrides, agreedCents, issue: null };
+}
+
+/** Taxas oficiais aplicáveis por escopo quando o servidor ainda não informou os valores. */
+export function feeKeysFor(external: boolean): Array<keyof typeof feeNames> {
+  return external
+    ? ["external_cleaning", "external_ppci", "provisional_license"]
+    : ["internal_cleaning", "provisional_license"];
+}
+
+/**
+ * Espelho de exibição do cálculo do servidor: encargos entram uma vez por contrato,
+ * nunca por unidade, e ficam fora do valor do espaço. `totalCents` é nulo quando
+ * falta o valor oficial de alguma taxa marcada.
+ */
+export function saleCharges(
+  spaceCents: number | null,
+  feeKeys: readonly string[] | undefined,
+  options: readonly GuidedSaleFeeOption[] | undefined,
+) {
+  const keys = [...new Set(feeKeys ?? [])];
+  const fees: GuidedSaleFee[] = [];
+  let known = true;
+  for (const key of keys) {
+    const option = options?.find((item) => item.key === key);
+    if (option) fees.push({ key, label: option.label, amountCents: option.amountCents });
+    else known = false;
+  }
+  const feesTotalCents = fees.reduce((total, fee) => total + fee.amountCents, 0);
+  return {
+    spaceCents,
+    fees,
+    feesTotalCents: known ? feesTotalCents : null,
+    totalCents: spaceCents != null && known ? spaceCents + feesTotalCents : null,
+  };
 }
 
 export function civilToday(timezone = "America/Sao_Paulo") {

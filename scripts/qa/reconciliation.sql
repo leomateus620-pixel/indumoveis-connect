@@ -8,7 +8,7 @@ select space_id into u from commercial_external_space_links where lot_number=2;
 select space_id into v from commercial_external_space_links where lot_number=45;
 select public.get_reconciled_lots(ed,null,true) into q;
 assert jsonb_array_length(q)=(select count(*) from commercial_inventory_v where edition_id=ed);
-assert jsonb_array_length(q)=566; -- current seed, no invented geometry for the extra code
+assert jsonb_array_length(q)=565; -- current seed (P8-08 retirado), no invented geometry for the extra code
 assert (select count(*) from jsonb_array_elements(q) x where x?'physical')=68;
 select public.preview_guided_sale(ed,array[u]) into z;
 assert z->'lots'->0->'choice'->>'id'='policy';

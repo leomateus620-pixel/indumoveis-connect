@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs/references/pavilion-8/fornecedores-construcao-civil-rev02.pdf"
 OUTPUT = ROOT / "src/features/pavilion-interior/pavilion8.generated.json"
 EXPECTED_SHA256 = "63e3762f7d20b34359f451da1cac63ad7e03327496695106dff4b9c11e239767"
-LOT_CODES = ("01", "03", "04", "05", "06", "07", "08")
+# O antigo 08 é o vão de acesso: retirado da comercialização na revisão 3 (migração 0028).
+LOT_CODES = ("01", "03", "04", "05", "06", "07")
 
 
 def path(points):
@@ -125,8 +126,6 @@ def build(source):
         lot("05", rect(right_aisle, top_05, right, bottom_05)),
         lot("06", rect(right_aisle, top_06, right, split_06_07)),
         lot("07", [(right_aisle, split_06_07), (right, split_06_07), (right, entry), (entry_07, entry)]),
-        lot("08", [(x_at_y(slope_08_left, top_08), top_08), (x_at_y(slope_08_right, top_08), top_08),
-                   (entry_08_right, entry), (entry_08_left, entry)]),
     ]
 
     wall_left, wall_right = x_center(19), x_center(47)

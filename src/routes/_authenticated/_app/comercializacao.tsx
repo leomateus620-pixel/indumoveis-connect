@@ -35,6 +35,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ResumeGuidedSaleButton } from "@/features/guided-sales/ResumeGuidedSaleButton";
 import { CommercialSaleFacts } from "@/features/guided-sales/CommercialSaleFacts";
 import { dealGuidance } from "@/lib/journey";
+import { hasOfficialSpacePrice } from "@/lib/commercial";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Dialog,
@@ -619,7 +620,9 @@ function DealDialog({
                       <strong>{s.code}</strong>{" "}
                       <span className="text-muted-foreground">
                         {s.sector} · {area(table ? table.areaM2 : s.area_m2)}{" "}
-                        {table?.saleBlock && " · Aplicação da tabela em revisão"}
+                        {table?.saleBlock
+                          ? " · Aplicação da tabela em revisão"
+                          : table && hasOfficialSpacePrice(table) && " · Preço oficial por espaço"}
                       </span>
                     </label>
                     {on && (
@@ -644,7 +647,8 @@ function DealDialog({
                               }))
                             }
                           >
-                            Usar tabela: {brl(table.grossCents)}
+                            {hasOfficialSpacePrice(table) ? "Usar preço oficial" : "Usar tabela"}:{" "}
+                            {brl(table.grossCents)}
                           </button>
                         )}
                       </div>

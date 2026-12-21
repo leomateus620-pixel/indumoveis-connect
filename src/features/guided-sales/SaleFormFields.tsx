@@ -4,8 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fileExt, fmtBytes, validateDocFile } from "@/lib/documents";
 import { brl, fmtDate } from "@/lib/format";
-import type { GuidedSalePayment, GuidedSaleQuote } from "@/lib/guided-sales";
-import { readPositiveCents, discountLabels, feeNames, paymentMethods } from "./sale-form";
+import type {
+  GuidedSaleFee,
+  GuidedSaleFeeOption,
+  GuidedSalePayment,
+  GuidedSaleQuote,
+} from "@/lib/guided-sales";
+import {
+  readPositiveCents,
+  discountLabels,
+  feeKeysFor,
+  feeNames,
+  paymentMethods,
+} from "./sale-form";
 
 export function SaleField({
   label,
@@ -34,6 +45,7 @@ export function SalePaymentFields({
   maxInstallments = 18,
   external,
   allowApplication = false,
+  feeOptions,
   onChange,
 }: {
   payment: GuidedSalePayment;
@@ -42,6 +54,8 @@ export function SalePaymentFields({
   maxInstallments?: number;
   external: boolean;
   allowApplication?: boolean;
+  /** Taxas oficiais do escopo com valor, vindas do servidor. Sem elas, só os nomes são exibidos. */
+  feeOptions?: GuidedSaleFeeOption[];
   onChange(next: GuidedSalePayment): void;
 }) {
   const update = (patch: Partial<GuidedSalePayment>) =>
@@ -52,9 +66,10 @@ export function SalePaymentFields({
         : {}),
       ...patch,
     });
-  const fees: Array<keyof typeof feeNames> = external
-    ? ["external_cleaning", "external_ppci", "provisional_license"]
-    : ["internal_cleaning", "provisional_license"];
+  const fees: Array<{ key: string; label: string; amountCents?: number; condition?: string }> =
+    feeOptions?.length
+      ? feeOptions
+      : feeKeysFor(external).map((key) => ({ key, label: feeNames[key] }));
   return (
     <>
       <div className="guided-fields">
@@ -144,10 +159,57 @@ export function SalePaymentFields({
           />
         </SaleField>
       </div>
-      <details className="guided-disclosure">
-        <summary>Condições de desconto e taxas</summary>
+      <fieldset className="guided-fees">
+        <legend>Taxas e encargos</legend>
         <p>
-          Registre a condição acordada e a evidência. O valor da venda permanece o informado nas
+          Marque as taxas oficiais cobradas neste contrato. Cada uma entra uma única vez, somada ao
+          total e às parcelas, sem alterar o valor do espaço.
+        </p>
+        <ul>
+          {fees.map((fee) => (
+            <li key={fee.key}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={payment.feeKeys?.includes(fee.key) ?? false}
+                  onChange={(event) => {
+                    const feeKeys = event.target.checked
+                      ? [...(payment.feeKeys ?? []).filter((key) => key !== fee.key), fee.key]
+                      : (payment.feeKeys ?? []).filter((key) => key !== fee.key);
+                    update({
+                      feeKeys,
+                      ...(feeKeys.length ? {} : { feeEvidence: undefined }),
+                    });
+                  }}
+                />
+                <span>
+                  {fee.label}
+                  {fee.condition && <small>{fee.condition}</small>}
+                </span>
+                {fee.amountCents != null && <strong>{brl(fee.amountCents)}</strong>}
+              </label>
+            </li>
+          ))}
+        </ul>
+        {Boolean(payment.feeKeys?.length) && (
+          <SaleField
+            wide
+            label="Evidência das taxas *"
+            help="Ex.: cláusula do contrato ou comunicado da política."
+          >
+            <Input
+              required
+              maxLength={800}
+              value={payment.feeEvidence ?? ""}
+              onChange={(event) => update({ feeEvidence: event.target.value })}
+            />
+          </SaleField>
+        )}
+      </fieldset>
+      <details className="guided-disclosure" open={!!payment.discountModality}>
+        <summary>Condição negociada ou desconto</summary>
+        <p>
+          Registre a condição acordada e a evidência. O valor do espaço permanece o informado nas
           unidades.
         </p>
         <div className="guided-fields">
@@ -236,38 +298,53 @@ export function SalePaymentFields({
               )}
             </>
           )}
-          <fieldset className="guided-check-list guided-field-wide">
-            <legend>Taxas registradas</legend>
-            {fees.map((key) => (
-              <label key={key}>
-                <input
-                  type="checkbox"
-                  checked={payment.feeKeys?.includes(key) ?? false}
-                  onChange={(event) =>
-                    update({
-                      feeKeys: event.target.checked
-                        ? [...(payment.feeKeys ?? []), key]
-                        : (payment.feeKeys ?? []).filter((fee) => fee !== key),
-                    })
-                  }
-                />
-                {feeNames[key]}
-              </label>
-            ))}
-          </fieldset>
-          {Boolean(payment.feeKeys?.length) && (
-            <SaleField wide label="Evidência das taxas *">
-              <Input
-                required
-                maxLength={800}
-                value={payment.feeEvidence ?? ""}
-                onChange={(event) => update({ feeEvidence: event.target.value })}
-              />
-            </SaleField>
-          )}
         </div>
       </details>
     </>
+  );
+}
+
+/** Composição do pagamento: espaço, condição, encargos e total, sempre em linhas separadas. */
+export function SaleCharges({
+  spaceCents,
+  condition,
+  fees,
+  feesTotalCents,
+  totalCents,
+}: {
+  spaceCents: number | null;
+  condition?: string | null;
+  fees: readonly GuidedSaleFee[];
+  feesTotalCents: number | null;
+  totalCents: number | null;
+}) {
+  return (
+    <dl className="guided-charges" aria-label="Composição do pagamento">
+      <div>
+        <dt>Valor do espaço</dt>
+        <dd>{brl(spaceCents)}</dd>
+      </div>
+      {condition && (
+        <div className="guided-charges-note">
+          <dt>Condição negociada</dt>
+          <dd>{condition}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Taxas e encargos</dt>
+        <dd>{fees.length ? brl(feesTotalCents) : "Nenhuma"}</dd>
+      </div>
+      {fees.map((fee) => (
+        <div key={fee.key} className="guided-charges-item">
+          <dt>{fee.label}</dt>
+          <dd>{brl(fee.amountCents)}</dd>
+        </div>
+      ))}
+      <div className="guided-charges-total">
+        <dt>Total</dt>
+        <dd>{brl(totalCents)}</dd>
+      </div>
+    </dl>
   );
 }
 

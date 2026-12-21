@@ -197,6 +197,13 @@
       "when": 1797843074164,
       "tag": "0027_verify_commercial_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797847581155,
+      "tag": "0028_external_fixed_prices_fees_p8_retirement",
+      "breakpoints": true
     }
   ]
 }

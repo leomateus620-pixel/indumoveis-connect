@@ -41,6 +41,17 @@ export type GuidedSaleQuoteInput = {
   payment?: GuidedSalePayment | null;
 };
 export type GuidedSaleScheduleItem = { number: number; dueOn: string; amountCents: number };
+/** Encargo oficial da política: uma vez por contrato e expositor, fora do valor do espaço. */
+export type GuidedSaleFee = { key: string; label: string; amountCents: number };
+export type GuidedSaleFeeOption = GuidedSaleFee & { scope?: string; condition?: string };
+/** Valores gravados da venda: negociação (espaços), termos do contrato (taxas) e contrato (total). */
+export type GuidedSaleCharges = {
+  spaceTotalCents: number;
+  fees: GuidedSaleFee[];
+  feesTotalCents: number;
+  grandTotalCents: number;
+  feeEvidence?: string | null;
+};
 export type GuidedSaleQuote = {
   editionId: string;
   segmentKey: CommercialSegmentKey;
@@ -58,7 +69,15 @@ export type GuidedSaleQuote = {
   }[];
   areaM2: number;
   grossCents: number | null;
+  /** Soma dos espaços, sem encargos (igual a `spaceTotalCents`). */
   totalCents: number | null;
+  /** Ausentes em cotações gravadas antes dos encargos no pagamento. */
+  spaceTotalCents?: number;
+  fees?: GuidedSaleFee[];
+  feesTotalCents?: number;
+  grandTotalCents?: number;
+  feeOptions?: GuidedSaleFeeOption[];
+  /** Parcelas calculadas sobre o total com encargos. */
   schedule: GuidedSaleScheduleItem[];
   policy: {
     version: number;
@@ -113,6 +132,7 @@ export type GuidedSaleView = Omit<GuidedSaleResult, "status"> & {
   createdAt: string;
   quote: GuidedSaleQuote;
   payment: GuidedSalePayment | null;
+  charges?: GuidedSaleCharges | null;
   origin?: "guided" | "historical";
   actualSignedOn?: string | null;
   schedule: GuidedSaleScheduleItem[];

@@ -1,5 +1,9 @@
 import { priceReason } from "@/lib/commercial-reconciliation";
-import type { CommercialLot, CommercialSegmentKey } from "@/lib/commercial";
+import {
+  hasOfficialSpacePrice,
+  type CommercialLot,
+  type CommercialSegmentKey,
+} from "@/lib/commercial";
 import { SPACE_STATUS } from "@/lib/format";
 
 const segments: Record<CommercialSegmentKey, string> = {
@@ -27,9 +31,14 @@ export function saleLotProblem(lot: CommercialLot): string | null {
     lot.pricingState === "area_pending"
   )
     return `A unidade ${lot.code} aguarda confirmação de metragem.`;
-  if (lot.cornerState === "pending" || lot.pricingState === "corner_pending")
+  // Preço oficial por espaço: a classe de esquina não muda o valor e não impede a venda.
+  const official = hasOfficialSpacePrice(lot);
+  if (!official && (lot.cornerState === "pending" || lot.pricingState === "corner_pending"))
     return `A unidade ${lot.code} aguarda a classificação de esquina.`;
-  if (lot.saleBlock || (lot.cornerState === "corner" && lot.cornerReviewed === false))
+  if (
+    lot.saleBlock ||
+    (!official && lot.cornerState === "corner" && lot.cornerReviewed === false)
+  )
     return (
       "Unidade " + lot.code + " · " + (priceReason(lot) ?? "Aplicação da tabela em revisão") + "."
     );

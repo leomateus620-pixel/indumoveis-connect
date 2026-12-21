@@ -160,6 +160,13 @@ export type CommercialPriceSource = {
   page: number | null;
 };
 
+/** Preço oficial por espaço confirmado: dispensa tarifa por m² e revisão de esquina. */
+export function hasOfficialSpacePrice(
+  lot: Pick<CommercialLot, "pricingBasis" | "pricingState" | "grossCents">,
+) {
+  return lot.pricingBasis === "fixed" && lot.pricingState === "priced" && (lot.grossCents ?? 0) > 0;
+}
+
 export function commercialPriceLabel(lot: Pick<CommercialLot, "pricingBasis">) {
   return lot.pricingBasis === "fixed" ? "Preço por espaço" : "Tarifa por m²";
 }

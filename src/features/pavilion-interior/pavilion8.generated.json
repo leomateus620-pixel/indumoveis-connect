@@ -262,46 +262,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "indumoveis:pavilion:8:environment:08",
-      "code": "08",
-      "name": "Lote 08",
-      "kind": "commercial",
-      "declaredAreaM2": null,
-      "label": [
-        297.598,
-        726.63
-      ],
-      "parts": [
-        {
-          "id": "08:interior",
-          "kind": "interior",
-          "path": "M274.049 671.696 L321.146 671.696 L359.881 767.198 L235.314 767.198 Z",
-          "polygon": [
-            [
-              274.049,
-              671.696
-            ],
-            [
-              321.146,
-              671.696
-            ],
-            [
-              359.881,
-              767.198
-            ],
-            [
-              235.314,
-              767.198
-            ],
-            [
-              274.049,
-              671.696
-            ]
-          ]
-        }
-      ]
     }
   ],
   "architecture": [

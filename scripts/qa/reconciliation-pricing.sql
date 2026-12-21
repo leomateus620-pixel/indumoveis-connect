@@ -8,7 +8,7 @@ begin
  insert into auth.users(id) values(actor),(visitor);
  insert into user_roles(user_id,role) values(actor,'admin'),(visitor,'consulta');
  perform set_config('request.jwt.claim.sub',actor::text,true);
- assert (select count(*) from commercial_lot_facts_v where edition_id=ed and gross_cents is null)=27;
+ assert (select count(*) from commercial_lot_facts_v where edition_id=ed and gross_cents is null)=26;
  assert not has_function_privilege('authenticated','reconcile_commercial_2027(uuid,uuid,jsonb,uuid)','execute');
  assert not has_function_privilege('authenticated','append_commercial_review(uuid,integer,integer,text,text,uuid)','execute');
  assert not has_table_privilege('authenticated','commercial_hold_resolutions','select');
@@ -37,14 +37,14 @@ begin
  result:=reconcile_commercial_2027(ed,run_id,plan);
  assert result->0->>'writes'='2';
  assert (select sum(writes)=0 and bool_and(ready) from commercial_2027_review_v);
- assert (select count(*) from commercial_lot_facts_v where edition_id=ed and gross_cents is null)=24;
+ assert (select count(*) from commercial_lot_facts_v where edition_id=ed and gross_cents is null)=23;
  assert (select count(*) from commercial_lot_facts_v where edition_id=ed and corner_state='corner')=19;
  assert (select count(*) from commercial_lot_facts_v where edition_id=ed and corner_state='regular')=49;
  assert (select jsonb_agg(to_jsonb(s) order by id) from spaces s where edition_id=ed)=snap;
  assert not exists(select from commercial_lot_facts_v where edition_id=ed and geometry_id is not null and lot_code='69');
  assert (select count(*) from commercial_lot_facts_v where edition_id=ed and lot_code='69')=3;
  assert not exists(select from commercial_inventory_v where pavilion_number is not null and corner_state is not null);
- assert (select count(*) from commercial_inventory_v where segment_key in ('p8','p13') and area_pending and gross_cents is null)=3;
+ assert (select count(*) from commercial_inventory_v where segment_key in ('p8','p13') and area_pending and gross_cents is null)=2;
  for rec in select * from commercial_lot_facts_v where geometry_id is not null and edition_id=ed loop
    assert rec.segment_key=case when rec.lot_code between '43' and '50' or rec.lot_code between '58' and '65' then 'automobile' else 'external' end;
    if rec.lot_code in ('14','28') then assert rec.area_m2=243; end if;
@@ -63,7 +63,7 @@ begin
   from jsonb_array_elements(inv) x where x->'physical'->>'number' in('41','42'));
  assert (select count(*) from jsonb_array_elements(get_commercial_details(ed,null)->'lots') x
    join jsonb_array_elements(inv) y on x->>'id'=y->>'id' where x->'control' is not distinct from y->'control'
-   and x->'grossCents' is not distinct from y->'grossCents')=566;
+   and x->'grossCents' is not distinct from y->'grossCents')=565;
  -- Roll back this subtransaction only. The compensating review follows the same immutable path.
  begin
    select jsonb_object_agg(source_row,token) into plan from commercial_2027_review_v where edition_id=ed and source_row in (15,55);
@@ -96,7 +96,7 @@ begin
  perform resolve_commercial_hold(ed,l.space_id,1,g.source_sha256,1,'corner','Aprovação simulada')
     from commercial_external_space_links l join commercial_external_geometry g using(edition_id,lot_number)
     where l.lot_number in (9,36,37,42);
- assert (select count(*) from commercial_lot_facts_v where edition_id=ed and gross_cents is null)=21;
+ assert (select count(*) from commercial_lot_facts_v where edition_id=ed and gross_cents is null)=20;
  assert (select gross_cents is null from commercial_lot_facts_v where segment_key='external' and lot_code='42');
  update external_control_quotes set formula='=F15+H15' where source_row=15;
  assert (select not bool_or(verified) from commercial_checked_quotes_v where source_row=15);

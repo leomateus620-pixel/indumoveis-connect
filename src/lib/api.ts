@@ -1452,6 +1452,8 @@ export function useDbMutation<V, R = unknown>(
     mutationFn: fn,
     onSuccess: (r, v) => {
       qc.invalidateQueries({ queryKey: ["db"] });
+      // A origem dos expositores deriva das mesmas vendas, mas tem chave própria.
+      qc.invalidateQueries({ queryKey: ["origem-expositores"] });
       if (opts?.success) toast.success(opts.success);
       opts?.onSuccess?.(r, v);
     },

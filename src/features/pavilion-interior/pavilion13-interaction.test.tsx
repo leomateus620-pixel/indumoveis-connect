@@ -162,7 +162,6 @@ describe("Pavilhão 8 lot inspection", () => {
       "05",
       "06",
       "07",
-      "08",
     ]);
   });
 

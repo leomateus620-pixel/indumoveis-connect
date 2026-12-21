@@ -1,4 +1,4 @@
-import type { CommercialLot } from "@/lib/commercial";
+import { hasOfficialSpacePrice, type CommercialLot } from "@/lib/commercial";
 import { groupLabel, priceReason, quoteFor, tableForLine } from "@/lib/commercial-reconciliation";
 import { area, brl } from "@/lib/format";
 import { isOutdoorSegment, segmentNames, termFor } from "@/lib/terminology";
@@ -16,6 +16,7 @@ export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
   const term = termFor(terms.map, l.segmentKey);
   const table = q ? tableForLine(q) : null;
   const reason = priceReason(l);
+  const official = hasOfficialSpacePrice(l) && !l.saleBlock;
   const ref = l.areaReference;
   return (
     <section className="unit-proof" aria-label="Conciliação comercial">
@@ -38,7 +39,10 @@ export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
           Área d{term.article} {term.singular.toLowerCase()}
         </dt>
         <dd>{l.areaM2 == null ? "Pendente" : area(l.areaM2)}</dd>
-        <dt>Tabela vigente {l.policyVersion != null && "· v" + l.policyVersion}</dt>
+        <dt>
+          {official ? "Preço oficial do espaço" : "Tabela vigente"}{" "}
+          {l.policyVersion != null && "· v" + l.policyVersion}
+        </dt>
         <dd>{l.grossCents === null ? "Pendente" : brl(l.grossCents)}</dd>
         {l.tariffCents != null && (
           <>
@@ -138,10 +142,7 @@ export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
       )}
       {!outdoor && !ref && (
         <p>
-          Sem orçamento individual comprovado.{" "}
-          {l.segmentKey === "p8" && l.code === "08" && l.policyVersion === 1
-            ? "Conferir o vínculo e a altura perpendicular na planta. A faixa E7–E12 de Pav. 08 cobre somente 01–06."
-            : "Conferir planta, ocupação e área."}
+          Sem orçamento individual comprovado. Conferir planta, ocupação e área.
         </p>
       )}
       <details>
@@ -152,7 +153,14 @@ export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
           </p>
         )}
         <p>
-          {l.policySource} {l.priceSource?.sha256}
+          {official && l.priceSource
+            ? "Preço por espaço · " +
+              l.priceSource.name +
+              (outdoor && l.priceSource.page != null
+                ? " · Área Externa, linha " + l.priceSource.page
+                : "")
+            : l.policySource}{" "}
+          {l.priceSource?.sha256}
         </p>
         {l.cornerRevision && (
           <p>

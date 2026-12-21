@@ -21,6 +21,7 @@ import type {
 } from "@/lib/guided-sales";
 import { splitInstallments } from "@/lib/journey";
 import {
+  SaleCharges,
   SaleContractFile,
   SaleField,
   SalePaymentConditions,
@@ -33,6 +34,8 @@ import {
   agreedPrices,
   priceChoices,
   civilToday,
+  discountLabels,
+  saleCharges,
   isUncertainSaleError,
   paymentMethods,
   saleError,
@@ -88,6 +91,7 @@ export function GuidedSaleCheckout({
   const [fields, setFields] = useState<PriceFields>({});
   const [policy, setPolicy] = useState<GuidedSaleQuote["policy"]>();
   const [quote, setQuote] = useState<GuidedSaleQuote>();
+  const [feeOptions, setFeeOptions] = useState<GuidedSaleQuote["feeOptions"]>();
   const [signature, setSignature] = useState(false);
   const [signatureNote, setSignatureNote] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -210,9 +214,11 @@ export function GuidedSaleCheckout({
           (item) => item.due_date <= policy.lastDueOn,
         ).length
       : (policy?.maxInstallments ?? 18);
+  // Espelho de exibição: o servidor recalcula encargos, total e parcelas na revisão.
+  const charges = saleCharges(totals.agreedCents, payment.feeKeys, feeOptions);
   const scheduled =
-    totals.agreedCents != null && /^\d{4}-\d{2}-\d{2}$/.test(payment.firstDueOn)
-      ? splitInstallments(totals.agreedCents, payment.installmentCount, payment.firstDueOn, 1).map(
+    charges.totalCents != null && /^\d{4}-\d{2}-\d{2}$/.test(payment.firstDueOn)
+      ? splitInstallments(charges.totalCents, payment.installmentCount, payment.firstDueOn, 1).map(
           (row) => ({ number: row.number, dueOn: row.due_date, amountCents: row.amount_cents }),
         )
       : [];
@@ -236,6 +242,7 @@ export function GuidedSaleCheckout({
           const pricing = await api.previewGuidedSale({ ...baseInput(), payment: null });
           if (!mounted.current) return;
           setPolicy(pricing.policy);
+          setFeeOptions(pricing.feeOptions);
           setPayment((previous) => ({
             ...previous,
             firstDueOn:
@@ -585,18 +592,22 @@ export function GuidedSaleCheckout({
                   );
                 })}
               </div>
-              <div className="guided-total-strip">
-                <span>Valor acordado</span>
-                <strong>{brl(totals.agreedCents)}</strong>
-              </div>
               <SalePaymentFields
                 allowApplication
+                feeOptions={feeOptions}
                 payment={payment}
                 minDate={minimumDate}
                 maxDate={policy?.lastDueOn}
                 maxInstallments={maximumCount}
                 external={segment === "external" || segment === "automobile"}
                 onChange={setPayment}
+              />
+              <SaleCharges
+                spaceCents={charges.spaceCents}
+                condition={payment.discountModality && discountLabels[payment.discountModality]}
+                fees={charges.fees}
+                feesTotalCents={charges.feesTotalCents}
+                totalCents={charges.totalCents}
               />
               <SaleSchedule schedule={scheduled} />
             </>
@@ -642,10 +653,14 @@ export function GuidedSaleCheckout({
                   </li>
                 ))}
               </ul>
-              <div className="guided-total-strip">
-                <span>{area(quote.areaM2)} · Valor acordado</span>
-                <strong>{brl(quote.totalCents)}</strong>
-              </div>
+              <p className="guided-muted">Área total · {area(quote.areaM2)}</p>
+              <SaleCharges
+                spaceCents={quote.spaceTotalCents ?? quote.totalCents}
+                condition={payment.discountModality && discountLabels[payment.discountModality]}
+                fees={quote.fees ?? []}
+                feesTotalCents={quote.feesTotalCents ?? 0}
+                totalCents={quote.grandTotalCents ?? quote.totalCents}
+              />
               <SaleSchedule schedule={quote.schedule} />
               <SalePaymentConditions payment={payment} />
               {payment.appliedBaseCents != null && (

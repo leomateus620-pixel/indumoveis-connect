@@ -90,12 +90,12 @@ describe("pavilion-specific presentation and P13 URL", () => {
     ).toEqual({ lote: undefined });
   });
 
-  it("validates only the seven documented P8 lot codes", () => {
-    for (const lot of ["01", "03", "04", "05", "06", "07", "08"]) {
+  it("validates only the six commercial P8 modules and drops the retired 08", () => {
+    for (const lot of ["01", "03", "04", "05", "06", "07"]) {
       expect(validatePavilion8Search({ lote: lot })).toEqual({ lote: lot });
     }
     expect(validatePavilion8Search({ lote: 7 })).toEqual({ lote: "07" });
-    for (const lote of ["02", 2, "09", "13", ["07"], "07/08"]) {
+    for (const lote of ["02", 2, "08", 8, "09", "13", ["07"], "07/08"]) {
       expect(validatePavilion8Search({ lote, zoom: 2 })).toEqual({ lote: undefined });
     }
   });

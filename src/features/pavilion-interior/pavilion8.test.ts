@@ -11,11 +11,12 @@ const at = (point: InteriorPoint) =>
   plan.environments.find((env) => pointInPolygon(point, env.parts[0].polygon))?.code;
 
 describe("Pavilhão 8 documentary geometry", () => {
-  it("retains seven independent numbered lots and the pavilion-only area", () => {
+  it("retains the six real commercial modules and the pavilion-only area", () => {
     expect(plan.pavilionNumber).toBe(8);
     expect(plan.totalAreaM2).toBe(937.32);
     expect(plan.environments.map(({ code }) => code)).toEqual(PAVILION_8_LOT_CODES);
-    expect(PAVILION_8_LOT_CODES).toEqual(["01", "03", "04", "05", "06", "07", "08"]);
+    expect(PAVILION_8_LOT_CODES).toEqual(["01", "03", "04", "05", "06", "07"]);
+    expect(JSON.stringify(plan)).not.toContain("environment:08");
     for (const env of plan.environments) {
       expect(env.id).toBe(`indumoveis:pavilion:8:environment:${env.code}`);
       expect(env.name).toBe(`Lote ${env.code}`);
@@ -38,8 +39,9 @@ describe("Pavilhão 8 documentary geometry", () => {
       [486, 339], // Right passage between 05 and 06
       [436, 130], // Rear exit corridor above 05
       [300, 430], // Main circulation
-      [202, 760], // Entrance left of 08
-      [395, 760], // Entrance right of 08
+      [202, 760], // Entrance, left opening
+      [297, 726], // Former 08: access span, no longer a commercial module
+      [395, 760], // Entrance, right opening
     ] as InteriorPoint[]) {
       expect(at(point)).toBeUndefined();
     }
@@ -48,23 +50,30 @@ describe("Pavilhão 8 documentary geometry", () => {
   it("keeps the documentary diagonals selectable only on their commercial side", () => {
     expect(ring("01")).toHaveLength(6);
     expect(ring("07")).toHaveLength(5);
-    const [topLeft, topRight, bottomRight, bottomLeft] = ring("08");
-    expect(topLeft[1]).toBe(topRight[1]);
-    expect(bottomLeft[1]).toBe(bottomRight[1]);
-    expect(bottomLeft[1]).toBeGreaterThan(topLeft[1]);
-    expect(topRight[0] - topLeft[0]).toBeCloseTo(47.1, 1);
-    expect(bottomRight[0] - bottomLeft[0]).toBeCloseTo(124.57, 1);
 
     // Pairs straddle the vector strokes at y=700. Bounding-box hit areas fail them.
     for (const [inside, outside, code] of [
       [[193, 700], [196, 700], "01"],
       [[403, 700], [400, 700], "07"],
-      [[264, 700], [261, 700], "08"],
-      [[331, 700], [334, 700], "08"],
     ] as [InteriorPoint, InteriorPoint, string][]) {
       expect(at(inside)).toBe(code);
       expect(at(outside)).toBeUndefined();
     }
+  });
+
+  it("keeps entrance, walls and passages after the commercial removal of 08", () => {
+    expect(plan.architecture.map(({ id }) => id)).toEqual([
+      "p8:perimeter",
+      "p8:main-entrance",
+      "p8:rear-exit",
+      "p8:rear-label",
+      "p8:left-passage",
+      "p8:right-passage",
+    ]);
+    const entrance = plan.architecture.find(({ id }) => id === "p8:main-entrance")!;
+    expect(entrance.label).toBe("Entrada do pavilhão");
+    // The wall segment that closed the former 08 stays in the perimeter.
+    expect(plan.architecture[0].path).toContain("M235.314 769.084 L359.881 769.084");
   });
 
   it("uses separate closed polygons with their number labels inside", () => {

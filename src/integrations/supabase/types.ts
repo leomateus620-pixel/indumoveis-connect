@@ -1034,6 +1034,66 @@ export type Database = {
           },
         ]
       }
+      commercial_fixed_price_imports: {
+        Row: {
+          amount_cents: number
+          area_m2: number
+          code: string
+          control_name: string
+          control_sha256: string
+          edition_id: string
+          import_reference: string
+          lot_number: number
+          policy_version: number
+          recorded_at: string
+          recorded_by: unknown
+          sheet: string
+          source_row: number
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          area_m2: number
+          code: string
+          control_name: string
+          control_sha256: string
+          edition_id: string
+          import_reference: string
+          lot_number: number
+          policy_version: number
+          recorded_at?: string
+          recorded_by?: unknown
+          sheet: string
+          source_row: number
+          space_id: string
+        }
+        Update: {
+          amount_cents?: number
+          area_m2?: number
+          code?: string
+          control_name?: string
+          control_sha256?: string
+          edition_id?: string
+          import_reference?: string
+          lot_number?: number
+          policy_version?: number
+          recorded_at?: string
+          recorded_by?: unknown
+          sheet?: string
+          source_row?: number
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_fixed_price_import_edition_id_policy_version_sp_fkey"
+            columns: ["edition_id", "policy_version", "space_id"]
+            isOneToOne: true
+            referencedRelation: "commercial_fixed_prices"
+            referencedColumns: ["edition_id", "policy_version", "space_id"]
+          },
+        ]
+      }
       commercial_fixed_prices: {
         Row: {
           amount_cents: number
@@ -1311,6 +1371,69 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "commercial_pricing_policies"
             referencedColumns: ["edition_id", "version"]
+          },
+        ]
+      }
+      commercial_space_retirements: {
+        Row: {
+          code: string
+          edition_id: string
+          evidence: string
+          plan_revision_id: string | null
+          reason: string
+          recorded_by: unknown
+          retired_at: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          edition_id: string
+          evidence: string
+          plan_revision_id?: string | null
+          reason: string
+          recorded_by?: unknown
+          retired_at?: string
+          space_id: string
+        }
+        Update: {
+          code?: string
+          edition_id?: string
+          evidence?: string
+          plan_revision_id?: string | null
+          reason?: string
+          recorded_by?: unknown
+          retired_at?: string
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_space_retirements_plan_revision_id_edition_id_fkey"
+            columns: ["plan_revision_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "pavilion_plan_revisions"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "commercial_space_retirements_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "space_commercial_state_v"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "commercial_space_retirements_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "space_status_v"
+            referencedColumns: ["id", "edition_id"]
+          },
+          {
+            foreignKeyName: "commercial_space_retirements_space_id_edition_id_fkey"
+            columns: ["space_id", "edition_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id", "edition_id"]
           },
         ]
       }
@@ -5601,6 +5724,7 @@ export type Database = {
           space_ids: string[]
         }[]
       }
+      commercial_fee_label: { Args: { fee: string }; Returns: string }
       commercial_gross_cents: {
         Args: { p_area_m2: number; p_tariff_cents: number }
         Returns: number
@@ -5641,6 +5765,7 @@ export type Database = {
         }
         Returns: Json
       }
+      contract_fee_total: { Args: { p_contract_id: string }; Returns: number }
       create_contract_from_deal: {
         Args: { p_deal_id: string }
         Returns: string

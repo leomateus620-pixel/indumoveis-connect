@@ -1,4 +1,9 @@
-import type { CommercialLot, ControlQuote, UnlinkedReference } from "./commercial";
+import {
+  hasOfficialSpacePrice,
+  type CommercialLot,
+  type ControlQuote,
+  type UnlinkedReference,
+} from "./commercial";
 import { isOutdoorSegment, segmentNames } from "./terminology";
 
 type Line = Exclude<ControlQuote, { conflict: true }>;
@@ -23,6 +28,8 @@ export function priceReason(l: CommercialLot) {
   if (l.pendingScope || l.saleBlock === "charge_pending")
     return "Alcance da tarifa de esquina em revisão";
   if (l.areaPending) return "Metragem individual em revisão";
+  // Com preço e área oficiais, a classe de esquina só escolheria a tarifa por m²: não bloqueia.
+  if (hasOfficialSpacePrice(l) && !l.saleBlock) return undefined;
   if (l.cornerState === "pending") return "Classificação de esquina pendente";
   if (l.grossCents === null) return "Tabela pendente de tarifa";
   if (l.saleBlock === "review_pending") return "Esquina sem revisão formal";
