@@ -32,3 +32,7 @@ O gerador `python3 scripts/build-pavilion-8-seed.py --check` compara o arquivo d
 - Os hashes dos payloads autenticados correntes dos Pavilhões 1 e 13 foram idênticos antes e depois. O histórico e as contagens de ambientes e vínculos desses pavilhões também coincidiram.
 
 A comprovação inclui os hashes, as contagens e os resultados das consultas. [Evidência estruturada](../validation/pavilion-8/database-application.json)
+
+## Revisão 3 — retirada comercial do 08 (dezembro de 2026)
+
+A migração Drizzle `0028_external_fixed_prices_fees_p8_retirement` criou a revisão 3, corrente, com **seis módulos comerciais** (`01`, `03`, `04`, `05`, `06`, `07`, 394,70 m²) e os seis elementos de arquitetura (perímetro, entrada, saída e passagens) copiados da revisão 2. As revisões 1 e 2 permanecem imutáveis e ainda descrevem os sete ambientes. O ambiente `indumoveis:pavilion:8:environment:08` é o vão de acesso e não é um módulo: o estoque `P8-08` foi registrado em `commercial_space_retirements`, saiu do inventário e das consultas de mapa e planta, e o banco recusa novos vínculos comerciais a ele. `P8-01` a `P8-07` não foram renumerados nem recriados. O snapshot `pavilion8.generated.json` e `PAVILION_8_LOT_CODES` refletem a revisão 3; `scripts/build-pavilion-8-seed.py --check` compara o seed original (revisão 1, sete ambientes) e por isso passa a acusar a diferença esperada.

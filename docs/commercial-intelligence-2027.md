@@ -19,10 +19,11 @@ documental; nenhuma ocupação, empresa ou negociação é criada a partir deles
 
 - **P12:** 254 módulos distintos, 848 m² e R$ 228.960,00 de potencial bruto.
   Área total da planta: 1.650 m².
-- **P8:** sete lotes preservados. Para os seis com área, os módulos 1–6 do
-  documento correspondem aos códigos 01, 03, 04, 05, 06 e 07. São 394,70 m² e
-  R$ 114.463,00 conhecidos. O lote 08 permanece sem área e preço.
-  Área total da planta: 937,32 m².
+- **P8:** seis módulos comerciais (01, 03, 04, 05, 06 e 07), 394,70 m² e
+  R$ 114.463,00, alinhados aos seis módulos físicos da aba "Pav. 08" do
+  controle (o total "7" da coluna QTD conta empresas: o módulo 5 tem duas
+  marcas). O antigo 08 era o vão de acesso e foi retirado da comercialização
+  (ver "Regularização de dezembro de 2026"). Área total da planta: 937,32 m².
 - **P13:** 80 módulos; 78 confirmados somam 352 m² e R$ 158.400,00. A linha
   impressa 34–37 repete 34–35; a hipótese 36–37, 6 m² cada, está registrada
   como pendente. Os 364 m² e R$ 163.800,00 são condicionais à confirmação.
@@ -33,7 +34,8 @@ documental; nenhuma ocupação, empresa ou negociação é criada a partir deles
   serviços (11.212 m²) e 16 do Salão do Automóvel (3.632 m²). Os códigos comerciais `EXT-01` a
   `EXT-68` têm UUID por edição e vínculo com a geometria individual. As
   referências do contorno original ficam na evidência. Os antigos 69 e 70
-  permanecem fora do estoque. O Salão do Automóvel não recebe tarifa.
+  permanecem fora do estoque. O Salão do Automóvel não recebe tarifa por m²;
+  doze dos seus lotes têm preço oficial por espaço.
 
 O subtotal de tabela dos 44 lotes externos com tarifa confirmada é
 R$ 174.746,00. Oito lotes comerciais continuam sem preço até a validação da
@@ -90,6 +92,64 @@ nomes sem Empresas. As tabelas auxiliares e views internas não são
 consultáveis diretamente pelo cliente. Os eventos são transições reais de
 assinatura e cancelamento, agregados por lote, direção e data civil da
 edição. Recebimentos de contratos cancelados são preservados.
+
+## Regularização de dezembro de 2026 (migração 0028)
+
+Aplicada pelo executor oficial na edição ativa `49af7d79-9bef-4981-9ecd-ddf64928036e`.
+A planilha não é dependência em tempo de execução: os valores ficam no banco.
+
+**Área Externa.** Os lotes EXT-45 a 48 e EXT-58 a 65 (Salão do Automóvel,
+227 m², disponíveis, sem tarifa) receberam o preço oficial de R$ 3.859,00 em
+`commercial_fixed_prices` (política 1). Cada um foi conferido contra a linha
+individual da aba "Área Externa" já registrada em `external_control_quotes`
+(linhas 45–48 e 56–63, VALOR ORÇADO, M² FECHADO vazio). A trilha fica em
+`commercial_fixed_price_imports` e em `audit_log`: edição, lote, código,
+aba, linha, referência da importação (`Controle Espaços Indumóveis
+2027(1).xlsx`) e o nome e SHA-256 do controle conferido. A migração é
+idempotente e aborta se qualquer outra unidade, regra, área ou contrato
+mudar. Não foram alteradas `commercial_pricing_rules`, áreas, os 47 lotes já
+precificados nem os demais pavilhões. As nove unidades de linhas conjuntas
+(09, 36, 37, 41, 42, 43, 44, 49 e 50) continuam sem valor por unidade.
+
+**Bloqueio na origem.** `commercial_sale_block` e `preview_guided_sale` não
+bloqueiam mais por classe de esquina quando há preço oficial por espaço
+confirmado (`pricing_basis = 'fixed'`, `priced`, valor positivo): a revisão
+só escolheria a tarifa por m². Continuam bloqueando venda existente, bloqueio
+administrativo, falta de permissão, área em conflito, alcance de esquina
+pendente e ausência de valor oficial. O cliente espelha a regra com
+`hasOfficialSpacePrice` (`src/lib/commercial.ts`).
+
+**Encargos.** `guided_sale_payment` devolve `spaceTotalCents`, `fees`
+(`key`, `label`, `amountCents` de `commercial_fee_rules`), `feesTotalCents`,
+`grandTotalCents`, `feeOptions` (taxas oficiais do escopo) e `schedule`
+calculado sobre o total com encargos. Externo e Salão: limpeza externa, PPCI
+externo e alvará provisório. Interno: limpeza interna e alvará provisório.
+Cada taxa entra uma vez por contrato, nunca por unidade, e só quando marcada,
+com evidência. `deals.total_cents` e `deal_spaces.price_cents` guardam apenas
+o espaço; `contracts.total_cents` guarda espaço + encargos; os encargos ficam
+em `commercial_contract_terms`. O gatilho da venda guiada só aceita um total
+de contrato igual à negociação mais os encargos da última condição
+registrada. `get_guided_sale` devolve `charges` lidos desses registros.
+Limites de parcelas, calendário e permissões não mudaram. Contratos
+históricos não são recalculados.
+
+**P8-08.** A revisão 3 da planta do Pavilhão 8 é a corrente: seis ambientes
+comerciais e os seis elementos de arquitetura copiados; revisões 1 e 2
+intactas. `commercial_space_retirements` registra a retirada de `P8-08`
+(`006f4cec-8133-476f-9038-d583742904c7`). A unidade sai de
+`commercial_inventory_v`, `commercial_lot_facts_v`, `space_status_v`, dos
+RPCs de mapa, planta, visão geral e detalhes, e dos seletores. O servidor
+recusa novos vínculos: `preview_guided_sale`, `save_guided_sale`, `save_deal`
+e um gatilho em `deal_spaces` e `contract_spaces`. Nada foi renumerado ou
+apagado. O inventário passa de 566 para 565 unidades.
+
+**Ensaio.** `scripts/qa/external-regularization.mjs` roda em PostgreSQL local
+descartável, dentro de uma transação revertida: aplica o bloco de registros
+duas vezes (idempotência) e cobre preço oficial, venda de dois lotes com PPCI
+e limpeza externa, total e parcelas, reabertura do pagamento, troca de taxa
+na assinatura, lotes preservados, exceções, contratos anteriores e a recusa
+do P8-08. Os testes de interface estão em
+`src/features/guided-sales/external-regularization.test.tsx`.
 
 ## Verificação reproduzível
 

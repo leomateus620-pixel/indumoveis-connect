@@ -4,7 +4,8 @@ import { db } from "./isolated.mjs";
 
 const migration = await readFile(
   new URL(
-    "../../drizzle/migrations/" + (process.env.QA_MIGRATION ?? "0028_external_fixed_prices_fees_p8_retirement.sql"),
+    "../../drizzle/migrations/" +
+      (process.env.QA_MIGRATION ?? "0028_external_fixed_prices_fees_p8_retirement.sql"),
     import.meta.url,
   ),
   "utf8",
@@ -29,7 +30,8 @@ try {
     const first = await count();
     await t.unsafe(records); // idempotência: a segunda execução só confere
     const second = await count();
-    if (JSON.stringify(first) !== JSON.stringify(second)) throw new Error("Reexecução gravou registros");
+    if (JSON.stringify(first) !== JSON.stringify(second))
+      throw new Error("Reexecução gravou registros");
     await t.unsafe(checks);
     throw rollback;
   });

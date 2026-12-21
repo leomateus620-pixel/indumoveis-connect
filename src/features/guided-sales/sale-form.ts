@@ -1,9 +1,5 @@
 import type { GuidedSaleFee, GuidedSaleFeeOption, GuidedSaleOverrides } from "@/lib/guided-sales";
-import {
-  hasOfficialSpacePrice,
-  type CommercialLot,
-  type CommercialOption,
-} from "@/lib/commercial";
+import { hasOfficialSpacePrice, type CommercialLot, type CommercialOption } from "@/lib/commercial";
 import { fileExt, validateDocFile } from "@/lib/documents";
 import { errMsg } from "@/lib/format";
 

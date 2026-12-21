@@ -35,10 +35,7 @@ export function saleLotProblem(lot: CommercialLot): string | null {
   const official = hasOfficialSpacePrice(lot);
   if (!official && (lot.cornerState === "pending" || lot.pricingState === "corner_pending"))
     return `A unidade ${lot.code} aguarda a classificação de esquina.`;
-  if (
-    lot.saleBlock ||
-    (!official && lot.cornerState === "corner" && lot.cornerReviewed === false)
-  )
+  if (lot.saleBlock || (!official && lot.cornerState === "corner" && lot.cornerReviewed === false))
     return (
       "Unidade " + lot.code + " · " + (priceReason(lot) ?? "Aplicação da tabela em revisão") + "."
     );

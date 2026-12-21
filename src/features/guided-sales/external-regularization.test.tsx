@@ -147,9 +147,9 @@ describe("Área Externa com preço oficial por espaço", () => {
       "Alcance da tarifa de esquina em revisão",
     );
     expect(saleLotProblem(ext43)).toMatch(/Tabela pendente de tarifa/);
-    expect(agreedPrices([ext43], { [ext43.id]: { amount: "100,00", reason: "Ata" } }).issue).toMatch(
-      /aguarda tabela autorizada/,
-    );
+    expect(
+      agreedPrices([ext43], { [ext43.id]: { amount: "100,00", reason: "Ata" } }).issue,
+    ).toMatch(/aguarda tabela autorizada/);
     // Mesmo com preço fixo, o bloqueio informado pelo servidor e a esquina sem revisão valem.
     expect(saleLotProblem({ ...ext58, saleBlock: "area_conflict" })).not.toBeNull();
     expect(saleLotProblem({ ...ext58, status: "reservado" })).toMatch(/Unidade 58/);
@@ -164,7 +164,11 @@ describe("Encargos no pagamento", () => {
   it("soma PPCI e limpeza externa uma vez no contrato de dois lotes e parcela o total", () => {
     const space = agreedPrices([ext58, ext59], {}).agreedCents;
     const charges = saleCharges(space, ["external_ppci", "external_cleaning"], feeOptions);
-    expect(charges).toMatchObject({ spaceCents: 771800, feesTotalCents: 110000, totalCents: 881800 });
+    expect(charges).toMatchObject({
+      spaceCents: 771800,
+      feesTotalCents: 110000,
+      totalCents: 881800,
+    });
     expect(charges.fees).toHaveLength(2);
     const schedule = splitInstallments(charges.totalCents!, 3, "2026-12-22", 1);
     expect(schedule.map((row) => row.amount_cents)).toEqual([293933, 293933, 293934]);
@@ -172,9 +176,9 @@ describe("Encargos no pagamento", () => {
   });
 
   it("nunca duplica a mesma taxa nem cobra sem seleção", () => {
-    expect(
-      saleCharges(771800, ["external_ppci", "external_ppci"], feeOptions).feesTotalCents,
-    ).toBe(55000);
+    expect(saleCharges(771800, ["external_ppci", "external_ppci"], feeOptions).feesTotalCents).toBe(
+      55000,
+    );
     expect(saleCharges(771800, undefined, feeOptions)).toMatchObject({
       fees: [],
       feesTotalCents: 0,
@@ -192,19 +196,25 @@ describe("Encargos no pagamento", () => {
     const group = screen.getByRole("group", { name: "Taxas e encargos" });
     expect(group.closest("details")).toBeNull();
     const ppci = within(group).getByRole("checkbox", { name: /PPCI externo/ });
-    expect(within(group).getByRole("checkbox", { name: /Administração e limpeza externa/ })).not.toBeChecked();
+    expect(
+      within(group).getByRole("checkbox", { name: /Administração e limpeza externa/ }),
+    ).not.toBeChecked();
     expect(within(group).getAllByText(/550,00/)).toHaveLength(2);
     expect(within(group).queryByText(/limpeza interna/)).toBeNull();
     fireEvent.click(ppci);
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ feeKeys: ["external_ppci"] }),
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ feeKeys: ["external_ppci"] }));
   });
 
   it("mantém as taxas gravadas ao reabrir o pagamento", () => {
-    const saved = { ...payment, feeKeys: ["external_cleaning", "external_ppci"], feeEvidence: "Cláusula 4" };
+    const saved = {
+      ...payment,
+      feeKeys: ["external_cleaning", "external_ppci"],
+      feeEvidence: "Cláusula 4",
+    };
     const onChange = vi.fn();
-    render(<SalePaymentFields payment={saved} external feeOptions={feeOptions} onChange={onChange} />);
+    render(
+      <SalePaymentFields payment={saved} external feeOptions={feeOptions} onChange={onChange} />,
+    );
     expect(screen.getByRole("checkbox", { name: /PPCI externo/ })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /Administração e limpeza externa/ })).toBeChecked();
     expect(screen.getByLabelText(/Evidência das taxas/)).toHaveValue("Cláusula 4");

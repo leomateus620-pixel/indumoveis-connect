@@ -141,9 +141,7 @@ export function CommercialEvidence({ lot: l }: { lot: CommercialLot }) {
         </p>
       )}
       {!outdoor && !ref && (
-        <p>
-          Sem orçamento individual comprovado. Conferir planta, ocupação e área.
-        </p>
+        <p>Sem orçamento individual comprovado. Conferir planta, ocupação e área.</p>
       )}
       <details>
         <summary>Fontes e revisões</summary>
