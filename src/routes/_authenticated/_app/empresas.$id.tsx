@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useProfileName } from "@/components/app/shared";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Trash2, Plus, ArrowLeft, Pencil } from "lucide-react";
@@ -69,6 +70,7 @@ export const Route = createFileRoute("/_authenticated/_app/empresas/$id")({
 });
 
 function CompanyPage() {
+  const profileName = useProfileName("empresas");
   const { id } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -248,6 +250,11 @@ function CompanyPage() {
         </TabsList>
         <TabsContent value="dados" className="mt-5 grid gap-6 xl:grid-cols-2">
           <Section title={historical ? `Dados da empresa · ${edition.year}` : "Dados da empresa"}>
+            {!historical && "created_by" in company && typeof company.created_by === "string" && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                Cadastro por {profileName(company.created_by)}
+              </p>
+            )}
             <CompanyIdentityDetails detail={detail} includeContacts={historical} />
             {historical && (
               <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">

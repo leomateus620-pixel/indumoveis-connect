@@ -1,6 +1,7 @@
 do $$
 declare ed uuid:=(select id from editions where is_active); a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); u uuid; v uuid; opt uuid; q jsonb; z jsonb; opts jsonb; alt jsonb; pay jsonb; saved jsonb; attachment jsonb; buyer jsonb;
 begin
+insert into auth.users(id) values(a),(b);
 insert into user_roles(user_id,role) values(a,'admin'),(b,'consulta');
 perform set_config('request.jwt.claim.sub',a::text,true);
 select space_id into u from commercial_external_space_links where lot_number=2;

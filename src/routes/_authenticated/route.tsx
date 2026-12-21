@@ -1,3 +1,5 @@
+import { useCaptureOrigin } from "@/features/ecosystem/useCaptureOrigin";
+import { useIdentitySync } from "@/lib/api";
 import { UnitTermsProvider } from "@/lib/use-unit-terms";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,7 +40,9 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
+  useCaptureOrigin(user.id);
   useAgendaPush(user.id);
+  useIdentitySync();
   return (
     <CommercialSaleModeProvider userId={user.id}>
       <UnitTermsProvider>

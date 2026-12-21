@@ -9,14 +9,17 @@ export type Person = {
   linked?: boolean;
   invitation?: "requested" | "sending" | "sent" | "review" | null;
 };
-export type Commission = { id: string; name: string; is_coordinating: boolean };
+export type Commission = { id: string; slug?: string; name: string; is_coordinating: boolean };
 export type Membership = {
+  id?: string;
   personId: string;
   commissionId: string | null;
   title: string;
   kind: "commission" | "office" | "entity";
 };
 export type Directory = {
+  relations?: { id: string; from: string; to: string; order: number }[];
+  leadership?: { ccp?: string; president?: string; vice?: string };
   editionId: string;
   peopleCount: number;
   areaCount: number;
@@ -25,6 +28,7 @@ export type Directory = {
   links: Membership[];
 };
 export type AgendaPerson = {
+  portrait?: string | null;
   id: string;
   full_name: string | null;
   email?: string | null;
@@ -76,7 +80,10 @@ export function presentAssignments<T extends Scheduled>(
       is_primary: row.is_primary,
       person_id: row.person_id,
       linkedProfile: person && !orgId(person.id) ? person.id : undefined,
-      profiles: { full_name: person?.full_name ?? "Participante institucional" },
+      profiles: {
+        full_name: person?.full_name ?? "Participante institucional",
+        ...(person?.portrait ? { portrait: person.portrait } : {}),
+      },
     };
   });
   return {

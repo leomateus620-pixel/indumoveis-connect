@@ -30,7 +30,8 @@ create schema supabase_migrations; create table supabase_migrations.schema_migra
 create extension pgcrypto with schema extensions;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create function auth.role() returns text language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claim.role',true),''),current_role)$$;
-create table auth.users(id uuid primary key, email text,banned_until timestamptz,deleted_at timestamptz,invited_at timestamptz, raw_user_meta_data jsonb default '{}');
+create table auth.users(id uuid primary key, email text,banned_until timestamptz,deleted_at timestamptz,invited_at timestamptz, raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}',email_confirmed_at timestamptz);
+create table auth.identities(user_id uuid,provider text,identity_data jsonb);
 create table storage.buckets(id text primary key,name text,public boolean);
 create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,metadata jsonb,owner uuid);
 alter table storage.objects enable row level security;

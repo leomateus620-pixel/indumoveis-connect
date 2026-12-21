@@ -1,5 +1,7 @@
 # Ecossistema e conciliação da área externa
 
+Consulte também a [manutenção central de pessoas e acessos](cadastro-central.md) e a [visualização do organograma](organograma.md) para as mudanças posteriores às migrações desta etapa.
+
 ## Escopo e publicação
 
 A rota autenticada `/ecossistema` usa o catálogo de comissões da edição ativa. Um catálogo vazio de integrantes é um estado válido. A aplicação, as migrações e o build nunca carregam o kit. Nenhum nome, contato, retrato, documento ou valor de negociação do lote deve entrar no repositório. As capturas e as tabelas de conciliação ficam na entrega restrita.

@@ -88,8 +88,8 @@ function DocumentosPage() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/documentos" });
   const { data: edition } = useEdition();
-  const { data: profiles = [] } = useProfiles();
-  const name = useProfileName();
+  const { data: profiles = [] } = useProfiles("documentos");
+  const name = useProfileName("documentos");
   const [upload, setUpload] = useState(false);
   const [q, setQ] = useState(s.q ?? "");
 
@@ -135,7 +135,10 @@ function DocumentosPage() {
       label: s.link === "none" ? "Sem vínculo" : `Vínculo: ${DOC_LINK_LABEL[s.link]}`,
       clear: { link: undefined },
     },
-    s.by && { label: `Por ${name(s.by)}`, clear: { by: undefined } },
+    s.by && {
+      label: `Por ${profiles.find((p) => p.id === s.by)?.full_name ?? "Perfil"}`,
+      clear: { by: undefined },
+    },
     s.from && { label: `Desde ${fmtDate(s.from)}`, clear: { from: undefined } },
     s.to && { label: `Até ${fmtDate(s.to)}`, clear: { to: undefined } },
     s.scope && {

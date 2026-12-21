@@ -1,3 +1,4 @@
+import { Portrait } from "./Identity";
 import type { ComponentProps, ReactNode } from "react";
 import {
   ArrowUpRight,
@@ -42,6 +43,7 @@ type Assignee = {
     full_name?: string | null;
     email?: string | null;
     avatar_url?: string | null;
+    portrait?: string | null;
   } | null;
 };
 
@@ -337,19 +339,12 @@ function DetailSection({
 
 function Person({ person, primary = false }: { person: Assignee; primary?: boolean }) {
   const name = person.profiles?.full_name || person.profiles?.email || "Responsável";
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toLocaleUpperCase("pt-BR");
   return (
     <div className="activity-details__person" data-primary={primary || undefined}>
-      <span className="activity-details__avatar" aria-hidden="true">
-        {person.profiles?.avatar_url ? <img src={person.profiles.avatar_url} alt="" /> : initials}
-      </span>
+      <Portrait
+        className="activity-details__avatar"
+        person={{ name, portrait: person.profiles?.portrait, avatar: person.profiles?.avatar_url }}
+      />
       <span className="activity-details__person-name">
         {name}
         {person.person_id && (

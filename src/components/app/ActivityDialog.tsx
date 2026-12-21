@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { Identity } from "./Identity";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -114,6 +115,7 @@ export function ActivityDialog({
           id: row.profile_id,
           full_name: row.profiles.full_name,
           commissions: list[i]?.commissions,
+          portrait: list[i]?.portrait,
         };
         if (i < 0) list.push(unchanged);
         else list[i] = unchanged;
@@ -300,7 +302,7 @@ export function ActivityDialog({
           p_related_id: form.relatedId || null,
           p_expected_version: session.current?.expectedVersion ?? 0,
           p_idempotency_key: activity ? null : idempotency.current,
-          includePeople: !!me?.perms?.ecossistema?.read,
+          includePeople: !!me?.perms?.agenda?.write,
         });
       } finally {
         submitting.current = false;
@@ -617,6 +619,7 @@ export function ActivityDialog({
                     .map((person: any) => ({
                       id: person.id,
                       label: personName(person),
+                      portrait: person.portrait,
                     }))}
                   values={form.assigneeIds.filter((id) => id !== form.primaryAssignee)}
                   onChange={(values) => set("assigneeIds", values)}
@@ -758,7 +761,7 @@ function MultiSelect({
   onChange,
 }: {
   label: string;
-  items: { id: string; label: string }[];
+  items: { id: string; label: string; portrait?: string | null }[];
   values: string[];
   onChange: (values: string[]) => void;
 }) {
@@ -815,7 +818,11 @@ function MultiSelect({
                         values.includes(item.id) ? "opacity-100" : "opacity-0",
                       )}
                     />
-                    {item.label}
+                    {item.portrait ? (
+                      <Identity name={item.label} portrait={item.portrait} />
+                    ) : (
+                      item.label
+                    )}
                   </CommandItem>
                 ))}
               </CommandGroup>

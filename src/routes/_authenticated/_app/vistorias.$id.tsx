@@ -61,7 +61,7 @@ function InspectionPage() {
   const can = useCan("vistorias");
   const { data: i, isLoading } = useInspection(id);
   const { data: all = [] } = useInspections();
-  const name = useProfileName();
+  const name = useProfileName("vistorias");
   const agenda = useCan("agenda").write;
   const [notes, setNotes] = useState("");
   const [accName, setAccName] = useState("");

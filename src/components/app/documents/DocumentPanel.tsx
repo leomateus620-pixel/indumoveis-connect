@@ -137,7 +137,7 @@ export function DocumentPanel({
 
 function PanelBody({ d, tab, onTab }: { d: any; tab?: string; onTab?: (t: string) => void }) {
   const can = useCan("documentos");
-  const name = useProfileName();
+  const name = useProfileName("documentos");
   // Sem controle do pai, a aba fica em estado local (senão o painel trava em "Prévia").
   const [localTab, setLocalTab] = useState("preview");
   const current = onTab ? tab || "preview" : localTab;
@@ -261,7 +261,7 @@ function Preview({ d }: { d: any }) {
 }
 
 function Details({ d, canWrite }: { d: any; canWrite: boolean }) {
-  const name = useProfileName();
+  const name = useProfileName("documentos");
   const qc = useQueryClient();
   const linksQ = useDocumentLinks(d.root_id);
   const [title, setTitle] = useState(d.title ?? "");
@@ -410,7 +410,7 @@ function Meta({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Versions({ d, canWrite }: { d: any; canWrite: boolean }) {
-  const name = useProfileName();
+  const name = useProfileName("documentos");
   const vq = useDocumentVersions(d.root_id);
   const qc = useQueryClient();
   const ref = useRef<HTMLInputElement>(null);

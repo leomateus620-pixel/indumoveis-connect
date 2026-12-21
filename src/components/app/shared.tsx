@@ -1,4 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { Identity } from "./Identity";
+import type { Context } from "@/lib/people";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandItem,
+  CommandEmpty,
+} from "@/components/ui/command";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -111,31 +121,85 @@ export function ProfileSelect({
   onChange,
   id,
   placeholder = "Selecione…",
+  module,
 }: {
   value: string;
   onChange: (v: string) => void;
   id?: string;
   placeholder?: string;
+  module: "vistorias" | "comercial";
 }) {
-  const { data = [] } = useProfiles();
+  const { data = [] } = useProfiles(module);
+  const [open, setOpen] = useState(false);
+  const selected = data.find((p) => p.id === value);
+  const select = (v: string) => {
+    onChange(v);
+    setOpen(false);
+  };
   return (
-    <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">{placeholder}</option>
-      {data.map((p: any) => (
-        <option key={p.id} value={p.id}>
-          {p.full_name || p.email}
-        </option>
-      ))}
-    </NativeSelect>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          id={id}
+          variant="outline"
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          className="h-auto min-h-10 w-full justify-start whitespace-normal text-left"
+        >
+          {selected ? (
+            <Identity
+              name={selected.full_name || "Perfil"}
+              portrait={selected.portrait}
+              avatar={selected.avatar_url}
+            />
+          ) : value ? (
+            "Perfil indisponível"
+          ) : (
+            placeholder
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[min(90vw,24rem)] p-0">
+        <Command>
+          <CommandInput placeholder="Buscar por nome…" />
+          <CommandList>
+            <CommandEmpty>
+              Nenhum perfil habilitado. Confira o vínculo e as permissões.
+            </CommandEmpty>
+            <CommandItem onSelect={() => select("")}>{placeholder}</CommandItem>
+            {data
+              .filter((p) => p.eligible)
+              .map((p) => (
+                <CommandItem
+                  key={p.id}
+                  value={p.id}
+                  keywords={[p.full_name || ""]}
+                  onSelect={() => select(p.id)}
+                >
+                  <Identity
+                    name={p.full_name || "Perfil"}
+                    portrait={p.portrait}
+                    avatar={p.avatar_url}
+                  />
+                </CommandItem>
+              ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
-
-export function useProfileName() {
-  const { data = [] } = useProfiles();
+export function useProfileName(module: Context) {
+  const { data = [] } = useProfiles(module);
+  const byId = new Map(data.map((p) => [p.id as string, p]));
   return (id?: string | null) => {
-    if (!id) return "—";
-    const p = data.find((x: any) => x.id === id);
-    return p ? p.full_name || p.email : "—";
+    const p = id && byId.get(id);
+    return p ? (
+      <Identity name={p.full_name || "Perfil legado"} portrait={p.portrait} avatar={p.avatar_url} />
+    ) : (
+      "—"
+    );
   };
 }
 
