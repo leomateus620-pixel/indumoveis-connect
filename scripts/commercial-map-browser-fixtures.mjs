@@ -281,7 +281,10 @@ async function newContext({
       return reply({ status: 200, headers, body: JSON.stringify(user) });
     if (url.pathname === "/rest/v1/rpc/ensure_profile" && method === "POST")
       return reply({ status: 200, headers, body: "null" });
-    if (url.pathname === "/rest/v1/rpc/search_documents" && method === "POST")
+    if (
+      ["/rest/v1/rpc/search_documents", "/rest/v1/rpc/get_identities"].includes(url.pathname) &&
+      method === "POST"
+    )
       return reply({ status: 200, headers, body: "[]" });
     if (url.pathname === "/rest/v1/rpc/get_commercial_overview" && method === "POST")
       return reply({
@@ -290,7 +293,11 @@ async function newContext({
         body: JSON.stringify(commercialOverview ?? { segments: [] }),
       });
     if (
-      ["/rest/v1/rpc/get_commercial_lots", "/rest/v1/rpc/get_map_lots"].includes(url.pathname) &&
+      [
+        "/rest/v1/rpc/get_commercial_lots",
+        "/rest/v1/rpc/get_map_lots",
+        "/rest/v1/rpc/get_reconciled_lots",
+      ].includes(url.pathname) &&
       method === "POST"
     )
       return reply({
@@ -303,6 +310,7 @@ async function newContext({
     assert.equal(method, "GET", `Blocked backend mutation: ${url.pathname}`);
     const table = url.pathname.split("/").at(-1);
     const payloads = {
+      unit_terminology: [],
       user_roles: [{ user_id: userId, role: "admin" }],
       role_permissions: [],
       profiles: { id: userId, full_name: "Validação local" },

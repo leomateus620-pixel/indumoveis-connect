@@ -48,18 +48,61 @@ export function dimensions(lot: CommercialLot) {
   };
 }
 
-/** One confirmed frontage and one confirmed side, with the documented street.
- * Anything else stays in the record only and is never drawn on an edge. */
+/** The map RPC already joins the active edition, space UUID and geometry. Keep
+ * those keys together. A quote, deal total or label is never a physical area. */
+export function mapArea(lot: CommercialLot) {
+  const p = lot.physical;
+  if (
+    !lot.id ||
+    !lot.geometryId ||
+    p?.sha256 !== v1 ||
+    p.page !== 1 ||
+    lot.areaPending ||
+    lot.areaM2 == null ||
+    !(lot.areaM2 > 0)
+  )
+    return null;
+  const parts = (p.measurements ?? []).filter((m) => m.axis === "area");
+  if (
+    parts.length &&
+    (parts.length !== 1 || parts[0].status !== "confirmed" || parts[0].value !== lot.areaM2)
+  )
+    return null;
+  return {
+    spaceId: lot.id,
+    geometryId: lot.geometryId,
+    number: p.number,
+    areaM2: lot.areaM2,
+    area: number.format(lot.areaM2) + " m²",
+  };
+}
+
+/** Both axes must have a single confirmed record. The V1 block alone is
+ * never a substitute for either one. */
 export function edgeMeasure(lot: CommercialLot) {
-  const street = lot.physical?.street;
+  const area = mapArea(lot);
+  const p = lot.physical;
+  if (!area || !p?.street) return null;
   const one = (axis: PhysicalMeasure["axis"]) => {
-    const parts = (lot.physical?.measurements ?? []).filter((m) => m.axis === axis);
+    const parts = (p.measurements ?? []).filter((m) => m.axis === axis);
     const m = parts[0];
-    return parts.length === 1 && m.status === "confirmed" && m.value != null
-      ? number.format(m.value) + " m"
+    return parts.length === 1 &&
+      m.status === "confirmed" &&
+      m.part === 1 &&
+      m.value != null &&
+      Number.isFinite(m.value) &&
+      m.value > 0
+      ? { text: number.format(m.value) + " m", locator: m.locator }
       : null;
   };
-  const frontage = one("frontage"),
-    side = one("side");
-  return street && frontage && side ? { street, frontage, side } : null;
+  const front = one("frontage"),
+    lateral = one("side");
+  if (!front || !lateral) return null;
+  return {
+    ...area,
+    street: p.street,
+    frontage: front.text,
+    side: lateral.text,
+    locators: [front.locator, lateral.locator],
+  };
 }

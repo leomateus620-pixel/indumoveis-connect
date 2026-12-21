@@ -67,14 +67,8 @@ import {
   streetLabelPresentation,
   streetLabelVisible,
 } from "./labelPolicy";
-import {
-  allLotDimensionEdges,
-  applyDimensionLayout,
-  createDimensionNodes,
-  DIMENSION_MAX_POLAR,
-  layoutDimensions,
-  type DimensionNode,
-} from "./lotDimensions";
+import { LotAnnotations, type AnnotationLayer } from "./LotAnnotations";
+import { annotationViewport } from "./lotDimensions";
 import { MAP_BOUNDS, type MapEntity, type Point } from "./data/territory";
 import {
   framingDistance,
@@ -348,6 +342,7 @@ function statusColor(status?: string) {
  * API refetch, panel state and size. This module is imported only by React.lazy. */
 const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer(props, ref) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const annotations = useRef<AnnotationLayer>(null);
   const latest = useRef(props);
   latest.current = props;
   const runtimeRef = useRef<Runtime | null>(null);
@@ -375,7 +370,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
     if (!host) return;
     let runtime: Runtime | null = null;
     try {
-      runtime = createMapRuntime(host, () => latest.current);
+      runtime = createMapRuntime(host, () => latest.current, annotations);
       runtimeRef.current = runtime;
     } catch (error) {
       latest.current.onFailure(error instanceof Error ? error.message : "renderer-initialization");
@@ -410,7 +405,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
     props.saleSelectedGeometryIds,
     props.onPavilionProjection,
     props.walkingContext,
-    props.lotMeasures,
+    props.lotAnnotations,
   ]);
 
   useEffect(() => {
@@ -418,21 +413,33 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
   }, [props.walkingOverlay]);
 
   return (
-    <div
-      ref={hostRef}
-      className="ind-map-renderer"
-      data-map-renderer="3d"
-      style={{ position: "absolute", inset: 0, overflow: "hidden" }}
-    />
+    <>
+      <div
+        ref={hostRef}
+        className="ind-map-renderer"
+        data-map-renderer="3d"
+        style={{ position: "absolute", inset: 0, overflow: "hidden" }}
+      />
+      <svg className="im-map-dimensions-overlay" aria-hidden="true" pointerEvents="none">
+        <LotAnnotations
+          ref={annotations}
+          lots={props.showNumbers === false ? undefined : props.lotAnnotations}
+        />
+      </svg>
+    </>
   );
 });
 
 export default MapRenderer;
 
-function createMapRuntime(host: HTMLDivElement, props: () => MapRendererProps): Runtime {
+function createMapRuntime(
+  host: HTMLDivElement,
+  props: () => MapRendererProps,
+  annotations: React.RefObject<AnnotationLayer | null>,
+): Runtime {
   const rollback: (() => void)[] = [];
   try {
-    return initializeMapRuntime(host, props, rollback);
+    return initializeMapRuntime(host, props, rollback, annotations);
   } catch (error) {
     for (const release of rollback.reverse()) {
       try {
@@ -449,6 +456,7 @@ function initializeMapRuntime(
   host: HTMLDivElement,
   props: () => MapRendererProps,
   rollback: (() => void)[],
+  annotations: React.RefObject<AnnotationLayer | null>,
 ): Runtime {
   let active = props().active !== false;
   const suspended = () => !active || document.hidden;
@@ -1456,62 +1464,20 @@ function initializeMapRuntime(
   const labelWorld = new THREE.Matrix4(),
     labelProjection = new THREE.Matrix4();
   let labelsDirty = true;
-  // Frente e lateral dos lotes numa camada vetorial acima da cena. Só os nós
-  // desta camada mudam com a câmera, a seleção ou a chegada das medidas: a
-  // cena não é refeita e a camada nunca recebe o clique destinado ao lote.
-  const dimensionLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  dimensionLayer.setAttribute("class", "im-map-dimensions im-map-dimensions-overlay");
-  dimensionLayer.setAttribute("aria-hidden", "true");
-  dimensionLayer.style.pointerEvents = "none";
-  dimensionLayer.style.display = "none";
-  host.appendChild(dimensionLayer);
-  rollback.push(() => dimensionLayer.remove());
-  let dimensionMeasures: MapRendererProps["lotMeasures"];
-  let dimensionNodes: DimensionNode[] = [];
   const dimensionPoint = new THREE.Vector3();
   const dimensionScreen = (point: Point): Point => {
-    dimensionPoint.set(point[0], 0.23, point[1]).project(camera);
+    dimensionPoint.set(point[0], 0.2, point[1]).project(camera);
     return dimensionPoint.z > 1 || dimensionPoint.z < -1
       ? [Number.NaN, Number.NaN]
       : [((dimensionPoint.x + 1) * width) / 2, ((1 - dimensionPoint.y) * height) / 2];
   };
-  function updateDimensions() {
-    const state = props();
-    if (dimensionMeasures !== state.lotMeasures) {
-      dimensionMeasures = state.lotMeasures;
-      dimensionNodes = createDimensionNodes(
-        dimensionLayer,
-        allLotDimensionEdges(ENTITIES, dimensionMeasures),
-      );
-    }
-    // Lidas como numa planta: só com a câmera elevada sobre os lotes.
-    const elevated = dimensionNodes.length > 0 && controls.getPolarAngle() <= DIMENSION_MAX_POLAR;
-    dimensionLayer.style.display = elevated ? "" : "none";
-    if (!elevated) return;
-    const placed = layoutDimensions(
-      dimensionNodes.map(({ edge }) => ({
-        ...edge,
-        a: dimensionScreen(edge.a),
-        b: dimensionScreen(edge.b),
-        inside: dimensionScreen(edge.inside),
-      })),
-      {
-        selectedId: state.selectedId,
-        viewport: { width, height },
-        obstacles: labels
-          .filter((label) => label.drawn)
-          .map(({ rect }) => ({
-            left: rect.x - rect.w / 2,
-            right: rect.x + rect.w / 2,
-            top: rect.y - rect.h / 2,
-            bottom: rect.y + rect.h / 2,
-          })),
-      },
-    );
-    applyDimensionLayout(dimensionNodes, placed, (point) => point, 1);
-  }
   function updateLabels() {
     const state = props();
+    const centers = annotations.current?.draw({
+      project: dimensionScreen,
+      viewport: annotationViewport(width, height, state.insets),
+      selectedId: state.selectedId,
+    });
     collisionRects.length = 0;
     if (labelSelection !== state.selectedId) {
       labelSelection = state.selectedId;
@@ -1528,7 +1494,7 @@ function initializeMapRuntime(
       const { entity, vertex } = label;
       const building = !!getArchitectureDefinition(entity);
       const lot = entity.kind === "lot";
-      if (lot && state.showNumbers === false) continue;
+      if (lot && (state.showNumbers === false || centers?.has(entity.id))) continue;
       if (!lot && entity.kind !== "road" && entity.id !== state.selectedId) continue;
       const billboard = building;
       let y = building ? architectureVisualHeight(entity) + 0.6 : 0.23;
@@ -2335,6 +2301,7 @@ function initializeMapRuntime(
     box?: { width: number; depth: number; height: number },
     currentDirection?: THREE.Vector3,
     fitContext = false,
+    topInset = 0,
   ) {
     const distance = Math.min(
       envelope.maxDistance,
@@ -2388,13 +2355,22 @@ function initializeMapRuntime(
       (distance * 2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, height);
     const shift = screenRight
       .multiplyScalar((props().insets.right * worldPerPixel) / 2)
-      .addScaledVector(screenUp, (-props().insets.bottom * worldPerPixel) / 2);
+      .addScaledVector(screenUp, ((topInset - props().insets.bottom) * worldPerPixel) / 2);
     target.add(shift);
     position.add(shift);
     return boundedPose({ position, target });
   }
-  function focus(id?: string) {
+  function focus(id?: string, presetDirection?: THREE.Vector3) {
     const entity = id ? ENTITY_BY_ID.get(id) : undefined;
+    const compactLot = entity?.kind === "lot" && props().insets.bottom > 0;
+    const direction =
+      presetDirection ??
+      (ready
+        ? new THREE.Vector3().subVectors(camera.position, controls.target).normalize()
+        : undefined);
+    // On phones a diagonal view already includes both axes in the vertical
+    // fit. Extra padding here can squeeze the left label into the area.
+    const tightFit = compactLot && (direction?.y ?? viewDirection(props().view)[1]) < 0.96;
     const bounds = entity
       ? boundsOf(entity)
       : {
@@ -2417,13 +2393,18 @@ function initializeMapRuntime(
         props().view,
         entity?.kind === "pavilion"
           ? { ...bounds.box, width: bounds.box.width * 1.3, depth: bounds.box.depth * 1.3 }
-          : entity
-            ? bounds.box
-            : { ...bounds.box, height: COMMERCIAL_HEIGHT },
-        ready
-          ? new THREE.Vector3().subVectors(camera.position, controls.target).normalize()
-          : undefined,
+          : entity?.kind === "lot"
+            ? {
+                ...bounds.box,
+                width: bounds.box.width * (tightFit ? 1.04 : 1.25),
+                depth: bounds.box.depth * (tightFit ? 1.04 : compactLot ? 1.27 : 1.5),
+              }
+            : entity
+              ? bounds.box
+              : { ...bounds.box, height: COMMERCIAL_HEIGHT },
+        direction,
         !entity,
+        tightFit ? 48 : compactLot ? 64 : 0,
       ),
       entity ? Math.min(240, MOVEMENT.focusNearMs) : MOVEMENT.focusFarMs,
     );
@@ -2590,7 +2571,6 @@ function initializeMapRuntime(
       !labelProjection.equals(camera.projectionMatrix)
     ) {
       timed("labels", updateLabels);
-      updateDimensions();
       labelsDirty = false;
       labelWorld.copy(camera.matrixWorld);
       labelProjection.copy(camera.projectionMatrix);
@@ -3267,14 +3247,19 @@ function initializeMapRuntime(
     ) {
       const distance = camera.position.distanceTo(controls.target);
       const direction = new THREE.Vector3(...viewDirection(state.view)).normalize();
-      animate(
-        {
-          position: controls.target.clone().addScaledVector(direction, distance),
-          target: controls.target.clone(),
-        },
-        MOVEMENT.viewMs,
-        "view",
-      );
+      // The old orbit target includes a screen-space panel offset from the
+      // previous view. Refit selected lots so a new preset cannot clip a face.
+      if (state.selectedId && ENTITY_BY_ID.get(state.selectedId)?.kind === "lot")
+        focus(state.selectedId, direction);
+      else
+        animate(
+          {
+            position: controls.target.clone().addScaledVector(direction, distance),
+            target: controls.target.clone(),
+          },
+          MOVEMENT.viewMs,
+          "view",
+        );
     }
     previousView = state.view;
     previousViewRevision = state.viewRevision;
@@ -3582,7 +3567,6 @@ function initializeMapRuntime(
       scene.clear();
       renderer.dispose();
       renderer.forceContextLoss();
-      dimensionLayer.remove();
       canvas.remove();
       // Retain only a resource-free terminal count for cleanup assertions.
       diag.project = () => null;

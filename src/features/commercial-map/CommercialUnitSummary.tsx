@@ -1,11 +1,12 @@
 import { CommercialEvidence } from "@/features/commercial-map/CommercialEvidence";
 import { useState, type ReactNode, type Ref } from "react";
-import { Check, ChevronDown, FileClock, ShoppingCart, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, FileClock, MapPin, ShoppingCart, TriangleAlert } from "lucide-react";
 import type { CommercialLot } from "@/lib/commercial";
 import { commercialDocumentStates } from "@/lib/commercial";
+import { priceReason } from "@/lib/commercial-reconciliation";
 import { area, brl, SPACE_STATUS } from "@/lib/format";
 import { useUnitTerms } from "@/lib/use-unit-terms";
-import { ExternalFacts } from "./ExternalFacts";
+import { ExternalFacts, ExternalSaleDetails } from "./ExternalFacts";
 import { isOutdoorSegment, termFor } from "@/lib/terminology";
 import { useCommercialSaleMode } from "@/features/guided-sales/sale-mode-context";
 import { saleLotProblem } from "@/features/guided-sales/selection";
@@ -48,23 +49,22 @@ function Individual({ lot }: { lot: CommercialLot }) {
 }
 
 function SelectedFacts({ lot }: { lot: CommercialLot }) {
+  const outside = isOutdoorSegment(lot.segmentKey);
   return (
     <dl className="im-unit-technical">
-      {!isOutdoorSegment(lot.segmentKey) &&
-        lot.status === "vendido" &&
-        lot.deal?.spacePriceCents != null && (
-          <>
-            <dt>Valor registrado da unidade</dt>
-            <dd>{brl(lot.deal.spacePriceCents)}</dd>
-          </>
-        )}
+      {!outside && lot.status === "vendido" && lot.deal?.spacePriceCents != null && (
+        <>
+          <dt>Valor registrado da unidade</dt>
+          <dd>{brl(lot.deal.spacePriceCents)}</dd>
+        </>
+      )}
       {lot.pricingBasis === "fixed" ? (
         <>
           <dt>Base de cálculo</dt>
           <dd>Preço fixo</dd>
         </>
       ) : (
-        !isOutdoorSegment(lot.segmentKey) &&
+        !outside &&
         lot.tariffCents != null && (
           <>
             <dt>Tarifa por m²</dt>
@@ -72,7 +72,7 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
           </>
         )
       )}
-      {!lot.control && lot.referenceCents != null && (
+      {!outside && !lot.control && lot.referenceCents != null && (
         <>
           <dt>Orçamento</dt>
           <dd>{brl(lot.referenceCents)}</dd>
@@ -90,7 +90,7 @@ function SelectedFacts({ lot }: { lot: CommercialLot }) {
           </dd>
         </>
       )}
-      {lot.policyVersion != null && (
+      {!outside && lot.policyVersion != null && (
         <>
           <dt>Política do cadastro</dt>
           <dd>{lot.policyVersion}</dd>
@@ -128,22 +128,30 @@ function SoldSummary({
 }) {
   const terms = useUnitTerms();
   const { sale, members, company, contractCents, groupArea } = view;
+  const singleOutdoor = isOutdoorSegment(view.lot.segmentKey) && members.length === 1;
   const groups = new Map<CommercialLot["segmentKey"] | null, number>();
   for (const m of members) groups.set(m.segmentKey, (groups.get(m.segmentKey) ?? 0) + 1);
   return (
     <>
       {company && <Buyer name={company} />}
-      <p className="im-unit-volume">
-        {view.mixed && "Na venda · "}
-        {terms.describe(groups)}
-        {groupArea != null ? (
-          <span>
-            {area(groupArea)} {members.length === 1 ? "" : "no conjunto"}
-          </span>
-        ) : (
-          <span>Área a confirmar</span>
-        )}
-      </p>
+      {singleOutdoor && sale?.areaM2 != null && sale.areaM2 !== view.lot.areaM2 && (
+        <p className="im-unit-volume">
+          Área da venda <span>{area(sale.areaM2)}</span>
+        </p>
+      )}
+      {!singleOutdoor && (
+        <p className="im-unit-volume">
+          {view.mixed && "Na venda · "}
+          {terms.describe(groups)}
+          {groupArea != null ? (
+            <span>
+              {area(groupArea)} {members.length === 1 ? "" : "no conjunto"}
+            </span>
+          ) : (
+            <span>Área a confirmar</span>
+          )}
+        </p>
+      )}
       {members.length > 1 && <SoldGroupMembers view={view} onSelect={onSelect} />}
       {feedback}
       {sale && (
@@ -197,6 +205,7 @@ function UnitContent({
   const outside = isOutdoorSegment(lot.segmentKey);
   const sale = sold ? view.sale : undefined;
   const label = terms.unit(lot.segmentKey);
+  const code = outside ? lot.code.replace(/^EXT-(?=\d+$)/i, "") : lot.code;
   const status = SPACE_STATUS[lot.status]?.label ?? "Situação a confirmar";
   const feminine = termFor(terms.map, lot.segmentKey).article === "a";
   const canStart =
@@ -205,25 +214,47 @@ function UnitContent({
     !mode.active &&
     mode.startWithLot &&
     !saleLotProblem(lot);
-  const details = !!(
-    sale ||
-    children ||
-    lot.grossCents !== undefined ||
-    lot.cornerState ||
-    lot.deal?.spacePriceCents != null ||
-    sold
+  const title = (
+    <h2 ref={headingRef} tabIndex={-1}>
+      {label} {code}
+    </h2>
   );
+  const details = outside
+    ? Boolean(sale || children || lot.pricingBasis === "fixed" || lot.cornerState)
+    : !!(
+        sale ||
+        children ||
+        lot.grossCents !== undefined ||
+        lot.cornerState ||
+        lot.deal?.spacePriceCents != null ||
+        sold
+      );
   return (
-    <section className="im-unit" data-variant={variant ?? "compact"} data-kind={view.kind}>
+    <section
+      className="im-unit"
+      data-variant={variant ?? "compact"}
+      data-kind={view.kind}
+      data-outdoor={outside}
+    >
       <div className="im-unit-heading">
-        <h2 ref={headingRef} tabIndex={-1}>
-          {label} {lot.code}
-        </h2>
+        {outside ? (
+          <div className="im-unit-place">
+            {title}
+            {location && (
+              <p className="im-unit-location">
+                <MapPin size={15} aria-hidden="true" />
+                {location}
+              </p>
+            )}
+          </div>
+        ) : (
+          title
+        )}
         <span className="im-unit-status" data-state={lot.status}>
           {feminine ? status.replace(/do$/, "da") : status}
         </span>
       </div>
-      {location && <p className="im-unit-location">{location}</p>}
+      {!outside && location && <p className="im-unit-location">{location}</p>}
       {sold ? (
         <SoldSummary view={view} onSelect={onSelect} feedback={feedback} />
       ) : (
@@ -234,8 +265,12 @@ function UnitContent({
           {!outside && <Individual lot={lot} />}
         </>
       )}
-      {outside ? <ExternalFacts lot={lot} /> : <CommercialEvidence lot={lot} variant="map" />}
-      {note && !(outside && lot.pricingState === "no_tariff") && (
+      {outside ? (
+        <ExternalFacts lot={lot} sale={sale} />
+      ) : (
+        <CommercialEvidence lot={lot} variant="map" />
+      )}
+      {note && !(outside && (priceReason(lot) || lot.pricingState === "no_tariff")) && (
         <p className="im-unit-note">
           <TriangleAlert size={15} aria-hidden="true" />
           {note}
@@ -269,12 +304,15 @@ function UnitContent({
             {sale ? "Composição e unidade" : "Detalhes da unidade"}{" "}
             <ChevronDown size={18} aria-hidden="true" />
           </summary>
-          {sale && (
-            <>
-              <h3>Composição da venda</h3>
-              <CommercialSaleFields sale={sale} variant="composition" />
-            </>
-          )}
+          {sale &&
+            (outside ? (
+              <ExternalSaleDetails lot={lot} sale={sale} />
+            ) : (
+              <>
+                <h3>Composição da venda</h3>
+                <CommercialSaleFields sale={sale} variant="composition" />
+              </>
+            ))}
           {sold && !outside && (
             <>
               <h3>

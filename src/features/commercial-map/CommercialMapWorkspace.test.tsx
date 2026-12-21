@@ -66,9 +66,11 @@ vi.mock("./MapRenderer", async () => {
           data-lighting={props.lighting}
           data-quality={props.quality}
           data-numbers={props.showNumbers}
-          data-measures={Array.from(props.lotMeasures ?? [])
-            .map(([id, m]) => `${id.slice(-2)}:${m.frontage}:${m.side}:${m.street}`)
+          data-measures={props.lotAnnotations
+            ?.filter((lot) => lot.edges.length)
+            .map((lot) => [lot.number, ...lot.edges.map((e) => e.text)].join(":"))
             .join("|")}
+          data-areas={props.lotAnnotations?.map((lot) => lot.area).join("|")}
           data-selected={props.selectedId ?? ""}
           data-view={props.view}
           data-initial-camera={JSON.stringify(props.initialCamera ?? null)}
@@ -278,7 +280,11 @@ describe("selection presentation session", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Select A" }));
     expect(screen.getByTestId("navigation-renderer")).toHaveAttribute(
       "data-measures",
-      "01:11,3 m:18 m:Rua Argentina",
+      "01:Frente · 11,3 m:Lateral · 18 m",
+    );
+    expect(screen.getByTestId("navigation-renderer")).toHaveAttribute(
+      "data-areas",
+      "203 m²|203 m²",
     );
     const record = screen.getByRole("complementary", { name: "Detalhes da área" });
     record.querySelectorAll("details").forEach((node) => (node.open = true));

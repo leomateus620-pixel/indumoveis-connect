@@ -1815,36 +1815,64 @@
 }
 .im-map-dimensions text {
   font:
-    650 11px/1 Figtree,
+    650 12px/1 "Figtree Map",
+    Figtree,
     system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums;
   text-anchor: middle;
   dominant-baseline: central;
-  fill: #2a2028;
-  stroke: rgba(252, 250, 244, 0.94);
-  stroke-width: 2.8px;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  fill: #412031;
+  stroke: none;
 }
-.im-map-dimensions .im-dimension-casing {
-  stroke: rgba(252, 250, 244, 0.8);
-  stroke-width: 2.6px;
+.im-map-dimensions [data-area-lot] text {
+  fill: #361c2a;
+  paint-order: stroke;
+  stroke: #fffcef;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font-weight: 800;
+}
+.im-map-dimensions .im-annotation-number {
+  font-size: 20px;
+}
+.im-map-dimensions .im-annotation-area {
+  font-size: 14px;
+}
+.im-map-dimensions .is-selected .im-annotation-number {
+  font-size: 26px;
+}
+.im-map-dimensions .is-selected .im-annotation-area {
+  font-size: 16px;
+}
+.im-map-dimensions [data-dimension-lot] rect {
+  fill: #fffdf5;
+  stroke: #502038;
+  stroke-width: 1px;
+}
+.im-map-dimensions .im-dimension-casing,
+.im-map-dimensions .im-dimension-line {
+  stroke: #fffdf4;
+  stroke-width: 3.6px;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
 }
 .im-map-dimensions .im-dimension-line {
-  stroke: #2a2028;
-  stroke-opacity: 0.72;
-  stroke-width: 1px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  stroke: #451f30;
+  stroke-width: 1.6px;
 }
-.im-map-dimensions .is-selected text {
+.im-map-dimensions [data-axis="side"] line {
+  stroke-dasharray: 5 6;
+}
+.im-map-dimensions .is-selected [data-dimension-lot] rect {
+  fill: #4b172e;
+  stroke: #fffdf5;
+  stroke-width: 1.5px;
+}
+.im-map-dimensions .is-selected [data-dimension-lot] text {
+  font-size: 13px;
   font-weight: 750;
-  fill: #1c1419;
-  stroke: #fffdf7;
+  fill: #fffdf5;
 }
-.im-map-dimensions .is-selected .im-dimension-line {
-  stroke-opacity: 1;
+.im-map-dimensions .is-selected [data-dimension-lot].is-compact text {
+  font-size: 11px;
 }

@@ -1,8 +1,7 @@
 import { useWalkingReload } from "./walking/useWalkingReload";
 import { CommercialUnitSummary } from "./CommercialUnitSummary";
 import { mapUnitNote } from "./unit-summary";
-import { edgeMeasure } from "./measurements";
-import type { LotEdgeMeasure } from "./lotDimensions";
+import { lotAnnotations } from "./lotDimensions";
 import { termFor } from "@/lib/terminology";
 import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
@@ -374,15 +373,7 @@ export function CommercialMapWorkspace({
     (segment) => segment.pavilionNumber === pavilionNumber,
   );
   const externalLot = entity?.kind === "lot" ? lotsByGeometry?.get(entity.id) : undefined;
-  // Só o lote com frente e lateral confirmadas no registro recebe cotas nas bordas.
-  const lotMeasures = useMemo(() => {
-    const measures = new Map<string, LotEdgeMeasure>();
-    for (const [geometryId, lot] of lotsByGeometry ?? []) {
-      const measure = edgeMeasure(lot);
-      if (measure) measures.set(geometryId, measure);
-    }
-    return measures;
-  }, [lotsByGeometry]);
+  const annotations = useMemo(() => lotAnnotations(ENTITIES, lotsByGeometry), [lotsByGeometry]);
   const note = mapUnitNote(
     entity?.notes,
     terms.map,
@@ -737,7 +728,7 @@ export function CommercialMapWorkspace({
     }
   }
   const common: MapRendererProps = {
-    lotMeasures,
+    lotAnnotations: annotations,
     editionYear,
     active,
     showNumbers,
@@ -1477,7 +1468,10 @@ export function CommercialMapWorkspace({
                     lot={externalLot}
                     headingRef={unitTitle}
                     inventory={lotsByGeometry}
-                    location={entity.location.replace(/^Área externa · /, "")}
+                    location={
+                      externalLot.physical?.street ??
+                      entity.location.replace(/^(Área externa|Salão do Automóvel) · /, "")
+                    }
                     onSelect={(member) => {
                       if (!member.geometryId) return;
                       focusMember.current = true;

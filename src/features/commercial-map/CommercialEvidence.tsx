@@ -1,4 +1,5 @@
-import { hasOfficialSpacePrice, type CommercialLot } from "@/lib/commercial";
+import { Fragment } from "react";
+import { hasOfficialSpacePrice, type CommercialLot, type CommercialSale } from "@/lib/commercial";
 import { groupLabel, priceReason, quoteFor, tableForLine } from "@/lib/commercial-reconciliation";
 import { area, brl } from "@/lib/format";
 import { isOutdoorSegment, segmentNames, termFor } from "@/lib/terminology";
@@ -10,9 +11,11 @@ import "./commercial-evidence.css";
 export function CommercialEvidence({
   lot: l,
   variant = "audit",
+  sale,
 }: {
   lot: CommercialLot;
   variant?: "audit" | "map";
+  sale?: CommercialSale;
 }) {
   const terms = useUnitTerms();
   if (l.grossCents === undefined) return null;
@@ -29,26 +32,43 @@ export function CommercialEvidence({
   if (variant === "map") {
     const hold = reason && <p className="unit-hold">{reason} · Nova venda bloqueada</p>;
     if (!outdoor) return hold || null;
+    const individual = sale?.lots.length === 1 ? sale : undefined;
+    const budget =
+      q?.quotedCents ?? (!l.control ? (l.referenceCents ?? individual?.quotedCents) : null);
     const negotiated =
-      l.status === "vendido" ? (l.deal?.spacePriceCents ?? (pair ? null : q?.spaceCents)) : null;
+      l.status === "vendido"
+        ? (l.deal?.spacePriceCents ?? individual?.spaceCents ?? (pair ? null : q?.spaceCents))
+        : null;
+    // Valores iguais têm uma leitura só quando pertencem à mesma unidade.
+    // O orçamento coletivo não é um preço individual, mesmo se coincidir.
+    const rows = new Map<number | null, string[]>([[l.grossCents, ["Valor oficial"]]]);
+    if (!pair && budget != null) rows.set(budget, [...(rows.get(budget) ?? []), "Orçamento"]);
+    if (negotiated != null)
+      rows.set(negotiated, [...(rows.get(negotiated) ?? []), "Valor negociado"]);
     return (
       <section className="unit-proof" data-variant="map" aria-label="Valores">
         <dl>
-          <dt>Valor oficial</dt>
-          <dd>{l.grossCents === null ? "A confirmar" : brl(l.grossCents)}</dd>
-          {q && (
-            <>
-              <dt>{pair ? "Orçamento do conjunto" : "Orçamento"}</dt>
+          {Array.from(rows, ([value, labels]) => (
+            <div key={value ?? "pending"}>
+              <dt>
+                {labels.map((label, index) => (
+                  <Fragment key={label}>
+                    {index > 0 && " · "}
+                    <span>{label}</span>
+                  </Fragment>
+                ))}
+              </dt>
+              <dd>{value == null ? "A confirmar" : brl(value)}</dd>
+            </div>
+          ))}
+          {pair && (
+            <div>
+              <dt>Orçamento do conjunto</dt>
               <dd>{brl(q.quotedCents)}</dd>
-            </>
-          )}
-          {negotiated != null && negotiated > 0 && (
-            <>
-              <dt>Valor negociado</dt>
-              <dd>{brl(negotiated)}</dd>
-            </>
+            </div>
           )}
         </dl>
+        {negotiated === 0 && <p className="unit-hold">Zero registrado · natureza em revisão</p>}
         {hold}
       </section>
     );

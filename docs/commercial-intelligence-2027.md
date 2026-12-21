@@ -181,16 +181,16 @@ A migração confere, para cada lote, o hash da prancha, a quadra, a rua da fren
 
 ### Cotas no mapa
 
-`get_reconciled_lots` já devolvia `physical.measurements` e `physical.street`. No cliente:
+A consulta `get_reconciled_lots` associa o UUID do espaço da edição ativa à geometria da V1. A ficha e o terreno usam os mesmos valores. O cliente não mede distâncias em pixels ou coordenadas para obter metragens.
 
-- `edgeMeasure` (`measurements.ts`) só aceita um registro confirmado de frente, um de lateral e a rua documental.
-- `lotDimensions.ts` escolhe a borda da frente pela rua no próprio desenho (a face que encosta na via, nunca um lado fixo da tela) e a lateral vizinha, de preferência a livre da esquina. Lote com divisa esquemática não recebe borda, mesmo que uma medida chegue.
-- A mesma função posiciona as cotas em pixels de tela no 2D (`Map2D.tsx`) e na camada vetorial sobre a cena 3D (`MapRenderer.tsx`): texto alinhado à borda, por dentro do lote, nunca de cabeça para baixo (borda vertical lida de baixo para cima), oculto quando a borda não comporta o texto, sem cobrir números de lote, nomes de rua ou outra cota. O lote selecionado tem prioridade e mantém as duas cotas.
-- No 3D as cotas aparecem com a câmera elevada (até cerca de 35° da vertical) e somem nas vistas inclinadas. A camada é atualizada com a câmera; a cena não é refeita. Em ambos os mapas a camada não recebe cliques.
+- `mapArea` valida a revisão da prancha e a área individual. `edgeMeasure` exige os dois registros confirmados, sem partes, e a rua. Uma referência de quadra sozinha não libera cotas.
+- `V1_LOT_FACES` em `data/territory.ts` guarda os extremos da frente e do fundo dos 47 retângulos documentados, junto das coordenadas originais. `lotDimensions.ts` confere UUID único, número, ID de geometria, área declarada, página, quadra, face e rua da revisão 0029. Valida os quatro segmentos no anel e a adjacência da rua antes de desenhar. Na Rua Brasil, o 45 tem frente norte e o 59 tem frente sul. A lateral fica à esquerda na prancha. Somente se o rótulo sair da janela útil pode ocupar a outra lateral do mesmo retângulo.
+- `LotAnnotations.tsx` desenha a mesma camada vetorial na planta 2D e nas três vistas da câmera 3D. O número e a área aparecem quando o bloco cabe dentro do polígono. De perto entram a frente contínua e a lateral tracejada, ambas com terminais. Quando falta espaço, o selecionado recebe prioridade. Os lotes 14 e 28 mantêm 243 m² e o 57 mantém 227 m². As divisas esquemáticas mantêm apenas o número e a situação.
+- O movimento da câmera reprojeta os pontos e atualiza os elementos existentes. A camada ignora gestos e cliques. A opção de ocultar números oculta também as anotações.
 
 ### Ficha do mapa sem origem documental
 
-`CommercialEvidence` tem duas variantes. `audit` (padrão) é a conciliação completa e segue em Comercialização, Dashboard Comercial, resumo do controle, exportação e venda guiada. `map` é usada pela ficha do mapa e das plantas: mostra Área, Frente, Lateral, Valor oficial e, quando houver, Orçamento e Valor negociado, sem planilha, prancha, linha, célula, página ou hash. A referência do desenho também saiu da ficha de pavilhões e referências do parque.
+`CommercialEvidence` tem duas variantes. `audit` (padrão) é a conciliação completa e segue em Comercialização, Dashboard Comercial, resumo do controle, exportação e venda guiada. `map` é usada pela ficha do mapa e das plantas: mostra Área, Frente, Lateral, Valor oficial e, quando houver, Orçamento e Valor negociado, sem planilha, prancha, linha, célula, página ou hash. Na área externa, valores idênticos do mesmo espaço aparecem uma vez com seus respectivos rótulos. O orçamento coletivo permanece separado. A ficha de vendidos mostra a composição numérica sem reproduzir justificativas ou fontes da auditoria.
 
 ## Verificação reproduzível
 
