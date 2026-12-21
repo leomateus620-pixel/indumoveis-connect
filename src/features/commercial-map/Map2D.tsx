@@ -38,12 +38,8 @@ import {
 import { getPavilionPresentation } from "./architectureOrientation";
 import { pavilionMarkerScale } from "./pavilionSalesProgress";
 import { PARK_LOT_TREES } from "./parkLotPlanting";
-import {
-  allLotDimensionEdges,
-  applyDimensionLayout,
-  layoutDimensions,
-  type DimensionNode,
-} from "./lotDimensions";
+import { LotAnnotations, type AnnotationLayer } from "./LotAnnotations";
+import { annotationViewport } from "./lotDimensions";
 
 const fullWidth = MAP_BOUNDS.maxX - MAP_BOUNDS.minX;
 const fullHeight = MAP_BOUNDS.maxY - MAP_BOUNDS.minY;
@@ -184,9 +180,9 @@ const WalkingPlanContext = memo(function WalkingPlanContext() {
 export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref) {
   const svg = useRef<SVGSVGElement>(null);
   const hatchId = useId();
-  const focusedLot = props.soldGroup?.ids.has(props.selectedId ?? "")
-    ? ENTITIES.find((entity) => entity.id === props.selectedId)
-    : undefined;
+  const focusedLot = ENTITIES.find(
+    (entity) => entity.id === props.selectedId && entity.kind === "lot",
+  );
   const pitch = SOLD_MARKER.period / Math.SQRT2;
   const box = useRef<Box>({ ...base });
   const selectionSession = useRef(createSelectionNavigationSession<Box>((value) => ({ ...value })));
@@ -197,14 +193,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
   const labels = useRef<{ node: SVGTextElement; entity: MapEntity }[]>([]);
   const soldChecks = useRef(new Map<string, SVGSVGElement>());
   const streetState = useRef(new Map<string, { scale: number; visible: boolean }>());
-  // Edges come from the lot geometry and its documented street; the texts from
-  // the confirmed record. Pan and zoom only move and hide the existing nodes.
-  const dimensionEdges = useMemo(
-    () => allLotDimensionEdges(ENTITIES, props.lotMeasures),
-    [props.lotMeasures],
-  );
-  const dimensionRest = useMemo(() => layoutDimensions(dimensionEdges), [dimensionEdges]);
-  const dimensionNodes = useRef<DimensionNode[]>([]);
+  const annotations = useRef<AnnotationLayer>(null);
   const current = useRef(props);
   current.current = props;
   const pointers = useRef(new Map<number, Point>());
@@ -286,6 +275,16 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
       node.style.opacity = String(presentation.opacity);
       streetState.current.set(entity.id, { scale, visible: presentation.visible });
     }
+    const { selectedId, insets } = current.current;
+    const centers = annotations.current?.draw(
+      {
+        project: ([x, y]) => [(x - b.x) * pixelsPerUnit, (y - b.y) * pixelsPerUnit],
+        viewport: annotationViewport(rect.width, rect.height, insets),
+        selectedId,
+      },
+      ([x, y]) => [b.x + x / pixelsPerUnit, b.y + y / pixelsPerUnit],
+      1 / pixelsPerUnit,
+    );
     // Read every label before changing visibility. Pan/zoom never updates React state.
     const measured = labels.current.map((label) => ({
       ...label,
@@ -307,6 +306,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           pointInPolygon([right, bottom], entity.polygon));
       const visible =
         !!node.textContent &&
+        !centers?.has(entity.id) &&
         (entity.kind !== "lot" || current.current.showNumbers !== false) &&
         (entity.kind === "lot" || entity.kind === "road" || selected) &&
         (entity.kind !== "road" || streetState.current.get(entity.id)?.visible) &&
@@ -340,37 +340,6 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
             : "hidden";
       }
       if (visible) accepted.push(bounds);
-    }
-    if (dimensionNodes.current.length) {
-      const toPixel = (p: Point): Point => [
-        (p[0] - b.x) * pixelsPerUnit,
-        (p[1] - b.y) * pixelsPerUnit,
-      ];
-      const placed = layoutDimensions(
-        dimensionNodes.current.map(({ edge }) => ({
-          ...edge,
-          a: toPixel(edge.a),
-          b: toPixel(edge.b),
-          inside: toPixel(edge.inside),
-        })),
-        {
-          selectedId: current.current.selectedId,
-          viewport: { width: rect.width, height: rect.height },
-          // Lot numbers and street names already on screen keep their place.
-          obstacles: accepted.map((r) => ({
-            left: r.left - rect.left,
-            right: r.right - rect.left,
-            top: r.top - rect.top,
-            bottom: r.bottom - rect.top,
-          })),
-        },
-      );
-      applyDimensionLayout(
-        dimensionNodes.current,
-        placed,
-        ([x, y]) => [b.x + x / pixelsPerUnit, b.y + y / pixelsPerUnit],
-        1 / pixelsPerUnit,
-      );
     }
   };
   const cancelAnimation = () => {
@@ -438,9 +407,9 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
       );
       return;
     }
-    focusPolygon(entity.polygon, entity.anchor);
+    focusPolygon(entity.polygon, entity.anchor, entity.kind === "lot");
   };
-  const focusPolygon = (polygon: Point[], anchor?: Point) => {
+  const focusPolygon = (polygon: Point[], anchor?: Point, lot = false) => {
     const xs = polygon.map((p) => p[0]),
       ys = polygon.map((p) => p[1]);
     const center: Point = anchor ?? [
@@ -451,16 +420,20 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
     const right = Math.min(0.75, current.current.insets.right / Math.max(1, rect?.width ?? 1));
     const bottom = Math.min(0.75, current.current.insets.bottom / Math.max(1, rect?.height ?? 1));
     const aspect = rect?.width && rect.height ? rect.height / rect.width : base.height / base.width;
+    const compactLot = lot && bottom > 0;
+    const padding = compactLot ? 1.4 : lot ? 1.55 : 2.1;
     const width = Math.max(
-      ((Math.max(...xs) - Math.min(...xs)) * 2.1) / (1 - right),
-      ((Math.max(...ys) - Math.min(...ys)) * 2.1) / aspect / (1 - bottom),
-      fullWidth * 0.1,
+      ((Math.max(...xs) - Math.min(...xs)) * padding) / (1 - right),
+      ((Math.max(...ys) - Math.min(...ys)) * padding) / aspect / (1 - bottom),
+      fullWidth * (lot ? 0.055 : 0.1),
     );
     const height = width * aspect;
     animateBox(
       {
         x: center[0] - width * (0.5 - right * 0.5),
-        y: center[1] - height * (0.5 - bottom * 0.5),
+        y:
+          center[1] -
+          height * (0.5 - bottom * 0.5 + (compactLot ? 32 / Math.max(1, rect?.height ?? 1) : 0)),
         width,
         height,
       },
@@ -592,16 +565,12 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           (a.entity.id === props.selectedId ? 0 : priority[a.entity.kind]) -
           (b.entity.id === props.selectedId ? 0 : priority[b.entity.kind]),
       );
-    dimensionNodes.current = Array.from(
-      svg.current?.querySelectorAll<SVGGElement>("[data-dimension-lot]") ?? [],
-    ).flatMap((group, index) => {
-      const edge = dimensionEdges[index];
-      return edge ? [{ group, edge }] : [];
-    });
     write();
     // Labels share the existing SVG; selection only changes their priority.
   }, [
-    dimensionEdges,
+    props.lotAnnotations,
+    props.insets.bottom,
+    props.insets.right,
     props.active,
     props.showNumbers,
     props.selectedId,
@@ -943,7 +912,7 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           fill="none"
           stroke={LOT_GRAPHICS.selected}
           strokeWidth={2}
-          strokeDasharray="5 3"
+          strokeDasharray={props.soldGroup?.ids.has(focusedLot.id) ? "5 3" : undefined}
           vectorEffect="non-scaling-stroke"
           aria-hidden="true"
           pointerEvents="none"
@@ -1033,22 +1002,10 @@ export const Map2D = forwardRef<MapHandle, Map2DProps>(function Map2D(props, ref
           </g>
         ))}
       </g>
-      <g className="im-map-dimensions" pointerEvents="none" aria-hidden="true">
-        {dimensionRest.map((item) => (
-          <g
-            key={item.lotId + item.axis}
-            data-dimension-lot={item.lotId}
-            data-axis={item.axis}
-            data-angle={item.angle.toFixed(2)}
-            transform={`translate(${item.x} ${item.y}) rotate(${item.angle.toFixed(2)}) scale(0.1)`}
-            style={{ visibility: "hidden" }}
-          >
-            <line className="im-dimension-casing" />
-            <line className="im-dimension-line" />
-            <text>{item.text}</text>
-          </g>
-        ))}
-      </g>
+      <LotAnnotations
+        ref={annotations}
+        lots={props.showNumbers === false ? undefined : props.lotAnnotations}
+      />
       {props.walkingOverlay && <WalkingPlanOverlay overlay={props.walkingOverlay} />}
     </svg>
   );

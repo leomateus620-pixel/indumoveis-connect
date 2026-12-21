@@ -5,6 +5,17 @@
  * polygon area for pricing or replace persisted space UUIDs with these IDs.
  */
 export type Point = [number, number];
+/** V1, page 1. Authored in PDF coordinates, independent of ring winding. */
+export type LotFace = {
+  block: string;
+  street: string;
+  face: "Norte" | "Sul";
+  front: [Point, Point];
+  back: [Point, Point];
+};
+// Indexed alongside V1, separate from the immutable park render snapshot.
+const lotFaces = new Map<string, LotFace>();
+export const V1_LOT_FACES: ReadonlyMap<string, LotFace> = lotFaces;
 export type MapEntity = {
   id: string;
   kind: "lot" | "pavilion" | "support" | "road" | "landscape";
@@ -104,12 +115,26 @@ function lot(
   bounds: [number, number, number, number],
   location: string,
   area?: number,
-  schematicBoundary = false,
+  boundary?: "schematic" | [block: string, street: string, face: LotFace["face"]],
 ): MapEntity {
   const polygon = rect(...bounds);
+  const schematicBoundary = boundary === "schematic";
   const code = String(number).padStart(2, "0");
+  const id = `indumoveis:external:lot:${code}`;
+  if (boundary && boundary !== "schematic") {
+    const [block, street, face] = boundary;
+    const [west, north, east, south] = bounds;
+    const span = (y: number): [Point, Point] => [sourcePoint([west, y]), sourcePoint([east, y])];
+    lotFaces.set(id, {
+      block,
+      street,
+      face,
+      front: span(face === "Norte" ? north : south),
+      back: span(face === "Norte" ? south : north),
+    });
+  }
   return {
-    id: `indumoveis:external:lot:${code}`,
+    id,
     kind: "lot",
     label: `Lote ${code}`,
     location,
@@ -145,7 +170,7 @@ function divideLotEnvelope(
   const xAt = (index: number) =>
     index === numbers.length ? x1 : x0 + ((x1 - x0) * index) / numbers.length;
   return numbers.map((number, index) =>
-    lot(number, [xAt(index), y0, xAt(index + 1), y1], location, area, true),
+    lot(number, [xAt(index), y0, xAt(index + 1), y1], location, area, "schematic"),
   );
 }
 
@@ -161,6 +186,7 @@ for (let i = 0; i < 8; i++)
       [lowerWest[i], 559.9367, lowerWest[i + 1], 644.229],
       "Quadras centrais · Rua Argentina",
       203,
+      ["I", "Rua Argentina", "Sul"],
     ),
   );
 const upperWest = [
@@ -173,6 +199,7 @@ for (let i = 0; i < 8; i++)
       [upperWest[i], 475.9919, upperWest[i + 1], 559.9367],
       "Quadras centrais · Rua Uruguai",
       203,
+      ["I", "Rua Uruguai", "Norte"],
     ),
   );
 const lowerEastLocation = "Quadras centrais · Rua Argentina / Brasília";
@@ -187,7 +214,13 @@ const lowerEast: [number, number, number][] = [
 ];
 for (const [number, x0, x1] of lowerEast)
   lots.push(
-    lot(number, [x0, 559.9367, x1, 644.2976], lowerEastLocation, number === 14 ? 243 : 203),
+    lot(
+      number,
+      [x0, 559.9367, x1, 644.2976],
+      lowerEastLocation,
+      number === 14 ? 243 : 203,
+      number === 14 ? undefined : ["D", "Rua Argentina", "Sul"],
+    ),
   );
 const upperEast = [1151.1096, 1206.5634, 1258.0366, 1309.509, 1360.6369, 1411.7645, 1473.7663];
 for (let i = 0; i < 6; i++)
@@ -197,6 +230,7 @@ for (let i = 0; i < 6; i++)
       [upperEast[i], 475.9919, upperEast[i + 1], 559.9367],
       "Quadras centrais · Rua Uruguai / Brasília",
       i === 5 ? 243 : 203,
+      i === 5 ? undefined : ["D", "Rua Uruguai", "Norte"],
     ),
   );
 // The commercial segments follow the rental policy. V1's printed "Salão do
@@ -205,8 +239,8 @@ const uruguai = "Área externa · Rua Uruguai";
 const brasil = "Salão do Automóvel · Rua Brasil";
 const brasilExterior = "Área externa · Rua Brasil";
 lots.push(
-  lot(29, [710.5433, 353.4922, 762.0159, 446.6278], uruguai, 227),
-  lot(30, [762.0159, 353.4922, 813.489, 446.6278], uruguai, 227),
+  lot(29, [710.5433, 353.4922, 762.0159, 446.6278], uruguai, 227, ["J", "Rua Uruguai", "Sul"]),
+  lot(30, [762.0159, 353.4922, 813.489, 446.6278], uruguai, 227, ["J", "Rua Uruguai", "Sul"]),
   ...divideLotEnvelope([31, 32, 33, 34], [813.489, 353.4922, 1018.6903, 446.6278], uruguai, 227),
   // Preserve the combined outer envelope. Its row seam follows the adjacent
   // Brasil/Uruguai alignment; each row is subdivided left to right.
@@ -225,7 +259,11 @@ lots.push(
 const automobileWest = [813.489, 864.9622, 916.4349, 967.5625, 1018.6903];
 for (let i = 0; i < 4; i++)
   lots.push(
-    lot(45 + i, [automobileWest[i], 260.3559, automobileWest[i + 1], 353.4922], brasil, 227),
+    lot(45 + i, [automobileWest[i], 260.3559, automobileWest[i + 1], 353.4922], brasil, 227, [
+      "J",
+      "Rua Brasil",
+      "Norte",
+    ]),
   );
 const automobileEast = [1151.1096, 1206.5634, 1258.0366, 1309.509, 1360.6369, 1411.7645, 1468.9349];
 for (let i = 0; i < 6; i++)
@@ -235,6 +273,7 @@ for (let i = 0; i < 6; i++)
       [automobileEast[i], 260.3505, automobileEast[i + 1], 353.4922],
       brasilExterior,
       227,
+      ["E", "Rua Brasil", "Norte"],
     ),
   );
 lots.push({
@@ -245,7 +284,13 @@ const northWest = [
   710.5433, 762.0159, 813.489, 864.9622, 916.4349, 967.5625, 1018.6903, 1071.8809, 1126.1273,
 ];
 for (let i = 0; i < 8; i++)
-  lots.push(lot(58 + i, [northWest[i], 146.9917, northWest[i + 1], 229.4372], brasil, 227));
+  lots.push(
+    lot(58 + i, [northWest[i], 146.9917, northWest[i + 1], 229.4372], brasil, 227, [
+      "L",
+      "Rua Brasil",
+      "Sul",
+    ]),
+  );
 const northEast = [1151.1096, 1206.5634, 1258.0366, 1309.1636];
 for (let i = 0; i < 3; i++)
   lots.push(
@@ -254,6 +299,7 @@ for (let i = 0; i < 3; i++)
       [northEast[i], 146.9917, northEast[i + 1], 229.1555],
       "Faixa superior · Rua Brasil / Brasília",
       227,
+      ["F", "Rua Brasil", "Sul"],
     ),
   );
 /** External lots 69 and 70 left the commercial presentation in the 2026-11
