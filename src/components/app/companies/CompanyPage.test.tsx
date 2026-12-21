@@ -50,6 +50,7 @@ vi.mock("@/lib/api", () => ({
   signedUrl: vi.fn(),
 }));
 vi.mock("@/components/app/shared", () => ({
+  useProfileName: () => (id: string) => id,
   RelatedLink: ({ children }: any) => <span>{children}</span>,
   ActivityDialog: () => null,
 }));

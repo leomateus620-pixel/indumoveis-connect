@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { useProfileName } from "@/components/app/shared";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
@@ -81,7 +82,7 @@ function FinanceiroPage() {
         );
       }),
     [inst, view, q], // eslint-disable-line react-hooks/exhaustive-deps
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   // Total negociado por contrato (uma vez por contrato, independentemente do nº de espaços)
   const activeContracts = contracts.filter((c: any) => c.status !== "cancelado");
@@ -238,6 +239,7 @@ function FinanceiroPage() {
 }
 
 function InstallmentDetail({ i, canWrite }: { i: any; canWrite: boolean }) {
+  const profileName = useProfileName("financeiro");
   const balance = Number(i.amount_cents) - paidOf(i);
   const [amount, setAmount] = useState(centsToInput(balance));
   const [date, setDate] = useState(today());
@@ -297,6 +299,7 @@ function InstallmentDetail({ i, canWrite }: { i: any; canWrite: boolean }) {
                   <br />
                   <span className="text-xs text-muted-foreground">
                     registrado {fmtDateTime(p.created_at)}
+                    {p.created_by && <> por {profileName(p.created_by)}</>}
                     {p.note && ` · ${p.note}`}
                   </span>
                 </li>

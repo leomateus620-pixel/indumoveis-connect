@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useMe } from "@/lib/api";
+import { useMe, requestPasswordRecovery } from "@/lib/api";
 import { canOpen, NAV_DESTINATIONS, PORTAL_PATH } from "@/lib/navigation";
 import logoLight from "@/assets/logo-light.png.asset.json";
 
@@ -177,6 +177,26 @@ function AuthForm() {
     const dest = safeDestination(new URLSearchParams(window.location.search).get("redirect"));
     if (dest) sessionStorage.setItem("auth-redirect", dest.path);
   }, []);
+  async function recover() {
+    if (busy) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError({ email: "Informe o e-mail de acesso." });
+      return;
+    }
+    setError({});
+    setBusy("email");
+    setNotice("");
+    try {
+      await requestPasswordRecovery(email.trim());
+      setNotice(
+        "Se o endereço estiver habilitado, você receberá um link privado. Acesse Meu perfil para definir uma nova senha.",
+      );
+    } catch {
+      setError({ form: "Não foi possível iniciar a recuperação. Tente novamente mais tarde." });
+    } finally {
+      setBusy(null);
+    }
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -366,6 +386,16 @@ function AuthForm() {
                 </p>
               )}
             </div>
+            {mode === "in" && (
+              <button
+                type="button"
+                disabled={!!busy}
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                onClick={recover}
+              >
+                Recuperar acesso
+              </button>
+            )}
             {error.form && (
               <p role="alert" className="text-sm text-destructive">
                 {error.form}
@@ -423,9 +453,16 @@ function AuthForm() {
               {mode === "in" ? "Criar conta" : "Entrar"}
             </Button>
           </p>
-          <nav aria-label="Informações legais" className="mt-6 flex justify-center gap-4 text-xs text-muted-foreground">
-            <Link to="/privacidade" className="hover:underline">Privacidade</Link>
-            <Link to="/termos" className="hover:underline">Termos de uso</Link>
+          <nav
+            aria-label="Informações legais"
+            className="mt-6 flex justify-center gap-4 text-xs text-muted-foreground"
+          >
+            <Link to="/privacidade" className="hover:underline">
+              Privacidade
+            </Link>
+            <Link to="/termos" className="hover:underline">
+              Termos de uso
+            </Link>
           </nav>
         </div>
       </main>

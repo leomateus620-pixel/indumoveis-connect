@@ -44,6 +44,7 @@ import type {
   SaveGuidedSaleInput,
 } from "./guided-sales";
 
+import type { Identity, Context, Command, Roster, Result } from "./people";
 const db = supabase as any;
 
 async function run<T>(p: PromiseLike<{ data: T; error: any }>): Promise<T> {
@@ -64,6 +65,7 @@ export type Me = {
   email: string | null;
   name: string | null;
   avatarUrl: string | null;
+  identity?: Identity;
   roles: string[];
   perms: Record<string, { read: boolean; write: boolean }>;
 };
@@ -106,19 +108,24 @@ export function useMe(userId?: string) {
           write: admin || rows.some((r) => r.can_write),
         };
       }
-      const prof = await run<any>(
-        db.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),
-      );
+      const [prof] = await run<Identity[]>(db.rpc("get_identities", { p_module: "self" }));
       return {
         id: u.user.id,
         email: u.user.email ?? null,
         name: prof?.full_name ?? (u.user.user_metadata?.full_name as string) ?? null,
-        avatarUrl: (prof?.avatar_url as string | null) ?? null,
+        avatarUrl: prof?.personId
+          ? null
+          : (prof?.avatar_url ??
+            (typeof u.user.user_metadata?.avatar_url === "string"
+              ? u.user.user_metadata.avatar_url
+              : null)),
+        identity: prof,
         roles,
         perms,
       };
     },
     staleTime: 60_000,
+    refetchInterval: 60000,
   });
 }
 
@@ -928,6 +935,7 @@ export function useEcosystem() {
       agenda.read,
     ),
     enabled: !!ed && !!visibility[0] && eco.read,
+    refetchInterval: 30000,
     gcTime: 0,
     retry: 1,
     queryFn: ({ signal }) =>
@@ -936,11 +944,10 @@ export function useEcosystem() {
 }
 export function useEcoPortrait(id: string | null, detail: boolean, visible: boolean) {
   const ed = useEditionId(),
-    visibility = useDataVisibilityKey(),
-    eco = useCan("ecossistema");
+    visibility = useDataVisibilityKey();
   return useQuery({
-    queryKey: qk.list("eco-portrait", ed, ...visibility, eco.read, id, detail),
-    enabled: !!ed && !!visibility[0] && eco.read && !!id && visible,
+    queryKey: qk.list("eco-portrait", ed, ...visibility, id, detail),
+    enabled: !!ed && !!visibility[0] && !!id && visible,
     gcTime: 0,
     retry: false,
     staleTime: 300000,
@@ -962,7 +969,8 @@ function useAttendees() {
     queryKey: qk.list("eco-attendees", ed, ...visibility, eco.read, agenda.read),
     staleTime: 30000,
     gcTime: 0,
-    enabled: !!ed && !!visibility[0] && eco.read && agenda.read,
+    enabled: !!ed && !!visibility[0] && agenda.read,
+    refetchInterval: 30000,
     retry: 1,
     queryFn: ({ signal }) =>
       run<AgendaPerson[]>(db.rpc("get_eco_attendees", { p_edition_id: ed }).abortSignal(signal)),
@@ -970,13 +978,27 @@ function useAttendees() {
 }
 export const useActivities = () => {
   const attendees = useAttendees();
+  const { data: authors } = useProfiles("agenda");
   const ed = useEditionId();
   const visibility = useDataVisibilityKey();
   const agenda = useCan("agenda");
   const project = useMemo(() => {
     const people = new Map((attendees.data ?? []).map((p) => [p.personId!, p]));
-    return (activities: any[]) => activities.map((a) => presentAssignments(a, people));
-  }, [attendees.data]);
+    const byProfile = new Map(authors?.map((x) => [x.id as string, x]));
+    return (activities: any[]) =>
+      activities.map((a) =>
+        presentAssignments(
+          {
+            ...a,
+            activity_assignees: a.activity_assignees?.map((row: { profile_id: string }) => ({
+              ...row,
+              profiles: byProfile.get(row.profile_id),
+            })),
+          },
+          people,
+        ),
+      );
+  }, [attendees.data, authors]);
   const eco = useCan("ecossistema");
   const query = useQuery<any[]>({
     queryKey: qk.list("activities", ed, ...visibility, agenda.read, agenda.write, eco.read),
@@ -994,7 +1016,7 @@ export const useActivities = () => {
           db
             .from("activities")
             .select(
-              "*, activity_categories(id,name), activity_people(person_id,is_primary), activity_assignees(profile_id,is_primary,profiles(id,full_name,email,avatar_url)), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at)",
+              "*, activity_categories(id,name), activity_people(person_id,is_primary), activity_assignees(profile_id,is_primary), activity_commissions(commission_id,commissions(id,name,is_coordinating)), activity_versions(id,version,created_at)",
               { count: "exact" },
             )
             .eq("edition_id", ed)
@@ -1044,6 +1066,7 @@ export function useAgendaPeople() {
   const agenda = useCan("agenda");
   const profiles = useQuery({
     queryKey: qk.list("agenda_people", ed, ...visibility, agenda.read, agenda.write),
+    refetchInterval: 30000,
     enabled: !!ed && !!visibility[0] && agenda.read,
     queryFn: ({ signal }) => run<AgendaPerson[]>(db.rpc("get_agenda_people").abortSignal(signal)),
   });
@@ -1273,8 +1296,134 @@ export const linkDocument = (docId: string, type: string, id: string) =>
 export const unlinkDocument = (docId: string, type: string, id: string) =>
   api.rpc("unlink_document", { p_doc_id: docId, p_type: type, p_entity_id: id });
 
-export const useProfiles = () =>
-  useList("profiles", () => db.from("profiles").select("*").order("full_name"));
+export function useProfiles(module: Context) {
+  const visibility = useDataVisibilityKey(),
+    ed = useEditionId(),
+    can = useCan(module);
+  return useQuery({
+    queryKey: qk.list("profiles", module, ed, ...visibility, can.read, can.write),
+    enabled: !!visibility[0] && can.read,
+    queryFn: ({ signal }) =>
+      run<Identity[]>(db.rpc("get_identities", { p_module: module }).abortSignal(signal)),
+    staleTime: 20000,
+    refetchInterval: 30000,
+    gcTime: 0,
+  });
+}
+export type OrganizationChange = {
+  task: "position" | "preview" | "confirm" | "end";
+  info: Record<string, string | number | null>;
+};
+type OrganizationView = Pick<Directory, "relations" | "leadership"> & {
+  history: {
+    id: string;
+    evidence: string;
+    since: string;
+    end?: string;
+    parent: string;
+    child: string;
+  }[];
+};
+export function useOrganization() {
+  const ed = useEditionId(),
+    visibility = useDataVisibilityKey();
+  return useQuery({
+    queryKey: qk.list("organization", ed, ...visibility),
+    enabled: !!ed && visibility[1],
+    gcTime: 0,
+    refetchInterval: 30000,
+    queryFn: () =>
+      run<OrganizationView>(db.rpc("manage_ecosystem", { ed, task: "view", info: {} })),
+  });
+}
+export function changeOrganization(ed: string, input: OrganizationChange) {
+  return api.rpc("manage_ecosystem", { ed, ...input });
+}
+export function useCentral() {
+  const visibility = useDataVisibilityKey(),
+    ed = useEditionId();
+  return useQuery({
+    queryKey: qk.list("central", ed, ...visibility),
+    enabled: !!ed && visibility[1],
+    refetchInterval: 30000,
+    gcTime: 0,
+    queryFn: ({ signal }) => run<Roster>(db.rpc("person_directory", { ed }).abortSignal(signal)),
+  });
+}
+export function useDelivery() {
+  const admin = useIsAdmin();
+  return useQuery({
+    queryKey: qk.list("vault", admin),
+    enabled: admin,
+    queryFn: async () => (await import("./people.functions")).deliveryAvailability(),
+    retry: false,
+  });
+}
+export async function personCommand(data: Command): Promise<Result> {
+  return (await import("./people.functions")).peopleCommand({ data });
+}
+export function linkProfile(
+  p_edition_id: string,
+  p_person: import("./people").PersonId,
+  p_revision: number,
+  p_profile: import("./people").ProfileId,
+  p_evidence: string,
+) {
+  return api.rpc("eco_link_profile", { p_edition_id, p_person, p_revision, p_profile, p_evidence });
+}
+export async function requestPasswordRecovery(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: new URL("/portal", location.origin).href,
+  });
+  if (error) throw Error("Recuperação indisponível.");
+}
+export async function updateAccess(value: { email: string } | { password: string }) {
+  const { error } = await supabase.auth.updateUser(value);
+  if (error) throw Error("Alteração recusada. Verifique o endereço ou a política de senha.");
+}
+export async function pickup() {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw Error("Sessão ausente.");
+  const res = await fetch("/api/retirada", {
+    method: "POST",
+    cache: "no-store",
+    redirect: "error",
+    headers: { Authorization: "Bearer " + data.session.access_token, "x-confirm-pickup": "1" },
+  });
+  if (!res.ok) throw Error("Retirada indisponível.");
+  return res.text();
+}
+export function useIdentitySync() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel("identidades");
+    ch.onmessage = () => {
+      void qc.invalidateQueries({
+        queryKey: ["db"],
+        predicate: (q) =>
+          [
+            "me",
+            "profiles",
+            "central",
+            "organization",
+            "ecosystem",
+            "eco-attendees",
+            "activities",
+            "agenda_people",
+          ].includes(String(q.queryKey[1])),
+      });
+    };
+    return () => ch.close();
+  }, [qc]);
+}
+export function identityChanged() {
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel("identidades");
+    ch.postMessage("refresh");
+    ch.close();
+  }
+}
 export const useUserRoles = () => useList("user_roles", () => db.from("user_roles").select("*"));
 export const usePermissions = () =>
   useList("role_permissions", () => db.from("role_permissions").select("*"));

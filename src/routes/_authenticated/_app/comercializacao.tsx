@@ -97,7 +97,7 @@ function ComercialPage() {
   const { data: deals = [], isLoading } = dq;
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<any | null>(null);
-  const name = useProfileName();
+  const name = useProfileName("comercial");
 
   useEffect(() => {
     if (search.company && can.write) setEditing({ company_id: search.company });
@@ -187,7 +187,7 @@ function ComercialPage() {
               cell: (d: any) => <span className="tnum">{brl(d.total_cents)}</span>,
               className: "text-right",
             },
-            { header: "Responsável", cell: (d: any) => name(d.owner_id), mobile: false },
+            { header: "Responsável", cell: (d: any) => name(d.owner_id) },
             {
               header: "Atualizado",
               cell: (d: any) => <span className="tnum">{fmtDate(d.updated_at)}</span>,
@@ -235,7 +235,7 @@ function DealDetail({
   const { data: edition } = useEdition();
   const ctCan = useCan("contratos");
   const navigate = useNavigate();
-  const name = useProfileName();
+  const name = useProfileName("comercial");
   const [to, setTo] = useState<string | null>(null);
   const tr = useDbMutation(
     (v: { to: string; note: string }) =>
@@ -552,7 +552,7 @@ function DealDialog({
               <CompanySelect id="dc" value={company} onChange={setCompany} />
             </FormRow>
             <FormRow label="Responsável" htmlFor="do">
-              <ProfileSelect id="do" value={owner} onChange={setOwner} />
+              <ProfileSelect module="comercial" id="do" value={owner} onChange={setOwner} />
             </FormRow>
           </div>
           <div>

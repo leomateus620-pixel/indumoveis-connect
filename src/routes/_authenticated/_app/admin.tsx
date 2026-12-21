@@ -2,6 +2,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader, Section, Restricted, Loading, FormRow, Pending } from "@/components/app/ui";
+import { Portrait } from "@/components/app/Identity";
+import { OrganizationAdmin } from "@/features/people/OrganizationAdmin";
+import { PeopleAdmin } from "@/features/people/PeopleAdmin";
 import { useProfileName } from "@/components/app/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,19 +48,29 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { aba?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { aba?: string; pessoa?: string } => ({
+    pessoa: typeof s.pessoa === "string" ? s.pessoa : undefined,
     aba: typeof s.aba === "string" ? s.aba : undefined,
   }),
   component: AdminPage,
 });
 
-const ADMIN_TABS = ["usuarios", "perfis", "edicao", "checklists", "auditoria"];
+const ADMIN_TABS = [
+  "usuarios",
+  "perfis",
+  "edicao",
+  "checklists",
+  "nomenclatura",
+  "organograma",
+  "auditoria",
+];
 
 const ROLES = ["admin", "comercial", "financeiro", "operacao", "consulta"];
 
 function AdminPage() {
   const can = useCan("admin");
-  const { aba } = Route.useSearch();
+  const { aba, pessoa } = Route.useSearch();
+  const admin = useIsAdmin();
   const navigate = Route.useNavigate();
   if (!can.read) return <Restricted />;
   return (
@@ -69,7 +82,8 @@ function AdminPage() {
         className="min-w-0 p-4 md:p-6 xl:p-8"
       >
         <TabsList className="flex h-auto max-w-full flex-wrap justify-start gap-1">
-          <TabsTrigger value="usuarios">Usuários</TabsTrigger>
+          <TabsTrigger value="usuarios">Pessoas e usuários</TabsTrigger>
+          {admin && <TabsTrigger value="organograma">Organograma</TabsTrigger>}
           <TabsTrigger value="perfis">Perfis e permissões</TabsTrigger>
           <TabsTrigger value="edicao">Edição e políticas</TabsTrigger>
           <TabsTrigger value="nomenclatura">Nomenclatura</TabsTrigger>
@@ -77,7 +91,17 @@ function AdminPage() {
           <TabsTrigger value="auditoria">Histórico</TabsTrigger>
         </TabsList>
         <TabsContent value="usuarios" className="mt-4">
-          <Users />
+          {admin ? (
+            <>
+              <PeopleAdmin person={pessoa} />
+              <Users />
+            </>
+          ) : (
+            <Restricted />
+          )}
+        </TabsContent>
+        <TabsContent value="organograma" className="mt-4">
+          {admin ? <OrganizationAdmin /> : <Restricted />}
         </TabsContent>
         <TabsContent value="perfis" className="mt-4">
           <Perms />
@@ -100,7 +124,7 @@ function AdminPage() {
 }
 
 function Users() {
-  const { data: profiles = [], isLoading } = useProfiles();
+  const { data: profiles = [], isLoading } = useProfiles("admin");
   const { data: roles = [] } = useUserRoles();
   const { data: me } = useMe();
   const m = useDbMutation(
@@ -115,8 +139,7 @@ function Users() {
   return (
     <Section title="Usuários e perfis">
       <p className="mb-3 text-sm text-muted-foreground">
-        Usuários criam a própria conta na tela de acesso; aqui a administração atribui perfis. Não
-        há contas ou senhas compartilhadas.
+        Os papéis abaixo controlam o acesso de cada conta. As comissões são mantidas separadamente.
       </p>
       <div className="overflow-x-auto border-y bg-card md:border-x">
         <table className="w-full min-w-[40rem] text-sm">
@@ -135,9 +158,14 @@ function Users() {
               <tr key={p.id} className="border-t">
                 <td className="max-w-56 break-words px-3 py-3">
                   <div className="flex items-center gap-3">
-                    {p.avatar_url && (
-                      <img src={p.avatar_url} alt="" className="size-9 shrink-0 rounded-full object-cover" />
-                    )}
+                    <Portrait
+                      className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-xs"
+                      person={{
+                        portrait: p.portrait,
+                        name: p.full_name || "Perfil",
+                        avatar: p.avatar_url,
+                      }}
+                    />
                     <div className="min-w-0">
                       <p className="font-semibold">{p.full_name || "—"}</p>
                       <p className="text-xs text-muted-foreground">{p.email}</p>
@@ -151,7 +179,7 @@ function Users() {
                       <Checkbox
                         aria-label={`${ROLE_LABEL[r]} para ${p.email}`}
                         checked={on}
-                        disabled={m.isPending || (on && p.id === me?.id && r === "admin")}
+                        disabled={m.isPending || p.id === me?.id}
                         onCheckedChange={(v) => m.mutate({ user: p.id, role: r, on: !!v })}
                       />
                     </td>
@@ -487,7 +515,7 @@ const TABLE_LABEL: Record<string, string> = {
 const ACTION: Record<string, string> = { INSERT: "criou", UPDATE: "alterou", DELETE: "removeu" };
 function Audit() {
   const { data = [], isLoading } = useAudit();
-  const name = useProfileName();
+  const name = useProfileName("admin");
   if (isLoading) return <Loading />;
   return (
     <Section title="Últimas 200 alterações">

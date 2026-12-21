@@ -15,8 +15,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
+import { Route as AuthenticatedEcossistemaRouteImport } from './routes/_authenticated/ecossistema'
 import { Route as AuthenticatedMapaRouteImport } from './routes/_authenticated/mapa'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
+import { Route as ApiRetiradaRouteImport } from './routes/api/retirada'
 import { Route as GoogleCalendarCallbackRouteImport } from './routes/google-calendar.callback'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
 import { Route as AuthenticatedAppAgendaRouteImport } from './routes/_authenticated/_app/agenda'
@@ -25,7 +27,6 @@ import { Route as AuthenticatedAppContratosRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authenticated/_app/dashboard'
 import { Route as AuthenticatedAppDashboardComercialRouteImport } from './routes/_authenticated/_app/dashboard-comercial'
 import { Route as AuthenticatedAppDocumentosRouteImport } from './routes/_authenticated/_app/documentos'
-import { Route as AuthenticatedAppEcossistemaRouteImport } from './routes/_authenticated/_app/ecossistema'
 import { Route as AuthenticatedAppEmpresasRouteImport } from './routes/_authenticated/_app/empresas'
 import { Route as AuthenticatedAppFinanceiroRouteImport } from './routes/_authenticated/_app/financeiro'
 import { Route as AuthenticatedAppVistoriasRouteImport } from './routes/_authenticated/_app/vistorias'
@@ -72,6 +73,12 @@ const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
   id: '/_app',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEcossistemaRoute =
+  AuthenticatedEcossistemaRouteImport.update({
+    id: '/ecossistema',
+    path: '/ecossistema',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMapaRoute = AuthenticatedMapaRouteImport.update({
   id: '/mapa',
   path: '/mapa',
@@ -81,6 +88,11 @@ const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
   id: '/portal',
   path: '/portal',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiRetiradaRoute = ApiRetiradaRouteImport.update({
+  id: '/api/retirada',
+  path: '/api/retirada',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const GoogleCalendarCallbackRoute = GoogleCalendarCallbackRouteImport.update({
   id: '/google-calendar/callback',
@@ -129,12 +141,6 @@ const AuthenticatedAppDocumentosRoute =
   AuthenticatedAppDocumentosRouteImport.update({
     id: '/documentos',
     path: '/documentos',
-    getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
-const AuthenticatedAppEcossistemaRoute =
-  AuthenticatedAppEcossistemaRouteImport.update({
-    id: '/ecossistema',
-    path: '/ecossistema',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
 const AuthenticatedAppEmpresasRoute =
@@ -249,8 +255,10 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
+  '/ecossistema': typeof AuthenticatedEcossistemaRoute
   '/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/portal': typeof AuthenticatedPortalRoute
+  '/api/retirada': typeof ApiRetiradaRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/agenda': typeof AuthenticatedAppAgendaRoute
@@ -259,7 +267,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedAppDashboardRoute
   '/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/documentos': typeof AuthenticatedAppDocumentosRoute
-  '/ecossistema': typeof AuthenticatedAppEcossistemaRoute
   '/empresas': typeof AuthenticatedAppEmpresasRouteWithChildren
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
@@ -283,8 +290,10 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
+  '/ecossistema': typeof AuthenticatedEcossistemaRoute
   '/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/portal': typeof AuthenticatedPortalRoute
+  '/api/retirada': typeof ApiRetiradaRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/agenda': typeof AuthenticatedAppAgendaRoute
@@ -292,7 +301,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedAppDashboardRoute
   '/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/documentos': typeof AuthenticatedAppDocumentosRoute
-  '/ecossistema': typeof AuthenticatedAppEcossistemaRoute
   '/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/contratos/$id': typeof AuthenticatedAppContratosIdRoute
   '/empresas/$id': typeof AuthenticatedAppEmpresasIdRoute
@@ -317,8 +325,10 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
+  '/_authenticated/ecossistema': typeof AuthenticatedEcossistemaRoute
   '/_authenticated/mapa': typeof AuthenticatedMapaRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
+  '/api/retirada': typeof ApiRetiradaRoute
   '/google-calendar/callback': typeof GoogleCalendarCallbackRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
   '/_authenticated/_app/agenda': typeof AuthenticatedAppAgendaRoute
@@ -327,7 +337,6 @@ export interface FileRoutesById {
   '/_authenticated/_app/dashboard': typeof AuthenticatedAppDashboardRoute
   '/_authenticated/_app/dashboard-comercial': typeof AuthenticatedAppDashboardComercialRoute
   '/_authenticated/_app/documentos': typeof AuthenticatedAppDocumentosRoute
-  '/_authenticated/_app/ecossistema': typeof AuthenticatedAppEcossistemaRoute
   '/_authenticated/_app/empresas': typeof AuthenticatedAppEmpresasRouteWithChildren
   '/_authenticated/_app/financeiro': typeof AuthenticatedAppFinanceiroRoute
   '/_authenticated/_app/vistorias': typeof AuthenticatedAppVistoriasRouteWithChildren
@@ -353,8 +362,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacidade'
     | '/termos'
+    | '/ecossistema'
     | '/mapa'
     | '/portal'
+    | '/api/retirada'
     | '/google-calendar/callback'
     | '/admin'
     | '/agenda'
@@ -363,7 +374,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard-comercial'
     | '/documentos'
-    | '/ecossistema'
     | '/empresas'
     | '/financeiro'
     | '/vistorias'
@@ -387,8 +397,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacidade'
     | '/termos'
+    | '/ecossistema'
     | '/mapa'
     | '/portal'
+    | '/api/retirada'
     | '/google-calendar/callback'
     | '/admin'
     | '/agenda'
@@ -396,7 +408,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard-comercial'
     | '/documentos'
-    | '/ecossistema'
     | '/financeiro'
     | '/contratos/$id'
     | '/empresas/$id'
@@ -420,8 +431,10 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/_authenticated/_app'
+    | '/_authenticated/ecossistema'
     | '/_authenticated/mapa'
     | '/_authenticated/portal'
+    | '/api/retirada'
     | '/google-calendar/callback'
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/agenda'
@@ -430,7 +443,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/dashboard'
     | '/_authenticated/_app/dashboard-comercial'
     | '/_authenticated/_app/documentos'
-    | '/_authenticated/_app/ecossistema'
     | '/_authenticated/_app/empresas'
     | '/_authenticated/_app/financeiro'
     | '/_authenticated/_app/vistorias'
@@ -456,6 +468,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
+  ApiRetiradaRoute: typeof ApiRetiradaRoute
   GoogleCalendarCallbackRoute: typeof GoogleCalendarCallbackRoute
   ApiPublicGoogleCalendarCallbackRoute: typeof ApiPublicGoogleCalendarCallbackRoute
   ApiPublicJobsNotificationsRoute: typeof ApiPublicJobsNotificationsRoute
@@ -505,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ecossistema': {
+      id: '/_authenticated/ecossistema'
+      path: '/ecossistema'
+      fullPath: '/ecossistema'
+      preLoaderRoute: typeof AuthenticatedEcossistemaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mapa': {
       id: '/_authenticated/mapa'
       path: '/mapa'
@@ -518,6 +538,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal'
       preLoaderRoute: typeof AuthenticatedPortalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/retirada': {
+      id: '/api/retirada'
+      path: '/api/retirada'
+      fullPath: '/api/retirada'
+      preLoaderRoute: typeof ApiRetiradaRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/google-calendar/callback': {
       id: '/google-calendar/callback'
@@ -573,13 +600,6 @@ declare module '@tanstack/react-router' {
       path: '/documentos'
       fullPath: '/documentos'
       preLoaderRoute: typeof AuthenticatedAppDocumentosRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/_app/ecossistema': {
-      id: '/_authenticated/_app/ecossistema'
-      path: '/ecossistema'
-      fullPath: '/ecossistema'
-      preLoaderRoute: typeof AuthenticatedAppEcossistemaRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/empresas': {
@@ -762,7 +782,6 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppDashboardRoute: typeof AuthenticatedAppDashboardRoute
   AuthenticatedAppDashboardComercialRoute: typeof AuthenticatedAppDashboardComercialRoute
   AuthenticatedAppDocumentosRoute: typeof AuthenticatedAppDocumentosRoute
-  AuthenticatedAppEcossistemaRoute: typeof AuthenticatedAppEcossistemaRoute
   AuthenticatedAppEmpresasRoute: typeof AuthenticatedAppEmpresasRouteWithChildren
   AuthenticatedAppFinanceiroRoute: typeof AuthenticatedAppFinanceiroRoute
   AuthenticatedAppVistoriasRoute: typeof AuthenticatedAppVistoriasRouteWithChildren
@@ -777,7 +796,6 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppDashboardComercialRoute:
     AuthenticatedAppDashboardComercialRoute,
   AuthenticatedAppDocumentosRoute: AuthenticatedAppDocumentosRoute,
-  AuthenticatedAppEcossistemaRoute: AuthenticatedAppEcossistemaRoute,
   AuthenticatedAppEmpresasRoute: AuthenticatedAppEmpresasRouteWithChildren,
   AuthenticatedAppFinanceiroRoute: AuthenticatedAppFinanceiroRoute,
   AuthenticatedAppVistoriasRoute: AuthenticatedAppVistoriasRouteWithChildren,
@@ -814,12 +832,14 @@ const AuthenticatedMapaRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
+  AuthenticatedEcossistemaRoute: typeof AuthenticatedEcossistemaRoute
   AuthenticatedMapaRoute: typeof AuthenticatedMapaRouteWithChildren
   AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
+  AuthenticatedEcossistemaRoute: AuthenticatedEcossistemaRoute,
   AuthenticatedMapaRoute: AuthenticatedMapaRouteWithChildren,
   AuthenticatedPortalRoute: AuthenticatedPortalRoute,
 }
@@ -833,6 +853,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,
+  ApiRetiradaRoute: ApiRetiradaRoute,
   GoogleCalendarCallbackRoute: GoogleCalendarCallbackRoute,
   ApiPublicGoogleCalendarCallbackRoute: ApiPublicGoogleCalendarCallbackRoute,
   ApiPublicJobsNotificationsRoute: ApiPublicJobsNotificationsRoute,

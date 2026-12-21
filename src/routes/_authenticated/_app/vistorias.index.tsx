@@ -56,7 +56,7 @@ function VistoriasPage() {
   const [kind, setKind] = useState("");
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const name = useProfileName();
+  const name = useProfileName("vistorias");
   const rows = useMemo(
     () =>
       data.filter(
@@ -119,7 +119,7 @@ function VistoriasPage() {
               header: "Data",
               cell: (i: any) => <span className="tnum">{fmtDate(i.scheduled_for)}</span>,
             },
-            { header: "Responsável", cell: (i: any) => name(i.inspector_id), mobile: false },
+            { header: "Responsável", cell: (i: any) => name(i.inspector_id) },
             {
               header: "Situação",
               cell: (i: any) => <StatusBadge map={INSPECTION_STATUS} value={i.status} />,
@@ -220,7 +220,13 @@ function NewInspection({
             </NativeSelect>
           </FormRow>
           <FormRow label="Vistoriador" htmlFor="vi">
-            <ProfileSelect id="vi" value={insp} onChange={setInsp} placeholder="Eu mesmo" />
+            <ProfileSelect
+              module="vistorias"
+              id="vi"
+              value={insp}
+              onChange={setInsp}
+              placeholder="Eu mesmo"
+            />
           </FormRow>
           <DialogFooter>
             <Button type="submit" disabled={m.isPending || !space}>

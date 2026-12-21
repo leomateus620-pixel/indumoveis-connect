@@ -1,3 +1,4 @@
+import { Account } from "./Identity";
 import { NotificationsDialog } from "./NotificationsPanel";
 import { Link, Outlet, useMatches, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,7 +9,6 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  UserCircle2,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -180,15 +180,7 @@ function SidebarBody({
           compact && "flex-col",
         )}
       >
-        {me.avatarUrl ? (
-          <img
-            src={me.avatarUrl}
-            alt=""
-            className="size-9 shrink-0 rounded-full object-cover ring-1 ring-sidebar-border"
-          />
-        ) : (
-          <UserCircle2 className="size-9 shrink-0 text-sidebar-foreground/80" />
-        )}
+        <Account me={me} />
         {!compact && (
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{me.name || me.email || "—"}</p>

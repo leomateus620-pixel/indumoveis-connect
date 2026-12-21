@@ -86,7 +86,7 @@ function ContractPage() {
   const guided = useGuidedSale(c?.deal_id, !!c);
   const { data: inst = [] } = useInstallments(fin.read);
   const { data: files = [] } = useEntityDocuments("contract", id);
-  const name = useProfileName();
+  const name = useProfileName("contratos");
   const [body, setBody] = useState("");
   const [to, setTo] = useState<string | null>(null);
   const [gen, setGen] = useState(false);

@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api", () => ({
+  useEcoPortrait: () => ({ data: undefined }),
   useMe: () => ({ data: { perms: state.permissions } }),
   setActivityStatus: state.setStatus,
   useDbMutation: (fn: (value: string) => Promise<unknown>) => ({
