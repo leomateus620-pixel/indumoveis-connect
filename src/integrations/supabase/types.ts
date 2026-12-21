@@ -2590,20 +2590,20 @@ export type Database = {
       }
       eco_positions: {
         Row: {
-          commission_id: string
+          commission_id: string | null
           designation: string | null
           edition_id: string
           id: string
         }
         ComputedFields: never
         Insert: {
-          commission_id: string
+          commission_id?: string | null
           designation?: string | null
           edition_id: string
           id?: string
         }
         Update: {
-          commission_id?: string
+          commission_id?: string | null
           designation?: string | null
           edition_id?: string
           id?: string

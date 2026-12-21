@@ -169,6 +169,13 @@
       "when": 1797810840276,
       "tag": "0023_organization",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797811671914,
+      "tag": "0024_institutional_position",
+      "breakpoints": true
     }
   ]
 }
