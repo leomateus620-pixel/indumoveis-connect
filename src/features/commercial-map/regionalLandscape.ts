@@ -22,6 +22,9 @@ export function createLandscapeUniforms(radiance: THREE.Color, horizon: THREE.Co
   const sampler = () => ({ value: null as THREE.Texture | null });
   return {
     landscapeActive: { value: false },
+    // An inverted rectangle keeps the ordinary landscape intact until the replacement is resident.
+    arrivalBounds: { value: new THREE.Vector4(1, 1, -1, -1) },
+    arrivalShoulder: { value: new THREE.Vector4(1, 1, -1, -1) },
     landscapeFrontage: sampler(),
     landscapeNear: sampler(),
     landscapeMid: sampler(),
@@ -51,6 +54,10 @@ export type LandscapeUniforms = ReturnType<typeof createLandscapeUniforms>;
 // exposure and distance haze. Neither the aerial coordinates nor the panorama rotates with orbit.
 export const aerialShader = `
   uniform bool landscapeActive;
+  uniform vec4 arrivalBounds, arrivalShoulder;
+  bool inArrival(vec2 p){
+    return (all(greaterThan(p,arrivalBounds.xy)) && all(lessThan(p,arrivalBounds.zw))) || (all(greaterThanEqual(p,arrivalShoulder.xy)) && all(lessThan(p,arrivalShoulder.zw)));
+  }
   ${regionalAlbedo}
   uniform vec2 landscapeEast;
   uniform vec2 landscapeNorth;
@@ -210,6 +217,7 @@ function createRegionalRelief(uniforms: LandscapeUniforms) {
       uniform vec4 landscapeMaskFrame;
       varying vec3 regionalWorld;
       void main() {
+        if (inArrival(landscapeEN(regionalWorld.xz-landscapeOrigin)/landscapeScale)) discard;
         vec2 uv = (regionalWorld.xz - landscapeMaskFrame.xy) / landscapeMaskFrame.zw;
         // The finite local underlay owns every pixel through the end of its feather.
         if (texture2D(landscapeMask, vec2(uv.x, 1. - uv.y)).r >= .004) discard;

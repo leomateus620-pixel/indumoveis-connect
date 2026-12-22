@@ -95,6 +95,7 @@ export function createSettlementMesh(buffer: ArrayBuffer, uniforms: LandscapeUni
     fragmentShader: `
       ${regionalAlbedo}
       uniform sampler2D landscapeSettlement;
+      uniform vec4 arrivalBounds, arrivalShoulder;
       uniform vec3 landscapeLight;
       uniform vec3 landscapeAir;
       varying vec3 geographic;
@@ -115,6 +116,8 @@ export function createSettlementMesh(buffer: ArrayBuffer, uniforms: LandscapeUni
         return materialTile(id, wrapped, dFdx(uv), dFdy(uv)).rgb;
       }
       void main() {
+        if (all(greaterThan(geographic.xy,arrivalShoulder.xy)) && all(lessThan(geographic.xy,arrivalShoulder.zw))) discard;
+        if (all(greaterThan(geographic.xy,arrivalBounds.xy)) && all(lessThan(geographic.xy,arrivalBounds.zw))) discard;
         vec3 normal = normalize(cross(dFdx(geographic), dFdy(geographic)));
         vec3 sun = normalize(vec3(-.82,.57,1.4));
         vec3 colour;

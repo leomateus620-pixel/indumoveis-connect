@@ -29,6 +29,8 @@ const lots = Object.entries(stock).flatMap(([segmentKey, groups]) =>
         code,
         environmentId: environment?.id ?? null,
         geometryId: environment ? null : "indumoveis:external:lot:" + code,
+        // Exercise the current expandable technical details in the mobile map test.
+        cornerState: !environment && Number(code) === 42 ? "regular" : null,
         areaM2: environment?.declaredAreaM2 ?? null,
         pricingState: "no_tariff",
         status: sold ? "vendido" : group,

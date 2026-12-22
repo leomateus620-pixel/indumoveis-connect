@@ -61,9 +61,33 @@ export function createSolarShadows(light: THREE.DirectionalLight, entities: read
   Object.assign(light.shadow, { bias, normalBias, radius, intensity });
   light.shadow.autoUpdate = false;
   light.castShadow = false;
-  let enabled = false,
+  let following = false,
+    enabled = false,
     disposed = false;
   return {
+    // A street view moves the same directional light along its fixed solar vector.
+    // Snap in world units to keep the local shadow map stable between nearby frames.
+    follow(point: THREE.Vector3 | null) {
+      if (disposed) return;
+      if (!point) {
+        if (!following) return;
+        following = false;
+        light.castShadow = enabled;
+        fitCamera();
+        light.shadow.needsUpdate = true;
+        return;
+      }
+      const center = point.clone().multiplyScalar(0.5).round().multiplyScalar(2);
+      following = true;
+      light.castShadow = true;
+      light.target.position.copy(center);
+      light.position.copy(center).addScaledVector(direction, 100);
+      light.target.updateMatrixWorld();
+      light.updateMatrixWorld();
+      Object.assign(camera, { left: -25, right: 25, bottom: -25, top: 25, near: 1, far: 176 });
+      camera.updateProjectionMatrix();
+      light.shadow.needsUpdate = true;
+    },
     get enabled() {
       return enabled;
     },

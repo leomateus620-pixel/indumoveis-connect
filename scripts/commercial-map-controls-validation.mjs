@@ -6,6 +6,7 @@ import { artifactDir, baseURL, browser, report } from "./commercial-map-browser-
 import { lab } from "./mapa-vendas-fixtures.mjs";
 
 const before = process.env.MAP_REALISM_PHASE === "before";
+const checkArrival = process.env.MAP_ARRIVAL_CHECKS === "1";
 const stage = ".im-map-stage";
 const header = ".im-map-header";
 const dock = ".im-map-dock";
@@ -159,6 +160,7 @@ async function desktop() {
     const actionWidth = (await sale.boundingBox()).width;
     await sale.click();
     assert.equal(await sale.getAttribute("aria-pressed"), "true");
+    if (checkArrival) assert.equal(await button(p, "Chegar à Indumóveis").count(), 0);
     assert.equal((await sale.boundingBox()).width, actionWidth);
     await p.getByRole("button", { name: "Explicar seleção para venda" }).click();
     await p.getByText(/verde-petróleo indica os lotes/).waitFor();
@@ -208,6 +210,34 @@ async function desktop() {
     checks.push("Vistas, câmera, seção de camadas, opções e posição preservada");
 
     await inspectLot(p);
+    if (checkArrival) {
+      const poseAndLight = () =>
+        p.evaluate(() => {
+          const map = window.__indumoveisMap;
+          return {
+            pose: [...map.position, ...map.target].map((v) => Number(v.toFixed(6))),
+            light: map.daylight.mode,
+            tier: map.tier,
+          };
+        });
+      const title = p.getByRole("heading", { name: "Lote 42" });
+      await p.waitForTimeout(700);
+      const initial = await poseAndLight();
+      const car = button(p, "Chegar à Indumóveis");
+      await car.click();
+      await button(p, "Dirigir até o Portão 3").click();
+      await button(p, "Pausar").waitFor();
+      assert(!(await title.isVisible()));
+      await p.keyboard.press("Escape");
+      await button(p, "Voltar ao mapa").click();
+      await title.waitFor();
+      await p.waitForFunction(
+        () => document.activeElement?.getAttribute("aria-label") === "Chegar à Indumóveis",
+      );
+      await p.waitForTimeout(500);
+      assert.deepEqual(await poseAndLight(), initial);
+      checks.push("Venda protegida e retorno à ficha 42 com posição, luz, qualidade e foco");
+    }
     positions.push({ scenario: "desktop-ficha", ...(await layout(p)) });
     await button(p, helpName).click();
     await helpAndLotFit(p);
@@ -305,7 +335,9 @@ async function mobile() {
     );
     await button(p, "Fechar ajuda").tap();
     const detail = await inspectLot(p);
-    await detail.getByRole("button", { name: /^(Mais detalhes|Ver venda)$/ }).tap();
+    const unitDetails = detail.locator("details.im-unit-more");
+    await unitDetails.locator(":scope > summary").tap();
+    assert(await unitDetails.evaluate((node) => node.open));
     await button(p, helpName).tap();
     await p.waitForFunction(
       () => document.querySelector(".im-map-popover-help")?.clientHeight >= 300,

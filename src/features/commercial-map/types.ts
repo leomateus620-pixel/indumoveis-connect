@@ -46,6 +46,7 @@ export interface MapHandle {
 }
 
 export interface MapRendererProps {
+  arrival?: import("./arrival/session").Arrival;
   editionYear?: number;
   active?: boolean;
   showNumbers?: boolean;
