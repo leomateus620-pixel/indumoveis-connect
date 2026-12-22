@@ -1695,6 +1695,13 @@
   .im-map-workspace .im-map-detail[data-unit="true"]:has(details[open]) {
     max-height: 70%;
   }
+  /* Reserve space for the navigation help when a lot's technical details are open.
+     Keep both scroll areas and restore the original sheet as soon as help closes. */
+  .im-map-workspace:not(.is-landscape)
+    .im-map-stage:has(.im-map-popover-help)
+    .im-map-detail[data-unit="true"]:has(details[open]) {
+    max-height: clamp(170px, 100% - 408px, 70%);
+  }
   .im-map-detail[data-unit="true"] .im-map-detail-heading {
     top: -4px;
   }

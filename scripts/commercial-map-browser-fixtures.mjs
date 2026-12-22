@@ -281,6 +281,9 @@ async function newContext({
       return reply({ status: 200, headers, body: JSON.stringify(user) });
     if (url.pathname === "/rest/v1/rpc/ensure_profile" && method === "POST")
       return reply({ status: 200, headers, body: "null" });
+    // Reading the selected lot's deal uses an RPC. Keep it local like deals below.
+    if (url.pathname === "/rest/v1/rpc/get_reconciled_sale" && method === "POST")
+      return reply({ status: 200, headers, body: "null" });
     if (
       ["/rest/v1/rpc/search_documents", "/rest/v1/rpc/get_identities"].includes(url.pathname) &&
       method === "POST"

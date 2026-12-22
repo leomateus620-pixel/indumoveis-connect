@@ -1,3 +1,6 @@
+import { corridor } from "./arrival/coverage";
+import { preview as arrivalPreview, type Arrival } from "./arrival/session";
+import type { ArrivalController } from "./arrival/controller";
 import { createSoldSurface } from "./soldSurface";
 import { forwardRef, useLayoutEffect, useEffect, useImperativeHandle, useRef } from "react";
 import * as THREE from "three";
@@ -129,6 +132,7 @@ function rebasePoseTarget(pose: Pose, target: Point) {
   pose.target.z = target[1];
 }
 type Diagnostic = {
+  arrival?: Pick<ArrivalController, "stats" | "inspect">;
   phases: Record<string, number>;
   enabled: boolean;
   instance: string;
@@ -388,6 +392,7 @@ const MapRenderer = forwardRef<MapHandle, MapRendererProps>(function MapRenderer
   useEffect(() => {
     runtimeRef.current?.update();
   }, [
+    props.arrival,
     props.editionYear,
     props.selectedId,
     props.inspectedId,
@@ -824,19 +829,147 @@ function initializeMapRuntime(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   solarShadows.setQuality(tier);
-  let envelope = createNavigationEnvelope({
-    bounds: MAP_BOUNDS,
-    smallestSelectableSpan: SMALLEST_LOT_SPAN,
-    maxStructureHeight: COMMERCIAL_HEIGHT,
-    width,
-    height,
-    insets: props().insets,
-    protectedPolygons: COMMERCIAL_POLYGONS,
-    explorationPolygons: props().walkingContext
-      ? WALKING_CONTEXT_POLYGONS
-      : [PARK_NAVIGATION_FOOTPRINT],
-    fov: camera.fov,
-  });
+  const extendArrival = () =>
+    arrivalPreview && props().editionYear === 2027 && !props().walkingContext;
+  function makeEnvelope() {
+    const options = {
+      bounds: MAP_BOUNDS,
+      smallestSelectableSpan: SMALLEST_LOT_SPAN,
+      maxStructureHeight: COMMERCIAL_HEIGHT,
+      width,
+      height,
+      insets: props().insets,
+      protectedPolygons: COMMERCIAL_POLYGONS,
+      explorationPolygons: props().walkingContext
+        ? WALKING_CONTEXT_POLYGONS
+        : [PARK_NAVIGATION_FOOTPRINT],
+      fov: NAVIGATION.fovDegrees,
+    };
+    const normal = createNavigationEnvelope(options);
+    if (!extendArrival()) return normal;
+    const extended = createNavigationEnvelope({
+      ...options,
+      explorationPolygons: [...options.explorationPolygons, ...corridor],
+    });
+    // The park view, selection and current zoom remain independent of the road.
+    return {
+      ...extended,
+      viewCenter: normal.viewCenter,
+      viewBounds: normal.viewBounds,
+      fitDistance: normal.fitDistance,
+    };
+  }
+  let envelope = makeEnvelope();
+  let arrival: ArrivalController | undefined;
+  let currentArrival: Arrival | undefined;
+  let returnPose: Pose | undefined;
+  let arrivalViewport: { width: number; height: number } | undefined;
+  let generation = 0,
+    requested = false;
+  const streetCamera = () => !!currentArrival && !arrival?.orbit();
+  // The urban batches normally omit shadows at map scale. Let those very
+  // same meshes receive the street light and restore their original settings.
+  let shadowDistrict: THREE.Object3D | undefined;
+  const streetReceivers = new Map<THREE.Mesh, [boolean, boolean]>();
+  function districtLighting(group?: THREE.Object3D) {
+    if (group === shadowDistrict) return;
+    for (const [mesh, [cast, receive]] of streetReceivers) {
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+    }
+    streetReceivers.clear();
+    shadowDistrict = group;
+    group?.traverse((obj) => {
+      if (
+        !(obj instanceof THREE.Mesh) ||
+        !/^urban-(road|sidewalk|garden|walls|roof|detail|foliage)$/.test(obj.name)
+      )
+        return;
+      streetReceivers.set(obj, [obj.castShadow, obj.receiveShadow]);
+      obj.receiveShadow = true;
+      obj.castShadow = /^urban-(walls|roof|detail|foliage)$/.test(obj.name);
+    });
+  }
+  function releaseArrival() {
+    districtLighting();
+    generation++;
+    requested = false;
+    delete diag.arrival;
+    if (arrival) softwareMaterials.release(arrival.root);
+    arrival?.dispose();
+    arrival = undefined;
+  }
+  function loadArrival() {
+    if (requested || !extendArrival()) return;
+    requested = true;
+    const token = ++generation;
+    const session = currentArrival;
+    import("./arrival/controller")
+      .then(({ createArrival }) => {
+        if (disposed || failed || generation !== token) return;
+        arrival = createArrival({
+          scene,
+          camera,
+          target: controls.target,
+          uniforms: landscapeUniforms,
+          session,
+          invalidate,
+          reduce: () => reduceMotion.matches,
+          park: () => overview,
+        });
+        if (diag.enabled && session)
+          diag.arrival = { inspect: arrival.inspect, stats: arrival.stats };
+        invalidate();
+      })
+      .catch((err) => {
+        if (disposed || failed || token !== generation) return;
+        console.warn("Falha ao preparar a chegada", err);
+        session?.publish({ phase: "failure" });
+        diag.optionalFailures.push("arrival");
+        invalidate();
+      });
+  }
+  function syncArrival(next?: Arrival) {
+    if (next === currentArrival) return;
+    cancelPointers();
+    const leaving = currentArrival?.state.phase === "leaving";
+    releaseArrival();
+    currentArrival = next;
+    camera.fov = NAVIGATION.fovDegrees;
+    if (next) {
+      arrivalViewport ??= { width, height };
+      returnPose ??= pose();
+      setHoveredEntity(null);
+      controls.enabled = false;
+      loadArrival();
+    } else {
+      controls.enabled = active;
+      // Restore in the commercial viewport. Otherwise ResizeObserver applies
+      // the full-screen drive's fit ratio a second time on every return.
+      const box = arrivalViewport ?? host.getBoundingClientRect();
+      arrivalViewport = undefined;
+      if (box.width > 0 && box.height > 0) {
+        width = Math.round(box.width);
+        height = Math.round(box.height);
+        refreshEnvelope();
+        resizeBuffer();
+      }
+      if (returnPose) {
+        const destination = leaving
+          ? { position: overview.position.clone(), target: overview.target.clone() }
+          : returnPose;
+        // OrbitControls constrains its first update with the previous polar
+        // angle's minimum distance. Recompute it on the saved lot view first.
+        camera.position.copy(destination.position);
+        controls.target.copy(destination.target);
+        navigationLimits();
+        applyPose(destination);
+      }
+      returnPose = undefined;
+    }
+    invalidate();
+  }
+  rollback.push(releaseArrival);
   function timed<T>(key: string, work: () => T): T {
     if (!diag.enabled) return work();
     const start = performance.now();
@@ -2240,6 +2373,14 @@ function initializeMapRuntime(
     );
     next.position.fromArray(bounded.position);
     next.target.fromArray(bounded.target);
+    if (arrival && arrival.orbit()) {
+      const y = arrival.elevation(next.target.x, next.target.z);
+      next.target.y = y;
+      next.position.y = Math.max(
+        next.position.y + y,
+        arrival.elevation(next.position.x, next.position.z) + 1.25,
+      );
+    }
     return next;
   }
   function constrainCamera() {
@@ -2309,7 +2450,10 @@ function initializeMapRuntime(
         envelope.minDistance,
         fitContext
           ? framingPointsDistance(
-              envelope.navigationRegions.flatMap((region) =>
+              (extendArrival()
+                ? [{ polygon: PARK_NAVIGATION_FOOTPRINT }]
+                : envelope.navigationRegions
+              ).flatMap((region) =>
                 region.polygon.flatMap(
                   ([x, z]) =>
                     [
@@ -2453,7 +2597,9 @@ function initializeMapRuntime(
     }
   }
   function isNavigating(now = performance.now()) {
-    return activePointers.size > 0 || !!transition || now - lastActivity < 240;
+    return (
+      !!arrival?.continuous() || activePointers.size > 0 || !!transition || now - lastActivity < 240
+    );
   }
   function draw(now: number) {
     scheduled = 0;
@@ -2484,6 +2630,15 @@ function initializeMapRuntime(
         camera.lookAt(controls.target);
         controls.update();
       }
+    }
+    if (!currentArrival && extendArrival()) {
+      if (controls.target.x < -71) loadArrival();
+      else if (requested && controls.target.x > -35) releaseArrival();
+    }
+    if (arrival) {
+      arrival.frame(now);
+      controls.enabled = !streetCamera();
+      if (streetCamera()) transition = null;
     }
     if (transition) {
       const progress = transition.duration
@@ -2519,10 +2674,10 @@ function initializeMapRuntime(
     }
     // Constraints apply to every trajectory sample, including a flight rebased
     // by the still-visible fallback and interrupted wheel/pinch transitions.
-    constrainCamera();
+    if (!streetCamera()) constrainCamera();
     // Skip only when even the upper corner ground intersections lie before
     // the far clip. A merely downward ray can still hit beyond that clip.
-    const polar = controls.getPolarAngle();
+    const polar = streetCamera() ? Math.PI / 2 : controls.getPolarAngle();
     const topGroundDepth =
       Math.cos(polar) - Math.sin(polar) * Math.tan((camera.fov * Math.PI) / 360);
     daylightBackground.mesh.visible =
@@ -2560,10 +2715,15 @@ function initializeMapRuntime(
     terrain.updateDetail(lodDistance);
     urban?.updateLod(lodDistance, lodTarget);
     if (diag.enabled) diag.phases.lod = (diag.phases.lod ?? 0) + performance.now() - lodStart;
-    camera.near = Math.max(
-      0.05,
-      Math.min(camera.position.distanceTo(controls.target) / 280, camera.position.y * 0.2),
-    );
+    // Precision above the avenue matters even for a following camera. The close
+    // clipping plane required inside the cabin lets the horizon underlay win
+    // the depth test from above. Tighten it as the camera pulls away.
+    camera.near = streetCamera()
+      ? THREE.MathUtils.clamp((lodDistance - 8) * 0.074, 0.028, 4)
+      : Math.max(
+          0.05,
+          Math.min(camera.position.distanceTo(controls.target) / 280, camera.position.y * 0.2),
+        );
     camera.updateProjectionMatrix();
     if (
       labelsDirty ||
@@ -2575,6 +2735,8 @@ function initializeMapRuntime(
       labelWorld.copy(camera.matrixWorld);
       labelProjection.copy(camera.projectionMatrix);
     }
+    labelsMesh.visible = !currentArrival;
+    if (currentArrival) soldSeals.visible = false;
     if (walkingLayer) {
       const marker = walkingLayer.frame(camera, height, polar, now, reduceMotion.matches);
       host.dataset.walkingMarker = marker.representation;
@@ -2582,7 +2744,11 @@ function initializeMapRuntime(
       if (marker.animating) invalidate();
     }
     try {
-      if (solarShadows.enabled && sunlight.shadow.needsUpdate) diag.realism.shadows.updates++;
+      const localSun =
+        streetCamera() && tier !== "light" && !softwareRasterizer && camera.position.y < 28;
+      districtLighting(localSun ? urban?.group : undefined);
+      solarShadows.follow(localSun ? controls.target : null);
+      if (sunlight.castShadow && sunlight.shadow.needsUpdate) diag.realism.shadows.updates++;
       renderer.render(scene, camera);
     } catch (error) {
       fail(error instanceof Error ? error.message : "screen-draw-failed");
@@ -2717,7 +2883,7 @@ function initializeMapRuntime(
       optionalTask = window.setTimeout(addTrees, 128);
       environmentTask = window.setTimeout(prepareEnvironment, 110);
     }
-    if (ready) timed("progress", projectPavilionProgress);
+    if (ready && !currentArrival) timed("progress", projectPavilionProgress);
     if (
       (pendingTier || pendingSoftwareMode !== null) &&
       !activePointers.size &&
@@ -2839,7 +3005,7 @@ function initializeMapRuntime(
     diag.cameraState = "manual";
   }
   function pointerDown(event: PointerEvent) {
-    if (suspended()) return;
+    if (suspended() || streetCamera()) return;
     setHoveredEntity(null);
     cancelTransition();
     prepareSecondaryPan(controls, event);
@@ -2872,7 +3038,7 @@ function initializeMapRuntime(
     if (clickCancelled) props().onManualNavigation?.();
   }
   function pointerMove(event: PointerEvent) {
-    if (suspended()) return;
+    if (suspended() || streetCamera()) return;
     const initial = activePointers.get(event.pointerId);
     if (initial && !isClick(initial, event.clientX, event.clientY)) {
       props().onManualNavigation?.();
@@ -2899,7 +3065,7 @@ function initializeMapRuntime(
       initial.currentY = event.clientY;
       lastActivity = performance.now();
       invalidate();
-    } else if (event.pointerType === "mouse") {
+    } else if (!currentArrival && event.pointerType === "mouse") {
       const hovered = pick(event.clientX, event.clientY);
       canvas.style.cursor = hovered ? "pointer" : "grab";
       setHoveredEntity(hovered);
@@ -2914,6 +3080,7 @@ function initializeMapRuntime(
     const initial = activePointers.get(event.pointerId);
     activePointers.delete(event.pointerId);
     if (
+      !currentArrival &&
       initial &&
       !clickCancelled &&
       isClick(initial, event.clientX, event.clientY) &&
@@ -2966,6 +3133,7 @@ function initializeMapRuntime(
     // One wheel consumer. OrbitControls owns pointer/pinch gestures only.
     event.preventDefault();
     event.stopImmediatePropagation();
+    if (streetCamera()) return;
     // Accumulate only a wheel destination continuing in the same direction.
     // A reversal, preset or focus is interrupted at the visible pose, so a
     // small reverse input never keeps moving toward an older destination.
@@ -2985,7 +3153,10 @@ function initializeMapRuntime(
       1 - ((event.clientY - rect.top) / rect.height) * 2,
     );
     raycaster.setFromCamera(pointer, camera);
-    const groundHit = raycaster.ray.intersectPlane(groundPlane, wheelAnchor);
+    const groundHit = raycaster.ray.intersectPlane(
+      arrival?.orbit() ? new THREE.Plane(groundPlane.normal, -controls.target.y) : groundPlane,
+      wheelAnchor,
+    );
     const distance = base.position.distanceTo(base.target);
     const limits = distanceLimits();
     const nextDistance = wheelZoomDistance(distance, delta, limits.min, limits.max);
@@ -3015,6 +3186,7 @@ function initializeMapRuntime(
     animate(next, MOVEMENT.wheelMs, "wheel");
   }
   function controlsChanged() {
+    if (streetCamera()) return;
     // OrbitControls owns gestures; repair its target/position together before
     // the frame, without another controller or a recentering animation.
     constrainCamera();
@@ -3035,6 +3207,7 @@ function initializeMapRuntime(
     if (!suspended()) wakeWork();
     cancelPointers();
     if (suspended()) {
+      currentArrival?.send("pause");
       window.clearTimeout(ambientTimer);
       window.clearTimeout(optionalTask);
       window.clearTimeout(environmentTask);
@@ -3114,6 +3287,12 @@ function initializeMapRuntime(
     width = Math.round(box.width);
     height = Math.round(box.height);
     if (width === oldWidth && height === oldHeight) return;
+    if (currentArrival) {
+      refreshEnvelope();
+      resizeBuffer();
+      invalidate();
+      return;
+    }
     const fitRatio = camera.position.distanceTo(controls.target) / envelope.fitDistance;
     // On compact headers the back button temporarily enlarges the legend.
     // Its removal returns the original viewport. Fitting the already restored
@@ -3140,6 +3319,7 @@ function initializeMapRuntime(
   rollback.push(() => observer.disconnect());
 
   function keepSelectionVisible() {
+    if (currentArrival) return;
     const selected = props().selectedId ? ENTITY_BY_ID.get(props().selectedId!) : undefined;
     if (!selected || selectionManuallyNavigated || (!ready && props().readInitialTarget)) {
       pendingVisibilityCheck = false;
@@ -3186,19 +3366,7 @@ function initializeMapRuntime(
     camera.far = envelope.farPlane;
   }
   function refreshEnvelope() {
-    envelope = createNavigationEnvelope({
-      bounds: MAP_BOUNDS,
-      smallestSelectableSpan: SMALLEST_LOT_SPAN,
-      maxStructureHeight: COMMERCIAL_HEIGHT,
-      width,
-      height,
-      insets: props().insets,
-      protectedPolygons: COMMERCIAL_POLYGONS,
-      explorationPolygons: props().walkingContext
-        ? WALKING_CONTEXT_POLYGONS
-        : [PARK_NAVIGATION_FOOTPRINT],
-      fov: camera.fov,
-    });
+    envelope = makeEnvelope();
     navigationLimits();
     terrain.setExtent(envelope.terrainBounds);
     terrain.setAtmosphere(envelope.horizonFade, lighting.horizon);
@@ -3215,6 +3383,8 @@ function initializeMapRuntime(
   function update() {
     labelsDirty = true;
     const state = props();
+    syncArrival(state.arrival);
+    if (!extendArrival() && requested) releaseArrival();
     permanentPark?.setEdition(state.editionYear);
     if (state.walkingContext !== previousWalkingContext) {
       previousWalkingContext = state.walkingContext;
@@ -3350,7 +3520,7 @@ function initializeMapRuntime(
         boundedPose(transition.from);
         boundedPose(transition.to);
       }
-      constrainCamera();
+      if (!currentArrival) constrainCamera();
       keepSelectionVisible();
     }
     previousInsetRight = state.insets.right;
@@ -3520,11 +3690,14 @@ function initializeMapRuntime(
       }
       invalidate();
     },
-    getTarget: () => [controls.target.x, controls.target.z],
+    getTarget: () => {
+      const t = returnPose?.target ?? controls.target;
+      return [t.x, t.z];
+    },
     captureCamera: () => ({
       kind: "3d",
-      position: camera.position.toArray() as [number, number, number],
-      target: controls.target.toArray() as [number, number, number],
+      position: (returnPose?.position ?? camera.position).toArray() as [number, number, number],
+      target: (returnPose?.target ?? controls.target).toArray() as [number, number, number],
     }),
     focusLandmark,
     restoreOverview: () => focus(),
@@ -3542,6 +3715,7 @@ function initializeMapRuntime(
       window.clearTimeout(optionalTask);
       window.clearTimeout(contextTask);
       removeListeners();
+      releaseArrival();
       controls.dispose();
       softwareMaterials.dispose();
       vegetation?.dispose();

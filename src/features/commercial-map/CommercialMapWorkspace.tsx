@@ -1,3 +1,5 @@
+import { Arrival, preview as arrivalPreview } from "./arrival/session";
+import { ArrivalPanel } from "./arrival/ArrivalPanel";
 import { useWalkingReload } from "./walking/useWalkingReload";
 import { CommercialUnitSummary } from "./CommercialUnitSummary";
 import { mapUnitNote } from "./unit-summary";
@@ -7,6 +9,7 @@ import { useUnitTerms } from "@/lib/use-unit-terms";
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import type { ComponentType, MouseEventHandler, RefAttributes } from "react";
 import {
+  Car,
   Search,
   X,
   Scan,
@@ -304,6 +307,28 @@ export function CommercialMapWorkspace({
   useWalkingReload(userId, editionId, walking.state.watching, walking.dispatch);
   const [walkingPicked, setWalkingPicked] = useState<{ id: string; label: string } | null>(null);
   const pauseWalking = walking.pause;
+  const [arrival, setArrival] = useState<Arrival>();
+  const arrivalButton = useRef<HTMLButtonElement>(null);
+  const showArrival =
+    arrivalPreview &&
+    editionYear === 2027 &&
+    representation === "ready" &&
+    !salesActive &&
+    !walking.state.active;
+  function openArrival() {
+    if (!showArrival) return;
+    setMenu(null);
+    pauseWalking();
+    setArrival(
+      new Arrival(() => {
+        setArrival(undefined);
+        requestAnimationFrame(() => arrivalButton.current?.focus({ preventScroll: true }));
+      }),
+    );
+  }
+  useEffect(() => {
+    if (!active || !showArrival) setArrival(undefined);
+  }, [active, showArrival]);
   const walkingButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const leave = () => setWalkingPicked(null);
@@ -577,6 +602,9 @@ export function CommercialMapWorkspace({
           `${Math.max(180, (viewport?.height ?? window.innerHeight) - el.getBoundingClientRect().top + (viewport?.offsetTop ?? 0))}px`,
         );
       }
+      // The drive temporarily hides the sheet. Retain the commercial insets
+      // so a hidden zero-sized panel cannot trigger a second lot fit.
+      if (el.hasAttribute("data-arrival")) return;
       const p = panel.current?.getBoundingClientRect(),
         s = canvas.getBoundingClientRect();
       const landscape = s.width > s.height * 1.4 && s.height < 400;
@@ -677,7 +705,7 @@ export function CommercialMapWorkspace({
   useEffect(() => {
     if (!active) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (arrival || e.key !== "Escape" || e.defaultPrevented) return;
       if (menu) {
         e.preventDefault();
         dismissMenu();
@@ -688,7 +716,7 @@ export function CommercialMapWorkspace({
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [active, menu, selection.id, close, dismissMenu]);
+  }, [active, arrival, menu, selection.id, close, dismissMenu]);
   useEffect(() => {
     const change = () => {
       setExpanded(document.fullscreenElement === workspace.current);
@@ -731,7 +759,8 @@ export function CommercialMapWorkspace({
     lotAnnotations: annotations,
     editionYear,
     active,
-    showNumbers,
+    arrival,
+    showNumbers: arrival ? false : showNumbers,
     selectedId: selection.id,
     inspectedId,
     view,
@@ -762,7 +791,9 @@ export function CommercialMapWorkspace({
     soldGroup,
     initialFocus: lastTarget.current,
     initialCamera: recoveryCamera.current ?? savedPark?.camera,
-    onManualOrientation: () => setOrientationFree(true),
+    onManualOrientation: () => {
+      if (!arrival) setOrientationFree(true);
+    },
   };
   const tool = (
     label: string,
@@ -924,6 +955,19 @@ export function CommercialMapWorkspace({
           </span>
         </span>
       </button>
+      {showArrival && (
+        <button
+          type="button"
+          ref={arrivalButton}
+          aria-label="Chegar à Indumóveis"
+          title="Chegar à Indumóveis"
+          className="im-map-button im-map-button-labeled im-arrival-open"
+          onClick={openArrival}
+        >
+          <Car />
+          <span className="im-map-button-label">Chegar à Indumóveis</span>
+        </button>
+      )}
       {saleMode?.canUse &&
         tool(
           "Modo Comercialização",
@@ -953,6 +997,7 @@ export function CommercialMapWorkspace({
     <div
       ref={workspace}
       data-guided-sales-host=""
+      data-arrival={arrival ? true : undefined}
       className={`im-map-workspace ${expanded ? "is-expanded" : ""} ${compactHeader ? "has-compact-header" : ""} ${landscapeLayout ? "is-landscape" : ""} ${salesActive ? "is-sales-active" : ""}`}
       style={
         {
@@ -1010,6 +1055,7 @@ export function CommercialMapWorkspace({
         data-representation={representation}
         data-popover={menu ?? undefined}
       >
+        {arrival && <ArrivalPanel session={arrival} retry={openArrival} />}
         <div className="im-map-nav-area">
           <nav className="im-map-dock" data-quality={quality} aria-label="Navegação do mapa">
             {viewControls}

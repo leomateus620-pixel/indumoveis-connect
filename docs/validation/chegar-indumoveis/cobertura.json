@@ -1,0 +1,275 @@
+{
+  "residual": 3.9629018445573897e-10,
+  "frontages": 145,
+  "total": 456,
+  "roadBridge": [
+    145.21394243037977,
+    165.5108417810632
+  ],
+  "coverage": [
+    {
+      "lado": "E",
+      "start": 0,
+      "end": 95,
+      "union": 71,
+      "percent": 74.7,
+      "largest": [
+        0,
+        21
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 95,
+      "end": 225,
+      "union": 44,
+      "percent": 33.8,
+      "largest": [
+        95,
+        168
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 225,
+      "end": 415,
+      "union": 161,
+      "percent": 84.7,
+      "largest": [
+        232,
+        244
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 415,
+      "end": 660,
+      "union": 165,
+      "percent": 67.3,
+      "largest": [
+        453,
+        478
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 660,
+      "end": 865,
+      "union": 155,
+      "percent": 75.6,
+      "largest": [
+        832,
+        865
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 865,
+      "end": 1122.4,
+      "union": 165,
+      "percent": 64.1,
+      "largest": [
+        959,
+        993
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 1122.4,
+      "end": 1278.9,
+      "union": 38,
+      "percent": 24.3,
+      "largest": [
+        1122.4,
+        1196
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 1278.9,
+      "end": 1314.4,
+      "union": 0,
+      "percent": 0,
+      "largest": [
+        1278.9,
+        1314.4
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 1314.4,
+      "end": 1366,
+      "union": 0,
+      "percent": 0,
+      "largest": [
+        1314.4,
+        1366
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 1366,
+      "end": 1658.8,
+      "union": 134.8,
+      "percent": 46,
+      "largest": [
+        1366,
+        1503
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 1658.8,
+      "end": 1718.8,
+      "union": 52,
+      "percent": 86.7,
+      "largest": [
+        1697,
+        1705
+      ]
+    },
+    {
+      "lado": "E",
+      "start": 0,
+      "end": 1718.8,
+      "union": 985.8,
+      "percent": 57.4,
+      "largest": [
+        1234,
+        1503
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 0,
+      "end": 95,
+      "union": 76,
+      "percent": 80,
+      "largest": [
+        61,
+        80
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 95,
+      "end": 225,
+      "union": 35,
+      "percent": 26.9,
+      "largest": [
+        135,
+        225
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 225,
+      "end": 415,
+      "union": 59,
+      "percent": 31.1,
+      "largest": [
+        307,
+        374
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 415,
+      "end": 660,
+      "union": 186,
+      "percent": 75.9,
+      "largest": [
+        588,
+        604
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 660,
+      "end": 865,
+      "union": 105,
+      "percent": 51.2,
+      "largest": [
+        660,
+        710
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 865,
+      "end": 1122.4,
+      "union": 173,
+      "percent": 67.2,
+      "largest": [
+        865,
+        888
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 1122.4,
+      "end": 1278.9,
+      "union": 94.9,
+      "percent": 60.6,
+      "largest": [
+        1122.4,
+        1152
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 1278.9,
+      "end": 1314.4,
+      "union": 20.1,
+      "percent": 56.6,
+      "largest": [
+        1299,
+        1314.4
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 1314.4,
+      "end": 1366,
+      "union": 20,
+      "percent": 38.8,
+      "largest": [
+        1314.4,
+        1340
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 1366,
+      "end": 1658.8,
+      "union": 187.8,
+      "percent": 64.1,
+      "largest": [
+        1398,
+        1422
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 1658.8,
+      "end": 1718.8,
+      "union": 42,
+      "percent": 70,
+      "largest": [
+        1676,
+        1691
+      ]
+    },
+    {
+      "lado": "D",
+      "start": 0,
+      "end": 1718.8,
+      "union": 998.8,
+      "percent": 58.1,
+      "largest": [
+        135,
+        289
+      ]
+    }
+  ]
+}

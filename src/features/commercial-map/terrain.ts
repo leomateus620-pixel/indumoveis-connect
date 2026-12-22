@@ -303,6 +303,7 @@ export function createTerrain(
           ${shader.fragmentShader}`.replace(
           "void main() {",
           `void main() {
+            if(inArrival(landscapeEN(parkSurfaceWorld-landscapeOrigin)/landscapeScale)) discard;
             float modelWeight = 1.;
             if (landscapeActive) {
               vec2 maskUV = (parkSurfaceWorld - landscapeMaskFrame.xy) / landscapeMaskFrame.zw;
@@ -311,6 +312,13 @@ export function createTerrain(
               if (any(lessThan(maskUV, vec2(0.))) || any(greaterThan(maskUV, vec2(1.)))) discard;
               modelWeight = texture2D(landscapeMask, vec2(maskUV.x, 1. - maskUV.y)).r;
               if (modelWeight < .004) discard;
+              // The mask fades to low-resolution satellite colours at the edge
+              // of the park. Keep the metric ground material near the street,
+              // especially in the verges around the two junctions.
+              if (arrivalBounds.x < arrivalBounds.z) {
+                float close = 1. - smoothstep(24., 68., distance(parkSurfaceWorld, cameraPosition.xz));
+                modelWeight = mix(modelWeight, 1., close * smoothstep(.004, .28, modelWeight));
+              }
             }`,
         );
       }
